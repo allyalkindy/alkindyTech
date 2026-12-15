@@ -20,8 +20,8 @@ export function HeroSection() {
   return (
     <section className="relative overflow-hidden bg-background pt-32 pb-24 sm:pt-40 sm:pb-28">
       {/* Ambient colour blobs */}
-      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary/20 blur-[100px]" />
-      <div className="pointer-events-none absolute top-1/3 -right-32 w-[28rem] h-[28rem] rounded-full bg-moss/15 blur-[120px]" />
+      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full glow-primary" />
+      <div className="pointer-events-none absolute top-1/3 -right-32 w-[28rem] h-[28rem] rounded-full glow-moss" />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid lg:grid-cols-12 gap-16 items-center max-w-7xl mx-auto">

@@ -32,7 +32,7 @@ export function PdfReaderExperience() {
     <>
       <section className="relative pt-32 sm:pt-40 overflow-hidden">
         {!isReading && (
-          <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-primary/20 blur-[100px]" />
+          <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full glow-primary" />
         )}
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

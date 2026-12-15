@@ -99,7 +99,7 @@ export function ContactSection() {
 
   return (
     <section id="contact" className="py-24 sm:py-32 bg-background relative overflow-hidden">
-      <div className="pointer-events-none absolute bottom-0 right-0 w-96 h-96 rounded-full bg-primary/10 blur-[120px]" />
+      <div className="pointer-events-none absolute bottom-0 right-0 w-96 h-96 rounded-full glow-primary" />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div

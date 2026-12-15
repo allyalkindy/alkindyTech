@@ -16,7 +16,7 @@ export default function AskDitPage() {
       <Navigation />
 
       <section className="relative min-h-[75vh] flex items-center justify-center pt-24 overflow-hidden">
-        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary/20 blur-[100px]" />
+        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full glow-primary" />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-2xl mx-auto text-center">

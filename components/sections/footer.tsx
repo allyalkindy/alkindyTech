@@ -2,9 +2,11 @@
 
 import { motion } from 'framer-motion'
 import { Github, Linkedin, Mail, Heart } from 'lucide-react'
+import { useSiteNavigate } from '@/lib/useSiteNavigate'
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
+  const goToLink = useSiteNavigate()
 
   const socialLinks = [
     { name: "GitHub", url: "https://github.com/allyalkindy", icon: Github },
@@ -20,14 +22,6 @@ export function Footer() {
     { name: "Solutions", href: "/solutions" },
     { name: "Contact", href: "/#contact" }
   ]
-
-  const goToLink = (href: string) => {
-    if (href.startsWith("/#") && window.location.pathname === "/") {
-      document.querySelector(href.slice(1))?.scrollIntoView({ behavior: 'smooth' })
-    } else {
-      window.location.href = href
-    }
-  }
 
   const handleSocialClick = (url: string) => {
     window.open(url, '_blank', 'noopener,noreferrer')

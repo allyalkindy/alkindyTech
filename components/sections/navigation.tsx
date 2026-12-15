@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Sun, Moon, ArrowUpRight } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
+import { useSiteNavigate } from "@/lib/useSiteNavigate";
 
 const navItems = [
   { name: "About", href: "/#about" },
@@ -19,40 +20,59 @@ export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
+  const navigate = useSiteNavigate();
 
   useEffect(() => {
     setMounted(true);
     const handleScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Lock page scroll behind the open mobile menu, and close it if the
+  // viewport grows to desktop size.
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const close = () => mq.matches && setIsOpen(false);
+    mq.addEventListener("change", close);
+    return () => {
+      document.body.style.overflow = prev;
+      mq.removeEventListener("change", close);
+    };
+  }, [isOpen]);
 
   const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
   const handleNavigation = (href: string) => {
-    if (href.startsWith("/#") && window.location.pathname === "/") {
-      const element = document.querySelector(href.slice(1)) as HTMLElement;
-      if (element) {
-        const offsetTop = element.offsetTop - 88;
-        window.scrollTo({ top: offsetTop, behavior: "smooth" });
-      }
-    } else {
-      window.location.href = href;
-    }
     setIsOpen(false);
+    navigate(href);
   };
 
   return (
     <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-colors duration-300",
-        scrolled
-          ? "bg-background/85 backdrop-blur-md border-b border-border"
-          : "bg-transparent border-b border-transparent",
+        "fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-300",
+        isOpen
+          ? "bg-background border-border"
+          : scrolled
+            ? "border-border"
+            : "border-transparent",
       )}
     >
+      {/* Frosted background lives on its own layer (a sibling of the mobile
+          panel, not its ancestor) because nested backdrop-filters fail to
+          render on many mobile browsers. */}
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 -z-10 bg-background/90 backdrop-blur-md transition-opacity duration-300 supports-[not(backdrop-filter:blur(1px))]:bg-background",
+          scrolled && !isOpen ? "opacity-100" : "opacity-0",
+        )}
+      />
       <div className="h-[3px] w-full bg-gradient-to-r from-primary via-moss to-primary" />
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
@@ -116,10 +136,11 @@ export function Navigation() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-background/95 backdrop-blur-md border-b border-border"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="lg:hidden bg-background border-t border-border max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain"
           >
             <div className="container mx-auto px-4 py-6 space-y-1">
               {navItems.map((item) => (
