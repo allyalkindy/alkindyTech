@@ -1,4 +1,4 @@
-import { QrCode, AudioLines, Clapperboard, Youtube, BookOpen, type LucideIcon } from "lucide-react";
+import { QrCode, AudioLines, Clapperboard, Youtube, BookOpen, GraduationCap, type LucideIcon } from "lucide-react";
 
 export interface Solution {
   slug: string;
@@ -60,5 +60,15 @@ export const solutions: Solution[] = [
     icon: BookOpen,
     status: "live",
     href: "/solutions/pdf-reader",
+  },
+  {
+    slug: "study-notes",
+    title: "YouTube Study Notes",
+    tagline: "Watch the lecture, get the notes",
+    description:
+      "Paste a YouTube link and get the notes a top student would write: key ideas by topic, definitions, highlights to remember and revision questions, each linked to the exact moment in the video.",
+    icon: GraduationCap,
+    status: "live",
+    href: "/solutions/study-notes",
   },
 ];
