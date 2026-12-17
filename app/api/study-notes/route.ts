@@ -27,6 +27,29 @@ const notesLimiter = new Ratelimit({
   prefix: "ratelimit:study-notes",
 })
 
+const cacheKeyFor = (id: string, style: NoteStyle, language: NoteLanguage) =>
+  `study-notes:v1:${id}:${style}:${language}`
+
+// Cache-only read, used by shared links. Never calls the model.
+export async function GET(req: Request) {
+  const params = new URL(req.url).searchParams
+  const id = params.get("v") ?? ""
+  const style = params.get("style") ?? ""
+  const language = params.get("language") ?? ""
+  if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || !(style in NOTE_STYLES) || !(language in NOTE_LANGUAGES)) {
+    return NextResponse.json({ error: "Invalid link" }, { status: 400 })
+  }
+  try {
+    const cached = await redis.get<StudyNotesResponse>(
+      cacheKeyFor(id, style as NoteStyle, language as NoteLanguage),
+    )
+    if (cached) return NextResponse.json(cached)
+  } catch (err) {
+    console.error("STUDY_NOTES_CACHE_READ:", err)
+  }
+  return NextResponse.json({ error: "No saved notes for that link" }, { status: 404 })
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}))
@@ -49,7 +72,7 @@ export async function POST(req: Request) {
     const canonical = toCanonicalYouTubeUrl(id)
 
     // 1. Cache — a hit costs nothing, so it doesn't count against the limit.
-    const cacheKey = `study-notes:v1:${id}:${style}:${language}`
+    const cacheKey = cacheKeyFor(id, style, language)
     try {
       const cached = await redis.get<StudyNotesResponse>(cacheKey)
       if (cached) return NextResponse.json(cached)

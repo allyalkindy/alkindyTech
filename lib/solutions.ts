@@ -66,7 +66,7 @@ export const solutions: Solution[] = [
     title: "YouTube Study Notes",
     tagline: "Watch the lecture, get the notes",
     description:
-      "Paste a YouTube link and get the notes a top student would write: key ideas by topic, definitions, highlights to remember and revision questions, each linked to the exact moment in the video.",
+      "Paste a YouTube link and get the notes a top student would write: key ideas by topic, definitions, highlights and revision questions linked to the video. Then study them as flashcards that come back when you need them.",
     icon: GraduationCap,
     status: "live",
     href: "/solutions/study-notes",

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const steps = [
   { icon: Link2, title: "Paste a Link", description: "Any public lecture, tutorial or talk" },
   { icon: BookText, title: "Get Real Notes", description: "Key ideas by topic, not a transcript" },
-  { icon: Highlighter, title: "Revise Faster", description: "Highlights, terms and self-test questions" },
+  { icon: Highlighter, title: "Remember It", description: "Flashcards that return just before you forget" },
 ]
 
 export default function StudyNotesPage() {

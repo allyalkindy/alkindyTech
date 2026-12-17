@@ -10,9 +10,12 @@ import {
   Check,
   Copy,
   Download,
+  FileText,
+  Layers,
   Loader2,
   Printer,
   RotateCcw,
+  Share2,
   Sparkles,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -24,6 +27,16 @@ import {
   type StudyNotesResponse,
 } from "@/lib/study-notes/types"
 import { NotesDocument } from "./notes-document"
+import { Flashcards } from "./flashcards"
+import { Library } from "./library"
+import {
+  loadLibrary,
+  loadStreak,
+  notesKey,
+  removeFromLibrary,
+  saveToLibrary,
+  type SavedNotes,
+} from "./storage"
 import { notesToMarkdown, sectionId, slugify } from "./utils"
 
 type Status = "idle" | "loading" | "ready" | "error"
@@ -45,10 +58,62 @@ export function StudyNotesTool() {
   const [error, setError] = useState("")
   const [data, setData] = useState<StudyNotesResponse | null>(null)
   const [stage, setStage] = useState(0)
+  const [tab, setTab] = useState<"notes" | "cards">("notes")
+  const [dataLanguage, setDataLanguage] = useState<NoteLanguage>("english")
+  const [library, setLibrary] = useState<SavedNotes[]>([])
+  const [streak, setStreak] = useState(0)
 
   const playerRef = useRef<HTMLDivElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const resultRef = useRef<HTMLDivElement>(null)
+  const tabsRef = useRef<HTMLDivElement>(null)
+
+  const show = useCallback(
+    (next: StudyNotesResponse, lang: NoteLanguage, openTab: "notes" | "cards" = "notes") => {
+      setData(next)
+      setDataLanguage(lang)
+      setTab(openTab)
+      setLibrary(saveToLibrary(next, lang))
+      setStatus("ready")
+    },
+    [],
+  )
+
+  // Load the saved shelf, and open a shared link (?v=…&style=…&lang=…). A
+  // shared link only reads saved or cached notes; it never spends AI quota
+  // until the visitor presses the button.
+  useEffect(() => {
+    const saved = loadLibrary()
+    setLibrary(saved)
+    setStreak(loadStreak())
+
+    const params = new URLSearchParams(window.location.search)
+    const v = params.get("v")
+    if (!v || !/^[a-zA-Z0-9_-]{11}$/.test(v)) return
+    const s = params.get("style") ?? ""
+    const l = params.get("lang") ?? ""
+    const wantStyle = (s in NOTE_STYLES ? s : "detailed") as NoteStyle
+    const wantLang = (l in NOTE_LANGUAGES ? l : "english") as NoteLanguage
+
+    setUrl(`https://www.youtube.com/watch?v=${v}`)
+    setStyle(wantStyle)
+    setLanguage(wantLang)
+
+    const mine = saved.find((x) => x.key === `${v}:${wantStyle}:${wantLang}`)
+    if (mine) {
+      show(mine.data, wantLang)
+      return
+    }
+    fetch(`/api/study-notes?v=${v}&style=${wantStyle}&language=${wantLang}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => json && show(json as StudyNotesResponse, wantLang))
+      .catch(() => {})
+  }, [show])
+
+  // Keep the streak on the shelf current after a flashcard session.
+  useEffect(() => {
+    if (status !== "ready") setStreak(loadStreak())
+  }, [status])
 
   // Rotate the loading message every 9 seconds.
   useEffect(() => {
@@ -58,9 +123,15 @@ export function StudyNotesTool() {
     return () => clearInterval(t)
   }, [status])
 
-  // Bring the finished notes into view.
+  // Bring the result into view. On small screens a flashcard review skips
+  // past the player, straight to the cards.
   useEffect(() => {
-    if (status === "ready") resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+    if (status !== "ready") return
+    const skipToCards = tab === "cards" && window.innerWidth < 1024
+    const target = skipToCards ? tabsRef.current : resultRef.current
+    target?.scrollIntoView({ behavior: "smooth", block: "start" })
+    // Only when a result first appears, not on every tab switch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status])
 
   const handleSubmit = useCallback(
@@ -77,14 +148,13 @@ export function StudyNotesTool() {
         })
         const json = await res.json().catch(() => null)
         if (!res.ok) throw new Error(json?.error ?? "Couldn't create notes for that video")
-        setData(json as StudyNotesResponse)
-        setStatus("ready")
+        show(json as StudyNotesResponse, language)
       } catch (err) {
         setError(err instanceof Error ? err.message : "Something went wrong")
         setStatus("error")
       }
     },
-    [url, style, language, status],
+    [url, style, language, status, show],
   )
 
   const seek = useCallback((seconds: number) => {
@@ -106,6 +176,7 @@ export function StudyNotesTool() {
     setData(null)
     setStatus("idle")
     setUrl("")
+    window.history.replaceState(null, "", window.location.pathname)
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
@@ -116,6 +187,22 @@ export function StudyNotesTool() {
       toast.success("Notes copied as Markdown")
     } catch {
       toast.error("Couldn't copy. Try the Markdown download instead.")
+    }
+  }
+
+  const share = async () => {
+    if (!data) return
+    const link = `${window.location.origin}${window.location.pathname}?v=${data.video.id}&style=${data.style}&lang=${dataLanguage}`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: data.notes.title, url: link })
+      } else {
+        await navigator.clipboard.writeText(link)
+        toast.success("Link copied. Share it with your class.")
+      }
+    } catch (err) {
+      // Closing the share sheet isn't an error worth reporting.
+      if (!(err instanceof Error && err.name === "AbortError")) toast.error("Couldn't share the link.")
     }
   }
 
@@ -153,6 +240,9 @@ export function StudyNotesTool() {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={share} className={pill}>
+              <Share2 className="w-3.5 h-3.5" /> Share
+            </button>
             <button type="button" onClick={copyMarkdown} className={pill}>
               <Copy className="w-3.5 h-3.5" /> Copy
             </button>
@@ -167,7 +257,7 @@ export function StudyNotesTool() {
             </button>
           </div>
 
-          {data.notes.sections.length > 0 && (
+          {tab === "notes" && data.notes.sections.length > 0 && (
             <nav aria-label="Contents" className="hidden lg:block rounded-2xl border border-border bg-card p-5">
               <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Contents</p>
               <ol className="space-y-2 max-h-72 overflow-y-auto no-scrollbar">
@@ -187,7 +277,38 @@ export function StudyNotesTool() {
           )}
         </aside>
 
-        <NotesDocument data={data} onSeek={seek} />
+        <div className="min-w-0 space-y-4">
+          <div ref={tabsRef} className="scroll-mt-24 flex rounded-full border border-border bg-card p-1 print:hidden">
+            {(
+              [
+                { id: "notes", label: "Notes", icon: FileText },
+                { id: "cards", label: "Flashcards", icon: Layers },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                aria-pressed={tab === item.id}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold transition-colors ${
+                  tab === item.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <item.icon className="w-4 h-4" />
+                {item.label}
+              </button>
+            ))}
+          </div>
+          {tab === "cards" && (
+            <div className="print:hidden">
+              <Flashcards key={notesKey(data, dataLanguage)} data={data} storageKey={notesKey(data, dataLanguage)} />
+            </div>
+          )}
+          {/* Kept mounted so printing always gives the notes. */}
+          <div className={tab === "notes" ? "" : "hidden print:block"}>
+            <NotesDocument key={notesKey(data, dataLanguage)} data={data} onSeek={seek} />
+          </div>
+        </div>
       </div>
     )
   }
@@ -288,6 +409,15 @@ export function StudyNotesTool() {
           <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
           <p className="text-sm text-foreground">{error}</p>
         </div>
+      )}
+
+      {!loading && (
+        <Library
+          items={library}
+          streak={streak}
+          onOpen={(item, openTab) => show(item.data, item.language, openTab)}
+          onRemove={(key) => setLibrary(removeFromLibrary(key))}
+        />
       )}
     </div>
   )
