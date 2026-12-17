@@ -17,6 +17,7 @@ import {
   RotateCcw,
   Share2,
   Sparkles,
+  Zap,
 } from "lucide-react"
 import { toast } from "sonner"
 import {
@@ -29,6 +30,7 @@ import {
 import { NotesDocument } from "./notes-document"
 import { Flashcards } from "./flashcards"
 import { Library } from "./library"
+import { Quiz } from "./quiz"
 import {
   loadLibrary,
   loadStreak,
@@ -40,6 +42,9 @@ import {
 import { notesToMarkdown, sectionId, slugify } from "./utils"
 
 type Status = "idle" | "loading" | "ready" | "error"
+type Tab = "notes" | "cards" | "quiz"
+
+const PLAYER_ORIGIN = "https://www.youtube-nocookie.com"
 
 const STAGES = [
   "Checking the video…",
@@ -58,10 +63,11 @@ export function StudyNotesTool() {
   const [error, setError] = useState("")
   const [data, setData] = useState<StudyNotesResponse | null>(null)
   const [stage, setStage] = useState(0)
-  const [tab, setTab] = useState<"notes" | "cards">("notes")
+  const [tab, setTab] = useState<Tab>("notes")
   const [dataLanguage, setDataLanguage] = useState<NoteLanguage>("english")
   const [library, setLibrary] = useState<SavedNotes[]>([])
   const [streak, setStreak] = useState(0)
+  const [activeSection, setActiveSection] = useState(-1)
 
   const playerRef = useRef<HTMLDivElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
@@ -73,6 +79,7 @@ export function StudyNotesTool() {
       setData(next)
       setDataLanguage(lang)
       setTab(openTab)
+      setActiveSection(-1)
       setLibrary(saveToLibrary(next, lang))
       setStatus("ready")
     },
@@ -157,6 +164,42 @@ export function StudyNotesTool() {
     [url, style, language, status, show],
   )
 
+  // Follow along: the embedded player reports its position once we ask it
+  // to, and the matching topic gets highlighted.
+  useEffect(() => {
+    if (status !== "ready" || !data) return
+    const times = data.notes.sections.map((s) => s.time)
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== PLAYER_ORIGIN || e.source !== iframeRef.current?.contentWindow) return
+      try {
+        const time = JSON.parse(e.data)?.info?.currentTime
+        if (typeof time !== "number" || time <= 0) return
+        let current = -1
+        times.forEach((start, i) => {
+          if (start != null && start <= time + 0.5) current = i
+        })
+        setActiveSection(current) // React skips the re-render if unchanged
+      } catch {
+        // Not a player message.
+      }
+    }
+    window.addEventListener("message", onMessage)
+    return () => window.removeEventListener("message", onMessage)
+  }, [status, data])
+
+  // The player may not be ready at load, so say hello a few times.
+  const listenToPlayer = () => {
+    let tries = 0
+    const hello = () => {
+      iframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
+        PLAYER_ORIGIN,
+      )
+      if (++tries < 5) setTimeout(hello, 600)
+    }
+    hello()
+  }
+
   const seek = useCallback((seconds: number) => {
     const win = iframeRef.current?.contentWindow
     if (!win) return
@@ -227,6 +270,7 @@ export function StudyNotesTool() {
           <div ref={playerRef} className="aspect-video overflow-hidden rounded-2xl border border-border bg-black shadow-professional">
             <iframe
               ref={iframeRef}
+              onLoad={listenToPlayer}
               src={`https://www.youtube-nocookie.com/embed/${data.video.id}?enablejsapi=1&rel=0`}
               title={data.video.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -265,7 +309,10 @@ export function StudyNotesTool() {
                   <li key={i}>
                     <a
                       href={`#${sectionId(i, sec.title)}`}
-                      className="flex gap-3 text-sm text-muted-foreground hover:text-primary transition-colors"
+                      aria-current={activeSection === i ? "true" : undefined}
+                      className={`flex gap-3 text-sm transition-colors hover:text-primary ${
+                        activeSection === i ? "font-semibold text-primary" : "text-muted-foreground"
+                      }`}
                     >
                       <span className="font-serif italic text-primary/70 shrink-0">{String(i + 1).padStart(2, "0")}</span>
                       <span>{sec.title}</span>
@@ -283,6 +330,7 @@ export function StudyNotesTool() {
               [
                 { id: "notes", label: "Notes", icon: FileText },
                 { id: "cards", label: "Flashcards", icon: Layers },
+                { id: "quiz", label: "Quiz", icon: Zap },
               ] as const
             ).map((item) => (
               <button
@@ -290,7 +338,7 @@ export function StudyNotesTool() {
                 type="button"
                 onClick={() => setTab(item.id)}
                 aria-pressed={tab === item.id}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold transition-colors ${
+                className={`flex flex-auto items-center justify-center gap-1.5 sm:gap-2 rounded-full px-2 py-2.5 text-sm font-semibold transition-colors ${
                   tab === item.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -304,9 +352,14 @@ export function StudyNotesTool() {
               <Flashcards key={notesKey(data, dataLanguage)} data={data} storageKey={notesKey(data, dataLanguage)} />
             </div>
           )}
+          {tab === "quiz" && (
+            <div className="print:hidden">
+              <Quiz key={notesKey(data, dataLanguage)} data={data} storageKey={notesKey(data, dataLanguage)} />
+            </div>
+          )}
           {/* Kept mounted so printing always gives the notes. */}
           <div className={tab === "notes" ? "" : "hidden print:block"}>
-            <NotesDocument key={notesKey(data, dataLanguage)} data={data} onSeek={seek} />
+            <NotesDocument key={notesKey(data, dataLanguage)} data={data} onSeek={seek} activeSection={activeSection} />
           </div>
         </div>
       </div>

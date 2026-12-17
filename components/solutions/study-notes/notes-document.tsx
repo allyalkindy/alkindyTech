@@ -8,6 +8,8 @@ import { formatTimestamp, sectionId } from "./utils"
 interface Props {
   data: StudyNotesResponse
   onSeek: (seconds: number) => void
+  /** Index of the section the video is playing, or -1. */
+  activeSection: number
 }
 
 function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -42,7 +44,7 @@ function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) 
   )
 }
 
-export function NotesDocument({ data, onSeek }: Props) {
+export function NotesDocument({ data, onSeek, activeSection }: Props) {
   const { notes, video, style } = data
   const [open, setOpen] = useState<Set<number>>(new Set())
   const allOpen = notes.revisionQuestions.length > 0 && open.size === notes.revisionQuestions.length
@@ -94,7 +96,13 @@ export function NotesDocument({ data, onSeek }: Props) {
         <section className="space-y-10">
           <SectionHeading eyebrow="Topic by topic" title="Notes" />
           {notes.sections.map((sec, i) => (
-            <div key={i} id={sectionId(i, sec.title)} className="scroll-mt-28 print:break-inside-avoid">
+            <div
+              key={i}
+              id={sectionId(i, sec.title)}
+              className={`-m-3 rounded-2xl p-3 scroll-mt-28 transition-colors duration-500 print:break-inside-avoid print:bg-transparent ${
+                i === activeSection ? "bg-primary/[0.07]" : ""
+              }`}
+            >
               <div className="flex items-start gap-4">
                 <span className="font-serif italic text-3xl leading-none text-primary/70 shrink-0 pt-1">
                   {String(i + 1).padStart(2, "0")}
@@ -103,6 +111,12 @@ export function NotesDocument({ data, onSeek }: Props) {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h3 className="font-serif text-xl sm:text-2xl text-foreground">{sec.title}</h3>
                     <TimestampChip time={sec.time} onSeek={onSeek} />
+                    {i === activeSection && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-primary-foreground print:hidden">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+                        Playing now
+                      </span>
+                    )}
                   </div>
                   {sec.summary && (
                     <p className="mt-2 italic text-muted-foreground leading-relaxed">{sec.summary}</p>

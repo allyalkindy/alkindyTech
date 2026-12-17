@@ -7,6 +7,7 @@ import type { NoteLanguage, StudyNotesResponse } from "@/lib/study-notes/types"
 const LIBRARY_KEY = "study-notes:library"
 const CARDS_KEY = "study-notes:cards"
 const STREAK_KEY = "study-notes:streak"
+const BEST_KEY = "study-notes:quiz-best"
 const MAX_SAVED = 20
 const DAY = 86_400_000
 
@@ -139,6 +140,19 @@ export function mastery(cards: Card[], states: CardStates): number {
   if (!cards.length) return 0
   const total = cards.reduce((sum, c) => sum + (states[c.id]?.box ?? 0), 0)
   return Math.round((total / (cards.length * (INTERVALS.length - 1))) * 100)
+}
+
+// --- Quiz --------------------------------------------------------------------
+
+export function loadBestScore(key: string): number {
+  return read<Record<string, number>>(BEST_KEY, {})[key] ?? 0
+}
+
+export function saveBestScore(key: string, percent: number): number {
+  const all = read<Record<string, number>>(BEST_KEY, {})
+  all[key] = Math.max(all[key] ?? 0, percent)
+  write(BEST_KEY, all)
+  return all[key]
 }
 
 // --- Streak ------------------------------------------------------------------

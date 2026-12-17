@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Check, Flame, RotateCcw, Trophy } from "lucide-react"
 import type { StudyNotesResponse } from "@/lib/study-notes/types"
+import { Confetti } from "./confetti"
 import {
   buildCards,
   dueCards,
@@ -153,6 +154,7 @@ export function Flashcards({ data, storageKey }: Props) {
         </>
       ) : (
         <div className="py-8 text-center">
+          {total > 0 && <Confetti />}
           <Trophy className="mx-auto w-9 h-9 text-primary" />
           <h2 className="mt-4 font-serif text-2xl text-foreground">
             {total ? "Session complete" : "All caught up"}
