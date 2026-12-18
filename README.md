@@ -1,4 +1,4 @@
-# alkindyTech Portfolio
+# kindyTech Portfolio
 
 A world-class personal portfolio website built with Next.js 14, TypeScript, Tailwind CSS, and Framer Motion.
 
@@ -114,4 +114,4 @@ The site is optimized for deployment on Vercel:
 
 ---
 
-Built with ❤️ by [alkindyTech](https://alkindytech.com)
+Built with ❤️ by [kindyTech](https://alkindytech.com)

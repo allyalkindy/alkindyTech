@@ -40,7 +40,7 @@ export function Footer() {
             className="space-y-4"
           >
             <div className="flex items-baseline gap-0.5">
-              <span className="font-serif italic text-2xl text-primary">alkindy</span>
+              <span className="font-serif italic text-2xl text-primary">kindy</span>
               <span className="font-sans font-bold text-2xl text-background">Tech</span>
             </div>
             <p className="text-background/60 text-sm leading-relaxed max-w-xs">
@@ -120,7 +120,7 @@ export function Footer() {
           viewport={{ once: true }}
           className="mt-14 pt-8 border-t border-background/15 flex flex-col md:flex-row items-center justify-between gap-4"
         >
-          <span className="text-sm text-background/50">© {currentYear} alkindyTech. All rights reserved.</span>
+          <span className="text-sm text-background/50">© {currentYear} kindyTech. All rights reserved.</span>
           <div className="flex items-center gap-2 text-sm text-background/50">
             <span>Made with</span>
             <motion.span animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 1, repeat: Infinity }}>

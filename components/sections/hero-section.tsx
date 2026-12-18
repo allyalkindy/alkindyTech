@@ -58,7 +58,7 @@ export function HeroSection() {
               className="text-lg sm:text-xl text-muted-foreground max-w-xl mb-10 leading-relaxed"
             >
               I'm <strong className="text-foreground font-semibold">Ally M. Said</strong>, the
-              developer behind alkindyTech. I design and build custom websites and web
+              developer behind kindyTech. I design and build custom websites and web
               applications — in React, Next.js, and TypeScript — for businesses that want
               more than a template.
             </motion.p>

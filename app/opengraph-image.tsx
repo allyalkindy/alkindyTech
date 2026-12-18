@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "alkindyTech — Ally M. Said, Web Developer & Software Solutions";
+export const alt = "kindyTech — Ally M. Said, Web Developer & Software Solutions";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -23,7 +23,7 @@ export default async function Image() {
         }}
       >
         <div style={{ display: "flex", alignItems: "baseline" }}>
-          <span style={{ fontSize: 34, fontStyle: "italic", color: "#d97a45" }}>alkindy</span>
+          <span style={{ fontSize: 34, fontStyle: "italic", color: "#d97a45" }}>kindy</span>
           <span style={{ fontSize: 34, fontWeight: 700, color: "#f6f1e6" }}>Tech</span>
         </div>
 

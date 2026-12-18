@@ -6,7 +6,7 @@ audio-only track.
 
 ## Why this is a separate service
 
-The main app (`alkindyTech`, the Next.js project one level up) is deployed
+The main app (`kindyTech`, the Next.js project one level up) is deployed
 on Vercel. Vercel's serverless functions share an IP pool with thousands of
 unrelated tenants, and YouTube's anti-bot system treats that pool with a lot
 of suspicion — requests get rejected with "Sign in to confirm you're not a

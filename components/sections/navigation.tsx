@@ -81,7 +81,7 @@ export function Navigation() {
             onClick={() => handleNavigation("/")}
             className="flex items-baseline gap-0.5 group"
           >
-            <span className="font-serif italic text-2xl sm:text-3xl text-primary">alkindy</span>
+            <span className="font-serif italic text-2xl sm:text-3xl text-primary">kindy</span>
             <span className="font-sans font-bold text-2xl sm:text-3xl text-foreground tracking-tight">Tech</span>
           </button>
 

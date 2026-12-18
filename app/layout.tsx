@@ -19,14 +19,14 @@ const fraunces = Fraunces({
 });
 
 const SITE_URL = "https://alkindytech.com";
-const SITE_TITLE = "alkindyTech — Web Developer & Software Solutions";
+const SITE_TITLE = "kindyTech — Web Developer & Software Solutions";
 const SITE_DESCRIPTION =
-  "alkindyTech is the studio of Ally M. Said, a web developer building custom websites and software solutions with React, Next.js, and TypeScript for businesses that want to win online.";
+  "kindyTech is the studio of Ally M. Said, a web developer building custom websites and software solutions with React, Next.js, and TypeScript for businesses that want to win online.";
 
 export const metadata: Metadata = {
   title: {
     default: SITE_TITLE,
-    template: "%s | alkindyTech",
+    template: "%s | kindyTech",
   },
   description: SITE_DESCRIPTION,
   keywords: [
@@ -38,13 +38,13 @@ export const metadata: Metadata = {
     "TypeScript",
     "business website design",
     "web application development",
-    "alkindyTech",
+    "kindyTech",
     "Tanzania web developer",
     "Dar es Salaam web developer",
   ],
   authors: [{ name: "Ally M. Said", url: SITE_URL }],
   creator: "Ally M. Said",
-  publisher: "alkindyTech",
+  publisher: "kindyTech",
   formatDetection: {
     email: false,
     address: false,
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
-    siteName: "alkindyTech",
+    siteName: "kindyTech",
     locale: "en_US",
     type: "website",
   },
@@ -94,7 +94,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "@id": `${SITE_URL}/#business`,
-  name: "alkindyTech",
+  name: "kindyTech",
   url: SITE_URL,
   image: `${SITE_URL}/assets/alkindy.png`,
   description: SITE_DESCRIPTION,

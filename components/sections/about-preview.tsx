@@ -71,7 +71,7 @@ export function AboutPreview() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Briefcase className="w-4 h-4 text-primary" />
-                    <span className="text-sm">Founder, alkindyTech</span>
+                    <span className="text-sm">Founder, kindyTech</span>
                   </div>
                 </div>
                 <p className="text-muted-foreground leading-relaxed mb-6 text-base sm:text-lg">

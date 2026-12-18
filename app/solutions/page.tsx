@@ -7,7 +7,7 @@ import { SolutionsGrid } from "@/components/solutions/solutions-grid";
 export const metadata: Metadata = {
   title: "Solutions",
   description:
-    "Small, focused tools from alkindyTech — built well, free to use, and growing. Start with the Sticker Generator: turn a logo and a link into a print-ready QR sticker.",
+    "Small, focused tools from kindyTech — built well, free to use, and growing. Start with the Sticker Generator: turn a logo and a link into a print-ready QR sticker.",
   alternates: {
     canonical: "/solutions",
   },
