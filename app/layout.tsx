@@ -4,6 +4,8 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { ThemeProvider } from "@/components/sections/theme-provider";
+import { SiteBackdrop } from "@/components/site/backdrop";
+import { SiteMotion } from "@/components/site/motion";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -18,10 +20,10 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-const SITE_URL = "https://alkindytech.com";
-const SITE_TITLE = "kindyTech — Web Developer & Software Solutions";
+const SITE_URL = "https://kindytech.tech";
+const SITE_TITLE = "kindyTech — Websites, Web Apps & Automation";
 const SITE_DESCRIPTION =
-  "kindyTech is the studio of Ally M. Said, a web developer building custom websites and software solutions with React, Next.js, and TypeScript for businesses that want to win online.";
+  "kindyTech is a software company building websites, web applications and automation services for organisations worldwide.";
 
 export const metadata: Metadata = {
   title: {
@@ -140,15 +142,16 @@ export default function RootLayout({
         />
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          forcedTheme="dark"
           disableTransitionOnChange
         >
+          <SiteBackdrop />
+          <SiteMotion />
           {children}
         </ThemeProvider>
         <GoogleAnalytics gaId="G-PZE529NJB8" />
 
-        <Toaster position="top-right" richColors />
+        <Toaster position="top-right" theme="dark" richColors />
       </body>
     </html>
   );

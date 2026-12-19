@@ -22,7 +22,7 @@ const steps = [
 
 export default function Mp3ToMp4Page() {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen">
       <Navigation />
 
       <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-20 overflow-hidden">

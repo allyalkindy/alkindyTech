@@ -1,134 +1,64 @@
 "use client"
 
-import { motion } from 'framer-motion'
-import { Github, Linkedin, Mail, Heart } from 'lucide-react'
-import { useSiteNavigate } from '@/lib/useSiteNavigate'
+import { Github, Linkedin, Mail } from "lucide-react"
+import { useSiteNavigate } from "@/lib/useSiteNavigate"
+
+const links = [
+  { name: "Services", href: "/#services" },
+  { name: "Work", href: "/#work" },
+  { name: "Solutions", href: "/solutions" },
+  { name: "About", href: "/#about" },
+  { name: "Contact", href: "/#contact" },
+]
+
+const social = [
+  { name: "GitHub", url: "https://github.com/allyalkindy", icon: Github },
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/ally-mohammed-96a31a319", icon: Linkedin },
+  { name: "Email", url: "mailto:allymohammedsaid126@gmail.com", icon: Mail },
+]
 
 export function Footer() {
-  const currentYear = new Date().getFullYear()
-  const goToLink = useSiteNavigate()
-
-  const socialLinks = [
-    { name: "GitHub", url: "https://github.com/allyalkindy", icon: Github },
-    { name: "LinkedIn", url: "https://www.linkedin.com/in/ally-mohammed-96a31a319", icon: Linkedin },
-    { name: "Email", url: "mailto:allymohammedsaid126@gmail.com", icon: Mail }
-  ]
-
-  const quickLinks = [
-    { name: "About", href: "/#about" },
-    { name: "Work", href: "/#projects" },
-    { name: "Experience", href: "/#experience" },
-    { name: "Skills", href: "/#skills" },
-    { name: "Solutions", href: "/solutions" },
-    { name: "Contact", href: "/#contact" }
-  ]
-
-  const handleSocialClick = (url: string) => {
-    window.open(url, '_blank', 'noopener,noreferrer')
-  }
+  const go = useSiteNavigate()
 
   return (
-    <footer className="bg-foreground text-background bg-grain">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid md:grid-cols-3 gap-10">
-          {/* Brand Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="space-y-4"
-          >
-            <div className="flex items-baseline gap-0.5">
-              <span className="font-serif italic text-2xl text-primary">kindy</span>
-              <span className="font-sans font-bold text-2xl text-background">Tech</span>
-            </div>
-            <p className="text-background/60 text-sm leading-relaxed max-w-xs">
-              Custom websites and web applications, built for businesses that want more
-              than a template.
-            </p>
-            <div className="flex items-center gap-3 pt-2">
-              {socialLinks.map((social, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleSocialClick(social.url)}
-                  className="w-10 h-10 border border-background/20 hover:border-primary hover:text-primary rounded-full flex items-center justify-center transition-colors"
-                  aria-label={social.name}
-                >
-                  <social.icon className="w-4 h-4" />
+    <footer className="px-3 pb-3 pt-10 sm:px-6 sm:pb-6 print:hidden">
+      <div className="glass mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] px-6 py-10 sm:px-10">
+        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+            Websites, web applications and automation services, built in Tanzania for the world.
+          </p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {links.map((l) => (
+              <li key={l.name}>
+                <button onClick={() => go(l.href)} className="py-2 text-sm font-medium text-foreground/80 hover:text-moss">
+                  {l.name}
                 </button>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Quick Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            viewport={{ once: true }}
-            className="space-y-4"
-          >
-            <h3 className="text-xs font-semibold tracking-[0.2em] uppercase text-background/50">Quick Links</h3>
-            <ul className="space-y-2.5">
-              {quickLinks.map((link, index) => (
-                <li key={index}>
-                  <button
-                    onClick={() => goToLink(link.href)}
-                    className="text-background/75 hover:text-primary transition-colors text-sm"
-                  >
-                    {link.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="space-y-4"
-          >
-            <h3 className="text-xs font-semibold tracking-[0.2em] uppercase text-background/50">Get in Touch</h3>
-            <div className="space-y-3 text-sm">
-              <button
-                onClick={() => handleSocialClick("mailto:allymohammedsaid126@gmail.com")}
-                className="flex items-center gap-2 text-background/75 hover:text-primary transition-colors"
-              >
-                <Mail className="w-4 h-4" />
-                allymohammedsaid126@gmail.com
-              </button>
-              <button
-                onClick={() => handleSocialClick("https://wa.me/255655206601")}
-                className="flex items-center gap-2 text-background/75 hover:text-primary transition-colors"
-              >
-                +255 655 206 601
-              </button>
-              <div className="text-background/60">Dar es Salaam, Tanzania</div>
-            </div>
-          </motion.div>
+              </li>
+            ))}
+          </ul>
+          <ul className="flex gap-2">
+            {social.map((s) => (
+              <li key={s.name}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.name}
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-foreground hover:border-moss hover:text-moss"
+                >
+                  <s.icon className="h-4 w-4" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        {/* Bottom Section */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          viewport={{ once: true }}
-          className="mt-14 pt-8 border-t border-background/15 flex flex-col md:flex-row items-center justify-between gap-4"
-        >
-          <span className="text-sm text-background/50">© {currentYear} kindyTech. All rights reserved.</span>
-          <div className="flex items-center gap-2 text-sm text-background/50">
-            <span>Made with</span>
-            <motion.span animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 1, repeat: Infinity }}>
-              <Heart className="w-4 h-4 text-primary fill-current" />
-            </motion.span>
-            <span>by Ally M. Said</span>
-          </div>
-        </motion.div>
+        <p aria-hidden className="mt-10 select-none text-center leading-none">
+          <span className="font-serif italic text-[clamp(3.5rem,15vw,12rem)] text-primary/90">kindy</span>
+          <span className="font-sans font-bold tracking-tight text-[clamp(3.5rem,15vw,12rem)] text-foreground/90">Tech</span>
+        </p>
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          © {new Date().getFullYear()} kindyTech. All rights reserved.
+        </p>
       </div>
     </footer>
   )

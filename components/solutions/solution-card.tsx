@@ -9,8 +9,8 @@ export function SolutionCard({ solution, index }: { solution: Solution; index: n
   const cardContent = (
     <>
       <div className="flex items-start justify-between mb-8">
-        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-          <solution.icon className="w-5 h-5 text-primary" />
+        <div className="w-12 h-12 rounded-full bg-moss/10 border border-moss/30 flex items-center justify-center">
+          <solution.icon className="w-5 h-5 text-moss" />
         </div>
         <span className="font-serif italic text-sm text-muted-foreground/50">{number}</span>
       </div>
@@ -33,11 +33,11 @@ export function SolutionCard({ solution, index }: { solution: Solution; index: n
   )
 
   const baseClasses =
-    "group relative flex flex-col bg-card border rounded-2xl p-8 transition-all duration-300"
+    "glass spot group flex flex-col rounded-3xl p-8 transition-transform duration-300"
 
   if (!isLive) {
     return (
-      <div className={`${baseClasses} border-dashed border-border/70 opacity-70`}>
+      <div className={`${baseClasses} border-dashed opacity-70`}>
         {cardContent}
       </div>
     )
@@ -46,7 +46,7 @@ export function SolutionCard({ solution, index }: { solution: Solution; index: n
   return (
     <Link
       href={solution.href}
-      className={`${baseClasses} border-border hover:border-primary/40 hover:shadow-professional hover:-translate-y-1`}
+      className={`${baseClasses} hover:-translate-y-1`}
     >
       {cardContent}
     </Link>

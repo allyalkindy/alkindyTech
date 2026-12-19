@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function PdfReaderPage() {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen">
       <Navigation />
       <PdfReaderExperience />
       <Footer />

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function SolutionsPage() {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen">
       <Navigation />
 
       <section className="relative pt-40 pb-16 sm:pt-48 sm:pb-20 overflow-hidden">
@@ -31,7 +31,7 @@ export default function SolutionsPage() {
               built <span className="italic text-primary underline-swipe">well</span>.
             </h1>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-xl mt-8 leading-relaxed">
-              Free, focused utilities I build for businesses that need one job done
+              Free, focused utilities we build for businesses that need one job done
               properly — no sign-up, no clutter. Starting here, growing over time.
             </p>
           </div>

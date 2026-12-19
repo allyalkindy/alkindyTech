@@ -114,4 +114,4 @@ The site is optimized for deployment on Vercel:
 
 ---
 
-Built with ❤️ by [kindyTech](https://alkindytech.com)
+Built with ❤️ by [kindyTech](https://kindytech.tech)

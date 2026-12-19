@@ -1,29 +1,25 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Sun, Moon, ArrowUpRight } from "lucide-react";
-import { useTheme } from "next-themes";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSiteNavigate } from "@/lib/useSiteNavigate";
 
 const navItems = [
-  { name: "About", href: "/#about" },
-  { name: "Work", href: "/#projects" },
-  { name: "Experience", href: "/#experience" },
-  { name: "Skills", href: "/#skills" },
+  { name: "Services", href: "/#services" },
+  { name: "Work", href: "/#work" },
   { name: "Solutions", href: "/solutions" },
+  { name: "About", href: "/#about" },
 ];
 
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const { theme, setTheme } = useTheme();
   const navigate = useSiteNavigate();
 
   useEffect(() => {
-    setMounted(true);
     const handleScroll = () => setScrolled(window.scrollY > 40);
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -45,94 +41,57 @@ export function Navigation() {
     };
   }, [isOpen]);
 
-  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
-
   const handleNavigation = (href: string) => {
     setIsOpen(false);
     navigate(href);
   };
 
   return (
-    <motion.nav
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-300",
-        isOpen
-          ? "bg-background border-border"
-          : scrolled
-            ? "border-border"
-            : "border-transparent",
-      )}
-    >
-      {/* Frosted background lives on its own layer (a sibling of the mobile
-          panel, not its ancestor) because nested backdrop-filters fail to
-          render on many mobile browsers. */}
-      <div
-        aria-hidden
+    // The glass bar and the mobile panel are siblings: a backdrop filter
+    // nested inside another one fails to render on many phones.
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 print:hidden">
+      <nav
         className={cn(
-          "pointer-events-none absolute inset-0 -z-10 bg-background/90 backdrop-blur-md transition-opacity duration-300 supports-[not(backdrop-filter:blur(1px))]:bg-background",
-          scrolled && !isOpen ? "opacity-100" : "opacity-0",
+          "glass mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full pl-6 pr-2.5 transition-[background-color]",
+          scrolled && "glass-deep",
         )}
-      />
-      <div className="h-[3px] w-full bg-gradient-to-r from-primary via-moss to-primary" />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Wordmark */}
-          <button
-            onClick={() => handleNavigation("/")}
-            className="flex items-baseline gap-0.5 group"
-          >
-            <span className="font-serif italic text-2xl sm:text-3xl text-primary">kindy</span>
-            <span className="font-sans font-bold text-2xl sm:text-3xl text-foreground tracking-tight">Tech</span>
-          </button>
+      >
+        <Link href="/" onClick={() => setIsOpen(false)} className="flex items-baseline gap-0.5">
+          <span className="font-serif italic text-2xl text-primary">kindy</span>
+          <span className="font-sans font-bold text-2xl text-foreground tracking-tight">Tech</span>
+        </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1">
-            {navItems.map((item) => (
-              <button
-                key={item.name}
-                onClick={() => handleNavigation(item.href)}
-                className="text-sm font-medium uppercase tracking-wider text-foreground/70 hover:text-foreground transition-colors px-4 py-2 rounded-full hover:bg-foreground/5"
-              >
-                {item.name}
-              </button>
-            ))}
-          </div>
-
-          {/* Theme Toggle & CTA */}
-          <div className="flex items-center gap-2 sm:gap-3">
+        <div className="hidden lg:flex items-center gap-1">
+          {navItems.map((item) => (
             <button
-              onClick={toggleTheme}
-              className="relative flex items-center justify-center w-10 h-10 rounded-full border border-border text-foreground/80 hover:text-foreground hover:border-foreground/40 transition-colors"
-              aria-label="Toggle theme"
+              key={item.name}
+              onClick={() => handleNavigation(item.href)}
+              className="rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition-all hover:bg-white/10 hover:text-foreground hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
             >
-              {mounted && (
-                <>
-                  <Sun className="h-4 w-4 absolute rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                  <Moon className="h-4 w-4 absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                </>
-              )}
+              {item.name}
             </button>
-
-            <button
-              onClick={() => handleNavigation("/#contact")}
-              className="hidden sm:inline-flex items-center gap-1.5 bg-foreground text-background rounded-full pl-5 pr-4 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
-            >
-              Let's Talk
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="lg:hidden flex items-center justify-center w-10 h-10 rounded-full border border-border text-foreground"
-              aria-label="Toggle menu"
-            >
-              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
+          ))}
         </div>
-      </div>
 
-      {/* Mobile Navigation */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handleNavigation("/#contact")}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-moss py-2.5 pl-5 pr-4 text-sm font-semibold text-moss-foreground transition-opacity hover:opacity-90"
+          >
+            Start a project
+            <ArrowUpRight className="h-4 w-4" />
+          </button>
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="lg:hidden flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-foreground"
+            aria-label="Toggle menu"
+            aria-expanded={isOpen}
+          >
+            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </nav>
+
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -140,31 +99,28 @@ export function Navigation() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="lg:hidden bg-background border-t border-border max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain"
+            data-lenis-prevent
+            className="glass lg:hidden mx-auto mt-2 max-h-[calc(100dvh-6rem)] max-w-6xl overflow-y-auto overscroll-contain rounded-[2rem] p-4 !bg-[rgba(12,14,24,0.92)]"
           >
-            <div className="container mx-auto px-4 py-6 space-y-1">
-              {navItems.map((item) => (
-                <button
-                  key={item.name}
-                  onClick={() => handleNavigation(item.href)}
-                  className="block w-full text-left text-lg font-serif text-foreground/85 hover:text-foreground transition-colors py-2.5"
-                >
-                  {item.name}
-                </button>
-              ))}
-              <div className="pt-4 flex items-center gap-3">
-                <button
-                  onClick={() => handleNavigation("/#contact")}
-                  className="inline-flex items-center gap-1.5 bg-foreground text-background rounded-full pl-5 pr-4 py-2.5 text-sm font-semibold"
-                >
-                  Let's Talk
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+            {navItems.map((item) => (
+              <button
+                key={item.name}
+                onClick={() => handleNavigation(item.href)}
+                className="block w-full rounded-2xl px-4 py-3.5 text-left font-serif text-xl text-foreground hover:bg-white/10"
+              >
+                {item.name}
+              </button>
+            ))}
+            <button
+              onClick={() => handleNavigation("/#contact")}
+              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-moss py-3.5 text-sm font-semibold text-moss-foreground"
+            >
+              Start a project
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </header>
   );
 }

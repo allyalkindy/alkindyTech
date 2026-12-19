@@ -1,26 +1,24 @@
 import { Navigation } from "@/components/sections/navigation";
-import { HeroSection } from "@/components/sections/hero-section";
-import { MarqueeStrip } from "@/components/sections/marquee-strip";
-import { AboutPreview } from "@/components/sections/about-preview";
-import { ExperienceSection } from "@/components/sections/experience-section";
-import { ProjectsSection } from "@/components/sections/projects-section";
-import { SkillsSection } from "@/components/sections/skills-section";
-import { BusinessCTASection } from "@/components/sections/business-cta-section";
-import { ContactSection } from "@/components/sections/contact-section";
 import { Footer } from "@/components/sections/footer";
+import { Hero } from "@/components/site/hero";
+import { Clients } from "@/components/site/clients";
+import { Work } from "@/components/site/work";
+import { Services } from "@/components/site/services";
+import { Products } from "@/components/site/products";
+import { About } from "@/components/site/about";
+import { Contact } from "@/components/site/contact";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen">
       <Navigation />
-      <HeroSection />
-      <MarqueeStrip />
-      <AboutPreview />
-      <ProjectsSection />
-      <ExperienceSection />
-      <SkillsSection />
-      <BusinessCTASection />
-      <ContactSection />
+      <Hero />
+      <Clients />
+      <Work />
+      <Services />
+      <Products />
+      <About />
+      <Contact />
       <Footer />
     </main>
   );

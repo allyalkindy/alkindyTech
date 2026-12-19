@@ -22,7 +22,7 @@ const steps = [
 
 export default function StudyNotesPage() {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen">
       <div className="print:hidden">
         <Navigation />
       </div>

@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/api/"],
     },
-    sitemap: "https://alkindytech.com/sitemap.xml",
+    sitemap: "https://kindytech.tech/sitemap.xml",
   };
 }
