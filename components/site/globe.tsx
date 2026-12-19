@@ -22,7 +22,7 @@ const ORCHARD = geo(47.54, -122.64)
 // Labelled cities are real: home, and a client. The rest show worldwide reach.
 const CITIES: { at: Vec; label?: string }[] = [
   { at: DAR, label: "Dar es Salaam" },
-  { at: ORCHARD, label: "Port Orchard, USA" },
+  { at: ORCHARD },
   { at: geo(51.5, -0.12) },
   { at: geo(40.71, -74) },
   { at: geo(25.2, 55.27) },

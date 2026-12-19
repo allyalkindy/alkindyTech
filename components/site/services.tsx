@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { Check, Globe, LayoutDashboard, Workflow } from "lucide-react"
 import { Heading } from "./heading"
+import { MoreLink } from "./more-link"
 
 const services = [
   {
@@ -37,7 +38,7 @@ export function Services() {
             className="object-cover [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_75%)]"
           />
         </div>
-        <ul className="relative -mt-8 grid gap-5 sm:-mt-24 lg:grid-cols-3">
+        <ul className="relative mt-6 grid gap-5 sm:mt-10 lg:grid-cols-3">
           {services.map((s) => (
             <li key={s.title} data-reveal className="glass glass-deep spot rounded-[2rem] p-8">
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-moss text-moss-foreground shadow-[0_0_32px_-4px_hsl(var(--moss)/0.6)]">
@@ -56,6 +57,7 @@ export function Services() {
             </li>
           ))}
         </ul>
+        <MoreLink href="/services">All about our services</MoreLink>
       </div>
     </section>
   )

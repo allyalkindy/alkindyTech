@@ -4,10 +4,10 @@ import { Github, Linkedin, Mail } from "lucide-react"
 import { useSiteNavigate } from "@/lib/useSiteNavigate"
 
 const links = [
-  { name: "Services", href: "/#services" },
-  { name: "Work", href: "/#work" },
+  { name: "Services", href: "/services" },
+  { name: "Work", href: "/work" },
   { name: "Solutions", href: "/solutions" },
-  { name: "About", href: "/#about" },
+  { name: "About", href: "/about" },
   { name: "Contact", href: "/#contact" },
 ]
 

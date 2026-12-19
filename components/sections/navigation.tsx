@@ -2,25 +2,30 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSiteNavigate } from "@/lib/useSiteNavigate";
 
 const navItems = [
-  { name: "Services", href: "/#services" },
-  { name: "Work", href: "/#work" },
+  { name: "Services", href: "/services" },
+  { name: "Work", href: "/work" },
   { name: "Solutions", href: "/solutions" },
-  { name: "About", href: "/#about" },
+  { name: "About", href: "/about" },
 ];
 
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useSiteNavigate();
+  const pathname = usePathname();
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 40);
+    };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -49,26 +54,44 @@ export function Navigation() {
   return (
     // The glass bar and the mobile panel are siblings: a backdrop filter
     // nested inside another one fails to render on many phones.
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 print:hidden">
-      <nav
+    <motion.header layoutRoot className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 print:hidden">
+      {/* Once scrolled, page content fades out behind the logo and button. */}
+      <div
+        aria-hidden
         className={cn(
-          "glass mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full pl-6 pr-2.5 transition-[background-color]",
-          scrolled && "glass-deep",
+          "pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-background via-background/85 to-transparent transition-opacity duration-300",
+          scrolled ? "opacity-100" : "opacity-0",
         )}
-      >
-        <Link href="/" onClick={() => setIsOpen(false)} className="flex items-baseline gap-0.5">
-          <span className="font-serif italic text-2xl text-primary">kindy</span>
-          <span className="font-sans font-bold text-2xl text-foreground tracking-tight">Tech</span>
+      />
+      <nav className="mx-auto flex h-16 max-w-[96rem] items-center justify-between px-2">
+        <Link href="/" onClick={() => setIsOpen(false)} className="flex items-baseline gap-0.5 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+          <span className="font-serif italic text-[2.1rem] leading-none text-primary">kindy</span>
+          <span className="font-sans font-bold text-[2.1rem] leading-none text-foreground tracking-tight">Tech</span>
         </Link>
 
-        <div className="hidden lg:flex items-center gap-1">
+        <div
+          className={cn(
+            "glass hidden items-center gap-2 rounded-full p-1.5 transition-[background-color] lg:flex",
+            scrolled && "glass-deep",
+          )}
+        >
           {navItems.map((item) => (
             <button
               key={item.name}
               onClick={() => handleNavigation(item.href)}
-              className="rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition-all hover:bg-white/10 hover:text-foreground hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className="relative rounded-full px-5 py-2 text-sm font-medium text-foreground/70 transition-colors hover:text-foreground aria-[current=page]:text-foreground"
             >
-              {item.name}
+              {/* One soft pill that slides to whichever item is active. */}
+              {isActive(item.href) && (
+                <motion.span
+                  layoutId="nav-active"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 bg-white/[0.13] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
+                  style={{ borderRadius: 999 }}
+                />
+              )}
+              <span className="relative">{item.name}</span>
             </button>
           ))}
         </div>
@@ -83,7 +106,7 @@ export function Navigation() {
           </button>
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="lg:hidden flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-foreground"
+            className="lg:hidden flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[rgba(12,14,24,0.7)] text-foreground"
             aria-label="Toggle menu"
             aria-expanded={isOpen}
           >
@@ -100,13 +123,14 @@ export function Navigation() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             data-lenis-prevent
-            className="glass lg:hidden mx-auto mt-2 max-h-[calc(100dvh-6rem)] max-w-6xl overflow-y-auto overscroll-contain rounded-[2rem] p-4 !bg-[rgba(12,14,24,0.92)]"
+            className="glass lg:hidden mx-auto mt-2 max-h-[calc(100dvh-6rem)] max-w-[96rem] overflow-y-auto overscroll-contain rounded-[2rem] p-4 !bg-[rgba(12,14,24,0.92)]"
           >
             {navItems.map((item) => (
               <button
                 key={item.name}
                 onClick={() => handleNavigation(item.href)}
-                className="block w-full rounded-2xl px-4 py-3.5 text-left font-serif text-xl text-foreground hover:bg-white/10"
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className="block w-full rounded-2xl px-4 py-3.5 text-left font-serif text-xl text-foreground hover:bg-white/10 aria-[current=page]:bg-white/[0.13]"
               >
                 {item.name}
               </button>
@@ -121,6 +145,6 @@ export function Navigation() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }

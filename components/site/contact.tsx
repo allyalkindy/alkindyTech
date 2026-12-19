@@ -1,10 +1,30 @@
 import Image from "next/image"
-import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react"
+import { ArrowUpRight, Phone } from "lucide-react"
+
+const tile = "flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_8px_20px_-8px_rgba(0,0,0,0.7)] transition-transform group-hover:-rotate-6 group-hover:scale-110"
+
+const icons = {
+  whatsapp: (
+    <span className={`${tile} bg-[#25D366]`}>
+      <Image src="/assets/apps/whatsapp.svg" alt="" width={28} height={28} unoptimized />
+    </span>
+  ),
+  gmail: (
+    <span className={`${tile} bg-white`}>
+      <Image src="/assets/apps/gmail.png" alt="" width={30} height={30} unoptimized />
+    </span>
+  ),
+  phone: (
+    <span className={`${tile} bg-gradient-to-b from-[#5EF777] to-[#0BBC29]`}>
+      <Phone className="h-6 w-6 fill-white text-white" />
+    </span>
+  ),
+}
 
 const methods = [
-  { icon: MessageCircle, label: "WhatsApp", value: "+255 655 206 601", href: "https://wa.me/255655206601" },
-  { icon: Mail, label: "Email", value: "allymohammedsaid126@gmail.com", href: "mailto:allymohammedsaid126@gmail.com" },
-  { icon: Phone, label: "Call", value: "+255 655 206 601", href: "tel:+255655206601" },
+  { icon: icons.whatsapp, label: "WhatsApp", value: "+255 655 206 601", href: "https://wa.me/255655206601" },
+  { icon: icons.gmail, label: "Email", value: "allymohammedsaid126@gmail.com", href: "mailto:allymohammedsaid126@gmail.com" },
+  { icon: icons.phone, label: "Call", value: "+255 655 206 601", href: "tel:+255655206601" },
 ]
 
 export function Contact() {
@@ -31,7 +51,7 @@ export function Contact() {
                   rel="noopener noreferrer"
                   className="spot group relative isolate flex h-full items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] p-4 transition-colors hover:border-moss/60"
                 >
-                  <m.icon className="h-5 w-5 shrink-0 text-moss" />
+                  {m.icon}
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-foreground">{m.label}</span>
                     <span className="block break-all text-xs text-muted-foreground">{m.value}</span>

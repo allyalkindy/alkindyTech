@@ -1,7 +1,10 @@
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, Move } from "lucide-react"
+import { Cormorant_Garamond } from "next/font/google"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { Globe } from "./globe"
-import { LocalTimes } from "./local-times"
+import { TypedWord } from "./typed-word"
+
+const fancy = Cormorant_Garamond({ subsets: ["latin"], weight: "600", style: "italic" })
 
 // The headline rises word by word.
 const words = "Software that moves your business".split(" ")
@@ -25,17 +28,17 @@ export function Hero() {
               </span>
             ))}
             <span className="hero-rise inline-block" style={{ animationDelay: `${words.length * 0.07}s` }}>
-              <span className="italic text-primary underline-swipe">forward.</span>
+              <TypedWord />
             </span>
           </h1>
           <p
             style={{ animationDelay: "0.55s" }}
-            className="hero-rise mt-7 max-w-xl text-lg sm:text-xl leading-relaxed text-muted-foreground"
+            className={`${fancy.className} hero-rise mt-7 max-w-xl text-[1.7rem] leading-[1.25] text-foreground sm:text-[2.1rem]`}
           >
-            kindyTech designs and builds websites, web apps and automation services for
-            organisations anywhere, from Dar es Salaam to the United States.
+            We craft <span className="text-primary">websites, web apps</span> and{" "}
+            <span className="text-primary">automation</span> for organisations anywhere.
           </p>
-          <div style={{ animationDelay: "0.65s" }} className="hero-rise pointer-events-auto mt-9 flex w-fit flex-wrap gap-3">
+          <div style={{ animationDelay: "0.9s" }} className="hero-rise pointer-events-auto mt-9 flex w-fit flex-wrap gap-3">
             <Link
               href="/#contact"
               data-magnetic
@@ -45,7 +48,7 @@ export function Hero() {
               <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
             <Link
-              href="/#work"
+              href="/work"
               data-magnetic
               className="glass spot inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-semibold text-foreground"
             >
@@ -54,14 +57,6 @@ export function Hero() {
           </div>
         </div>
 
-        <div style={{ animationDelay: "0.9s" }} className="hero-rise flex flex-wrap items-end justify-between gap-4 pb-7">
-          <LocalTimes />
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Move aria-hidden className="h-3.5 w-3.5 text-moss" />
-            Drag to spin the globe
-            <span className="hidden text-muted-foreground/70 sm:inline">· Imagery: NASA</span>
-          </p>
-        </div>
       </div>
     </section>
   )

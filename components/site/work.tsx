@@ -2,6 +2,7 @@ import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 import { projects, type Project } from "@/lib/projects"
 import { Heading } from "./heading"
+import { MoreLink } from "./more-link"
 
 function ProjectCard({ project, large }: { project: Project; large: boolean }) {
   return (
@@ -65,6 +66,7 @@ export function Work() {
             <ProjectCard key={project.title} project={project} large={i < 2} />
           ))}
         </div>
+        <MoreLink href="/work">All our work</MoreLink>
       </div>
     </section>
   )

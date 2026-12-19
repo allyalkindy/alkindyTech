@@ -1,5 +1,6 @@
-import Image from "next/image"
+import { FounderCard } from "./founder-card"
 import { Heading } from "./heading"
+import { MoreLink } from "./more-link"
 
 const steps = [
   { title: "Discover", text: "We agree on goals, audience and what success looks like." },
@@ -27,18 +28,8 @@ export function About() {
           ))}
         </ol>
 
-        <div data-reveal className="glass mt-10 grid items-center gap-8 rounded-[2rem] p-5 sm:p-8 md:grid-cols-[220px_1fr]">
-          <div className="relative mx-auto aspect-[4/5] w-48 overflow-hidden rounded-t-full rounded-b-3xl border border-white/15 md:w-full">
-            <Image src="/assets/Ally.M.Said.jpeg" alt="Ally M. Said, founder of kindyTech" fill sizes="220px" className="object-cover" />
-          </div>
-          <div>
-            <p className="font-serif text-2xl sm:text-3xl leading-snug text-foreground">
-              You talk to the person who builds your product, so nothing gets lost on the way.
-            </p>
-            <p className="mt-5 text-sm font-semibold text-moss">Ally M. Said</p>
-            <p className="text-sm text-muted-foreground">Founder, kindyTech · Dar es Salaam, Tanzania</p>
-          </div>
-        </div>
+        <FounderCard className="mt-10" />
+        <MoreLink href="/about">More about us</MoreLink>
       </div>
     </section>
   )
