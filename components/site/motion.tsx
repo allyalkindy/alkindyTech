@@ -46,6 +46,34 @@ export function SiteMotion() {
     return () => document.removeEventListener("pointermove", onMove)
   }, [])
 
+  // Buttons marked [data-magnetic] lean towards the mouse.
+  useGSAP(
+    () => {
+      if (!window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return
+      const cleanups = gsap.utils.toArray<HTMLElement>("[data-magnetic]").map((el) => {
+        const x = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3.out" })
+        const y = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3.out" })
+        const move = (e: PointerEvent) => {
+          const box = el.getBoundingClientRect()
+          x((e.clientX - box.left - box.width / 2) * 0.22)
+          y((e.clientY - box.top - box.height / 2) * 0.32)
+        }
+        const leave = () => {
+          x(0)
+          y(0)
+        }
+        el.addEventListener("pointermove", move)
+        el.addEventListener("pointerleave", leave)
+        return () => {
+          el.removeEventListener("pointermove", move)
+          el.removeEventListener("pointerleave", leave)
+        }
+      })
+      return () => cleanups.forEach((fn) => fn())
+    },
+    { dependencies: [pathname], revertOnUpdate: true },
+  )
+
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
