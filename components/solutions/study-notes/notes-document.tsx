@@ -27,7 +27,7 @@ function TimestampChip({ time, onSeek }: { time: number | null; onSeek: (s: numb
       type="button"
       onClick={() => onSeek(time)}
       title="Jump to this moment in the video"
-      className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary transition-colors print:hidden"
+      className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary transition-colors print:hidden"
     >
       <Play className="w-2.5 h-2.5 fill-current" />
       {formatTimestamp(time)}
@@ -63,10 +63,10 @@ export function NotesDocument({ data, onSeek, activeSection }: Props) {
       <header>
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <span className="text-xs font-bold uppercase tracking-widest text-primary">{notes.subject}</span>
-          <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+          <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
             {notes.level}
           </span>
-          <span className="rounded-full bg-moss/10 px-2.5 py-0.5 text-[11px] font-semibold text-moss">
+          <span className="rounded-full bg-moss/10 px-2.5 py-0.5 text-xs font-semibold text-moss">
             {NOTE_STYLES[style].label}
           </span>
         </div>
@@ -112,7 +112,7 @@ export function NotesDocument({ data, onSeek, activeSection }: Props) {
                     <h3 className="font-serif text-xl sm:text-2xl text-foreground">{sec.title}</h3>
                     <TimestampChip time={sec.time} onSeek={onSeek} />
                     {i === activeSection && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-primary-foreground print:hidden">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground print:hidden">
                         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
                         Playing now
                       </span>
@@ -136,7 +136,7 @@ export function NotesDocument({ data, onSeek, activeSection }: Props) {
                         >
                           {p.text}
                           {p.important && (
-                            <span className="ml-2 align-middle rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-primary">
+                            <span className="ml-2 align-middle rounded bg-primary/10 px-1.5 py-0.5 text-xs font-bold tracking-wider text-primary">
                               KEY
                             </span>
                           )}

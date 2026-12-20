@@ -77,7 +77,7 @@ const PageCanvasImpl = forwardRef<HTMLDivElement, PageCanvasProps>(
         <div ref={containerRef} className="absolute inset-0" />
         {!rendered && (
           <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-card to-muted">
-            <span className="text-xs text-muted-foreground/50 font-serif italic">
+            <span className="text-xs text-muted-foreground font-serif italic">
               {pageNumber} / {pageCount}
             </span>
           </div>

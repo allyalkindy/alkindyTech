@@ -41,24 +41,27 @@ export default function TikTokSaverCard() {
 
       const data = await res.json();
 
-      if (!data || !data.videoNoWM) {
-        throw new Error("Invalid response");
+      if (!res.ok || !data?.videoNoWM) {
+        throw new Error(data?.error || "Failed to fetch video. Please try another link.");
       }
 
       setResult(data);
       setProgress(100);
     } catch (err) {
-      setError("Failed to fetch video. Please try another link.");
+      setError(err instanceof Error ? err.message : "Failed to fetch video. Please try another link.");
     }
 
     setLoading(false);
   };
 
   const pasteClipboard = async () => {
-    const text = await navigator.clipboard.readText();
-    setUrl(text);
-    setResult(null);
-    setError("");
+    try {
+      setUrl(await navigator.clipboard.readText());
+      setResult(null);
+      setError("");
+    } catch {
+      setError("Your browser blocked the clipboard. Paste the link into the box instead.");
+    }
   };
 
   const clearInput = () => {
@@ -122,60 +125,8 @@ export default function TikTokSaverCard() {
     }
   };
 
-  // async function handleDownload(fileUrl: string, filename: string) {
-  //   setDownloading(true)
-  //   setProgress(0)
-
-  //   try {
-  //   const response = await fetch(fileUrl)
-
-  //   if (!response.body) throw new Error("Streaming not supported")
-
-  //   const fileHandle = await window.showSaveFilePicker({
-  //     suggestedName: filename
-  //   })
-
-  //   const writable = await fileHandle.createWritable()
-
-  //   const reader = response.body.getReader()
-
-  //   let receivedLength = 0
-  //   const contentLength = Number(response.headers.get("Content-Length"))
-
-  //   while (true) {
-  //     const { done, value } = await reader.read()
-
-  //     if (done) break
-
-  //     await writable.write(value)
-
-  //     receivedLength += value.length
-
-  //     if (contentLength) {
-  //       const percent = Math.round((receivedLength / contentLength) * 100)
-  //       setProgress(percent)
-  //     }
-  //   }
-
-  //   await writable.close()
-
-  //   setTimeout(() => {
-  //     setDownloading(false)
-  //     setProgress(0)
-  //   }, 600)
-
-  // } catch (err) {
-  //   setDownloading(false)
-  //   setError("Download failed")
-  // }
-  // }
-
   return (
     <>
-      {/* Background Glow */}
-      <div className="absolute w-[600px] h-[600px] bg-blue-600/20 blur-[160px] rounded-full -top-40 -left-40"></div>
-      <div className="absolute w-[500px] h-[500px] bg-purple-600/20 blur-[160px] rounded-full bottom-0 right-0"></div>
-
       {/* DOWNLOAD PROGRESS MODAL */}
       {downloading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -201,8 +152,8 @@ export default function TikTokSaverCard() {
         </div>
       )}
 
-      <div className="relative max-w-3xl w-full px-6">
-        <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-10 shadow-[0_0_60px_rgba(0,0,0,0.6)]">
+      <div className="relative max-w-3xl w-full px-4 sm:px-6">
+        <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-6 sm:p-10 shadow-[0_0_60px_rgba(0,0,0,0.6)]">
           {/* Header */}
           <div className="flex justify-center items-center gap-3 mb-6">
             <TikTokSvg className="h-8 w-8" viewBox="0 0 48 48" />
@@ -223,7 +174,8 @@ export default function TikTokSaverCard() {
           {/* Input */}
           <div className="flex flex-col md:flex-row gap-3 mb-4">
             <input
-              type="text"
+              type="url"
+              aria-label="TikTok link"
               placeholder="Paste TikTok link..."
               value={url}
               onChange={(e) => {
@@ -250,14 +202,15 @@ export default function TikTokSaverCard() {
 
             <button
               onClick={postUrlToBackend}
-              className="px-8 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:scale-105 transition"
+              disabled={loading}
+              className="px-8 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:opacity-90 transition disabled:opacity-60"
             >
               {loading ? "Processing..." : "Download"}
             </button>
           </div>
 
           {error && (
-            <div className="text-red-400 text-sm text-center mb-4">{error}</div>
+            <div role="alert" className="text-red-400 text-sm text-center mb-4">{error}</div>
           )}
 
           {loading && (

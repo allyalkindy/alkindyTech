@@ -101,7 +101,7 @@ export function AuthenticProductExperience() {
         >
           <span className="h-px w-6" style={{ backgroundColor: `${GOLD_MID}66` }} />
           <span
-            className="text-[11px] font-semibold uppercase tracking-[0.3em]"
+            className="text-xs font-semibold uppercase tracking-[0.3em]"
             style={{ color: GOLD_MID }}
           >
             Verified Original
@@ -138,7 +138,7 @@ export function AuthenticProductExperience() {
         <motion.p
           variants={{ hidden: { opacity: 0 }, visible: { opacity: 1 } }}
           transition={{ duration: 0.5 }}
-          className="mt-6 text-[11px] tracking-wide"
+          className="mt-6 text-xs tracking-wide"
           style={{ color: "#8a7a55" }}
         >
           {scannedOn ? `Checked on ${scannedOn}` : " "}

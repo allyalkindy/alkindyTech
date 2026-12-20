@@ -12,10 +12,10 @@ export function SolutionCard({ solution, index }: { solution: Solution; index: n
         <div className="w-12 h-12 rounded-full bg-moss/10 border border-moss/30 flex items-center justify-center">
           <solution.icon className="w-5 h-5 text-moss" />
         </div>
-        <span className="font-serif italic text-sm text-muted-foreground/50">{number}</span>
+        <span className="font-serif italic text-sm text-muted-foreground">{number}</span>
       </div>
 
-      <h3 className="font-serif text-2xl text-foreground mb-2">{solution.title}</h3>
+      <h2 className="font-serif text-2xl text-foreground mb-2">{solution.title}</h2>
       <p className="text-sm font-semibold text-primary mb-4">{solution.tagline}</p>
       <p className="text-sm text-muted-foreground leading-relaxed mb-8">{solution.description}</p>
 
@@ -25,7 +25,7 @@ export function SolutionCard({ solution, index }: { solution: Solution; index: n
           <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground/60">
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
           Coming Soon
         </span>
       )}

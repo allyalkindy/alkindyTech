@@ -197,6 +197,7 @@ export function YoutubeListener() {
         <input
           type="url"
           inputMode="url"
+            aria-label="YouTube link"
           required
           value={url}
           onChange={(e) => setUrl(e.target.value)}
@@ -264,6 +265,7 @@ export function YoutubeListener() {
           <div className="space-y-2">
             <input
               type="range"
+              aria-label="Seek"
               min={0}
               max={duration || 0}
               step={0.1}

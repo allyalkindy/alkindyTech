@@ -22,7 +22,7 @@ const steps = [
 
 export default function StudyNotesPage() {
   return (
-    <main className="min-h-screen">
+    <main id="main" className="min-h-screen">
       <div className="print:hidden">
         <Navigation />
       </div>
@@ -33,7 +33,7 @@ export default function StudyNotesPage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <Link
             href="/solutions"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-10"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-10 min-h-11"
           >
             <ArrowLeft className="w-4 h-4" />
             All Solutions
@@ -71,7 +71,7 @@ export default function StudyNotesPage() {
                 <span className="text-xs font-bold tracking-widest text-muted-foreground">
                   STEP 0{index + 1}
                 </span>
-                <h3 className="font-serif text-lg text-foreground mt-1 mb-1.5">{step.title}</h3>
+                <h2 className="font-serif text-lg text-foreground mt-1 mb-1.5">{step.title}</h2>
                 <p className="text-sm text-muted-foreground">{step.description}</p>
               </div>
             ))}

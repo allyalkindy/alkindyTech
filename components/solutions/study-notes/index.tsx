@@ -378,6 +378,7 @@ export function StudyNotesTool() {
           <input
             type="url"
             inputMode="url"
+            aria-label="YouTube link"
             required
             disabled={loading}
             value={url}

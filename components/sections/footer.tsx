@@ -1,7 +1,5 @@
-"use client"
-
 import { Github, Linkedin, Mail } from "lucide-react"
-import { useSiteNavigate } from "@/lib/useSiteNavigate"
+import Link from "next/link"
 
 const links = [
   { name: "Services", href: "/services" },
@@ -18,8 +16,6 @@ const social = [
 ]
 
 export function Footer() {
-  const go = useSiteNavigate()
-
   return (
     <footer className="px-3 pb-3 pt-10 sm:px-6 sm:pb-6 print:hidden">
       <div className="glass mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] px-6 py-10 sm:px-10">
@@ -30,9 +26,9 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {links.map((l) => (
               <li key={l.name}>
-                <button onClick={() => go(l.href)} className="py-2 text-sm font-medium text-foreground/80 hover:text-moss">
+                <Link href={l.href} className="inline-flex min-h-11 min-w-11 items-center justify-center py-2 text-sm font-medium text-foreground/80 hover:text-moss">
                   {l.name}
-                </button>
+                </Link>
               </li>
             ))}
           </ul>

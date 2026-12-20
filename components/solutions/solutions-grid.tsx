@@ -25,16 +25,17 @@ export function SolutionsGrid() {
       <div className="relative max-w-sm mb-10">
         <Search className="w-4 h-4 text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2" />
         <input
-          type="text"
+          type="search"
+          aria-label="Search solutions"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search solutions…"
-          className="w-full pl-11 pr-10 py-3 rounded-full border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
+          className="w-full pl-11 pr-10 py-3 rounded-full border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
         />
         {query && (
           <button
             onClick={() => setQuery("")}
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Clear search"
           >
             <X className="w-4 h-4" />
@@ -67,11 +68,11 @@ export function SolutionsGrid() {
                 <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
                   <span className="text-muted-foreground text-lg">+</span>
                 </div>
-                <span className="font-serif italic text-sm text-muted-foreground/50">
+                <span className="font-serif italic text-sm text-muted-foreground">
                   {String(solutions.length + 1).padStart(2, "0")}
                 </span>
               </div>
-              <h3 className="font-serif text-2xl text-foreground mb-2">More on the way</h3>
+              <h2 className="font-serif text-2xl text-foreground mb-2">More on the way</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 New tools land here as they're built. Got a small, sharp idea worth
                 building? Let me know.

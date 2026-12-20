@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function AskDitPage() {
   return (
-    <main className="min-h-screen">
+    <main id="main" className="min-h-screen">
       <Navigation />
 
       <section className="relative min-h-[75vh] flex items-center justify-center pt-24 overflow-hidden">

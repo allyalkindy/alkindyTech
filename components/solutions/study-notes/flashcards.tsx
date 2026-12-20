@@ -120,7 +120,7 @@ export function Flashcards({ data, storageKey }: Props) {
                 aria-hidden={flipped}
                 className="[grid-area:1/1] flex flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-background p-6 [backface-visibility:hidden]"
               >
-                <span className="text-[11px] font-bold uppercase tracking-widest text-primary">{card.kind}</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-primary">{card.kind}</span>
                 <span className="font-serif text-xl sm:text-2xl leading-snug text-foreground">{card.front}</span>
                 <span className="text-xs text-muted-foreground">Tap to reveal</span>
               </span>
@@ -128,7 +128,7 @@ export function Flashcards({ data, storageKey }: Props) {
                 aria-hidden={!flipped}
                 className="[grid-area:1/1] flex flex-col items-center justify-center gap-4 rounded-2xl border border-moss/30 bg-moss/10 p-6 [backface-visibility:hidden] [transform:rotateY(180deg)]"
               >
-                <span className="text-[11px] font-bold uppercase tracking-widest text-moss">Answer</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-moss">Answer</span>
                 <span className="text-base sm:text-lg leading-relaxed text-foreground">{card.back}</span>
               </span>
             </span>

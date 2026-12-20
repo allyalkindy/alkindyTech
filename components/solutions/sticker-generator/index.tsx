@@ -169,9 +169,9 @@ export function StickerGenerator() {
   const canDownload = Boolean(logo && qrDataUrl) && !isGenerating
 
   return (
-    <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
       {/* Controls */}
-      <div className="space-y-8">
+      <div className="min-w-0 space-y-8">
         {/* Step 1 — Logo */}
         <div>
           <div className="flex items-center gap-3 mb-4">
@@ -200,7 +200,7 @@ export function StickerGenerator() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-xs font-semibold text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center text-xs font-semibold text-primary hover:underline"
                 >
                   Replace
                 </button>
@@ -211,7 +211,7 @@ export function StickerGenerator() {
                   setLogo(null)
                   setLogoCrop(DEFAULT_CROP)
                 }}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
+                className="w-11 h-11 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
                 aria-label="Remove logo"
               >
                 <X className="w-4 h-4" />
@@ -267,10 +267,11 @@ export function StickerGenerator() {
             <input
               type="text"
               inputMode="url"
+              aria-label="Your link"
               value={link}
               onChange={(e) => setLink(e.target.value)}
               placeholder="https://yourwebsite.com"
-              className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
+              className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
             />
           </div>
           <p className="text-xs text-muted-foreground mt-2">
@@ -295,7 +296,7 @@ export function StickerGenerator() {
       </div>
 
       {/* Live preview + on-preview controls */}
-      <div className="lg:sticky lg:top-28">
+      <div className="min-w-0 lg:sticky lg:top-28">
         <StickerPreview
           logo={logo}
           logoCrop={logoCrop}

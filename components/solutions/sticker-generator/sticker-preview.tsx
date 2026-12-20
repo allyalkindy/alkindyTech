@@ -362,7 +362,7 @@ export function StickerPreview({
       <p className="text-xs font-semibold tracking-[0.15em] uppercase text-muted-foreground mt-6">
         {size.width.toFixed(2).replace(/\.?0+$/, "")}&Prime; &times; {size.height.toFixed(2).replace(/\.?0+$/, "")}&Prime; · Print-ready PDF
       </p>
-      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/70 mt-1">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
         <Maximize2 className="w-3 h-3" />
         Drag any edge or corner to crop
       </div>
@@ -396,6 +396,7 @@ export function StickerPreview({
             </div>
             <input
               type="range"
+              aria-label="Horizontal padding"
               min={MIN_PADDING_IN}
               max={MAX_PADDING_IN}
               step={0.01}
@@ -411,6 +412,7 @@ export function StickerPreview({
             </div>
             <input
               type="range"
+              aria-label="Vertical padding"
               min={MIN_PADDING_IN}
               max={MAX_PADDING_IN}
               step={0.01}
@@ -431,6 +433,7 @@ export function StickerPreview({
           </div>
           <input
             type="range"
+            aria-label="Logo zoom"
             min={MIN_LOGO_ZOOM}
             max={MAX_LOGO_ZOOM}
             step={0.01}
@@ -439,7 +442,7 @@ export function StickerPreview({
             onChange={(e) => onLogoCropChange({ ...logoCrop, zoom: parseFloat(e.target.value) })}
             className="w-full accent-primary disabled:opacity-40"
           />
-          <p className="text-[11px] text-muted-foreground/70 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Drag the logo in the preview to reposition it.
           </p>
         </div>
@@ -451,6 +454,7 @@ export function StickerPreview({
           </div>
           <input
             type="range"
+            aria-label="QR code size"
             min={MIN_QR_SCALE}
             max={MAX_QR_SCALE}
             step={0.01}
@@ -468,6 +472,7 @@ export function StickerPreview({
           </div>
           <input
             type="range"
+            aria-label="Gap between logo and QR code"
             min={MIN_CONTENT_GAP_IN}
             max={MAX_CONTENT_GAP_IN}
             step={0.01}
@@ -484,7 +489,7 @@ export function StickerPreview({
           </label>
           <ColorSwatchRow value={qrColor} onChange={onQrColorChange} />
           {lowContrast && (
-            <p className="text-[11px] text-primary mt-2">
+            <p className="text-xs text-primary mt-2">
               This color may be too light to scan reliably against white.
             </p>
           )}
@@ -496,7 +501,7 @@ export function StickerPreview({
               <Square className="w-3.5 h-3.5 text-primary" />
               Border
             </label>
-            <ToggleSwitch checked={border.enabled} onChange={(enabled) => onBorderChange({ ...border, enabled })} />
+            <ToggleSwitch label="Border" checked={border.enabled} onChange={(enabled) => onBorderChange({ ...border, enabled })} />
           </div>
 
           {border.enabled && (
@@ -512,6 +517,7 @@ export function StickerPreview({
                 </div>
                 <input
                   type="range"
+                  aria-label="Border width"
                   min={MIN_BORDER_WIDTH_IN}
                   max={MAX_BORDER_WIDTH_IN}
                   step={0.005}
@@ -531,6 +537,7 @@ export function StickerPreview({
               Watermark
             </label>
             <ToggleSwitch
+              label="Watermark"
               checked={watermark.enabled}
               onChange={(enabled) => onWatermarkChange({ ...watermark, enabled })}
             />
@@ -546,7 +553,7 @@ export function StickerPreview({
                   maxLength={MAX_WATERMARK_TEXT_LENGTH}
                   onChange={(e) => onWatermarkChange({ ...watermark, text: e.target.value })}
                   placeholder="e.g. SAMPLE"
-                  className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
+                  className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
                 />
               </div>
               <div>
@@ -575,6 +582,7 @@ export function StickerPreview({
                 </div>
                 <input
                   type="range"
+                  aria-label="Watermark size"
                   min={MIN_WATERMARK_SCALE}
                   max={MAX_WATERMARK_SCALE}
                   step={0.05}
@@ -590,6 +598,7 @@ export function StickerPreview({
                 </div>
                 <input
                   type="range"
+                  aria-label="Watermark opacity"
                   min={MIN_WATERMARK_OPACITY}
                   max={MAX_WATERMARK_OPACITY}
                   step={0.01}
@@ -598,7 +607,7 @@ export function StickerPreview({
                   className="w-full accent-primary"
                 />
               </div>
-              <p className="text-[11px] text-muted-foreground/70">
+              <p className="text-xs text-muted-foreground">
                 The watermark sits behind the logo and QR code, so neither is ever obscured.
               </p>
             </div>
@@ -609,11 +618,20 @@ export function StickerPreview({
   )
 }
 
-function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
+function ToggleSwitch({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
   return (
     <button
       type="button"
       role="switch"
+      aria-label={label}
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`relative w-10 h-6 rounded-full transition-colors shrink-0 ${checked ? "bg-primary" : "bg-muted"}`}
@@ -641,12 +659,12 @@ function ColorSwatchRow({ value, onChange }: { value: string; onChange: (color: 
           aria-label={`Use ${color}`}
         />
       ))}
-      <label className="relative w-7 h-7 rounded-full border-2 border-dashed border-border overflow-hidden cursor-pointer flex items-center justify-center">
+      <label className="relative w-7 h-7 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 rounded-full border-2 border-dashed border-border overflow-hidden cursor-pointer flex items-center justify-center">
         <input
           type="color"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="absolute inset-0 opacity-0 cursor-pointer"
+          className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
           aria-label="Choose a custom color"
         />
         <span

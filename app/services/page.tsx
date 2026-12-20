@@ -46,7 +46,7 @@ const flow = ["A customer sends a form", "It is saved to your records", "Your te
 
 export default function ServicesPage() {
   return (
-    <main className="min-h-screen">
+    <main id="main" className="min-h-screen">
       <Navigation />
       <PageHero eyebrow="Services" title="Three things, done" accent="properly.">
         Pick the one you need, or combine them. Every project starts with a conversation about what you are trying to

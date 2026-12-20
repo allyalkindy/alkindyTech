@@ -41,7 +41,6 @@ export function Hero() {
           <div style={{ animationDelay: "0.9s" }} className="hero-rise pointer-events-auto mt-9 flex w-fit flex-wrap gap-3">
             <Link
               href="/#contact"
-              data-magnetic
               className="group inline-flex items-center gap-2 rounded-full bg-moss py-4 pl-7 pr-6 text-base font-semibold text-moss-foreground shadow-[0_10px_40px_-8px_hsl(var(--moss)/0.55)]"
             >
               Start a project
@@ -49,7 +48,6 @@ export function Hero() {
             </Link>
             <Link
               href="/work"
-              data-magnetic
               className="glass spot inline-flex items-center gap-2 rounded-full px-7 py-4 text-base font-semibold text-foreground"
             >
               See our work <ArrowRight className="h-4 w-4" />

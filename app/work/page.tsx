@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function WorkPage() {
   return (
-    <main className="min-h-screen">
+    <main id="main" className="min-h-screen">
       <Navigation />
       <PageHero eyebrow="Our work" title="Real products for real" accent="organisations.">
         Every one of these is live. Open them and look around.
@@ -38,7 +38,7 @@ export default function WorkPage() {
                     <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                     <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                     <span className="h-2.5 w-2.5 rounded-full bg-moss" />
-                    <span className="ml-3 truncate text-[11px] text-muted-foreground">{host}</span>
+                    <span className="ml-3 truncate text-xs text-muted-foreground">{host}</span>
                   </span>
                   <span className="relative block aspect-[16/10] overflow-hidden">
                     <Image
@@ -55,7 +55,7 @@ export default function WorkPage() {
 
               <div className="lg:col-span-2">
                 <span aria-hidden className="font-serif text-7xl italic leading-none text-white/10">0{i + 1}</span>
-                <p className="mt-4 text-[11px] font-semibold uppercase tracking-widest text-moss">
+                <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-moss">
                   {p.category}
                   {p.place && <span className="text-muted-foreground"> · {p.place}</span>}
                 </p>
@@ -72,7 +72,6 @@ export default function WorkPage() {
                   href={p.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  data-magnetic
                   className="mt-8 inline-flex items-center gap-2 rounded-full bg-moss py-3 pl-6 pr-5 text-sm font-semibold text-moss-foreground"
                 >
                   Visit site <ArrowUpRight className="h-4 w-4" />

@@ -53,9 +53,6 @@ export const metadata: Metadata = {
     telephone: false,
   },
   metadataBase: new URL(SITE_URL),
-  alternates: {
-    canonical: "/",
-  },
   icons: {
     icon: [
       { url: "/assets/alkindy.png", sizes: "32x32", type: "image/png" },
@@ -145,6 +142,9 @@ export default function RootLayout({
           forcedTheme="dark"
           disableTransitionOnChange
         >
+          <a href="#main" className="skip-link">
+            Skip to content
+          </a>
           <SiteBackdrop />
           <SiteMotion />
           {children}

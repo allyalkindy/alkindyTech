@@ -1,7 +1,7 @@
 "use client"
 
 // One place for site-wide motion: Lenis smooth scrolling (desktop only),
-// GSAP scroll reveals ([data-reveal]) and parallax ([data-parallax]), and the
+// magnetic buttons, GSAP scroll reveals ([data-reveal]) and parallax ([data-parallax]), and the
 // pointer light on .spot cards. All of it is skipped for reduced motion.
 
 import { useEffect } from "react"
@@ -46,33 +46,41 @@ export function SiteMotion() {
     return () => document.removeEventListener("pointermove", onMove)
   }, [])
 
-  // Buttons marked [data-magnetic] lean towards the mouse.
-  useGSAP(
-    () => {
-      if (!window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return
-      const cleanups = gsap.utils.toArray<HTMLElement>("[data-magnetic]").map((el) => {
-        const x = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3.out" })
-        const y = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3.out" })
-        const move = (e: PointerEvent) => {
-          const box = el.getBoundingClientRect()
-          x((e.clientX - box.left - box.width / 2) * 0.22)
-          y((e.clientY - box.top - box.height / 2) * 0.32)
-        }
-        const leave = () => {
-          x(0)
-          y(0)
-        }
-        el.addEventListener("pointermove", move)
-        el.addEventListener("pointerleave", leave)
-        return () => {
-          el.removeEventListener("pointermove", move)
-          el.removeEventListener("pointerleave", leave)
-        }
-      })
-      return () => cleanups.forEach((fn) => fn())
-    },
-    { dependencies: [pathname], revertOnUpdate: true },
-  )
+  // Magnetic buttons: whatever button-sized control is under the mouse leans
+  // towards it. One delegated listener, so buttons added later work too.
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return
+    let current: HTMLElement | null = null
+
+    const release = () => {
+      if (current) current.style.translate = ""
+      current = null
+    }
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.<HTMLElement>('a, button, [role="button"]') ?? null
+      if (el !== current) release()
+      if (!el || el.matches(":disabled, [role=switch], [aria-disabled=true]")) return
+      const box = el.getBoundingClientRect()
+      // Cards, drop zones and full-width bars stay put.
+      if (box.width > 340 || box.height > 90) return
+      current = el
+      el.classList.add("magnet")
+      // Measure from where the button rests, not from where it has moved to.
+      const [dx = 0, dy = 0] = el.style.translate.split(" ").map((v) => parseFloat(v) || 0)
+      const x = e.clientX - (box.left - dx + box.width / 2)
+      const y = e.clientY - (box.top - dy + box.height / 2)
+      const clamp = (v: number) => Math.max(-9, Math.min(9, v))
+      el.style.translate = `${clamp(x * 0.22)}px ${clamp(y * 0.35)}px`
+    }
+
+    document.addEventListener("pointermove", onMove, { passive: true })
+    document.documentElement.addEventListener("pointerleave", release)
+    return () => {
+      release()
+      document.removeEventListener("pointermove", onMove)
+      document.documentElement.removeEventListener("pointerleave", release)
+    }
+  }, [])
 
   useGSAP(
     () => {

@@ -211,7 +211,6 @@ export function AboutStory() {
         <div className="mt-12 flex justify-center">
           <Link
             href="/work"
-            data-magnetic
             className="glass spot inline-flex items-center gap-2 rounded-full px-7 py-4 font-semibold text-foreground"
           >
             See our work <ArrowRight className="h-4 w-4" />

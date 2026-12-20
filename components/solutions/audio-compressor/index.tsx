@@ -306,6 +306,7 @@ export function AudioCompressor() {
         </div>
         <input
           type="range"
+          aria-label="Bitrate"
           min={0}
           max={MP3_BITRATES.length - 1}
           step={1}

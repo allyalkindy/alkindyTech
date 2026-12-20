@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { Hero } from "@/components/site/hero";
@@ -8,9 +9,11 @@ import { Products } from "@/components/site/products";
 import { About } from "@/components/site/about";
 import { Contact } from "@/components/site/contact";
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main id="main" className="min-h-screen">
       <Navigation />
       <Hero />
       <Clients />

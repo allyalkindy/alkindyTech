@@ -23,7 +23,7 @@ const icons = {
 
 const methods = [
   { icon: icons.whatsapp, label: "WhatsApp", value: "+255 655 206 601", href: "https://wa.me/255655206601" },
-  { icon: icons.gmail, label: "Email", value: "allymohammedsaid126@gmail.com", href: "mailto:allymohammedsaid126@gmail.com" },
+  { icon: icons.gmail, label: "Email", value: <>allymohammedsaid126<wbr />@gmail.com</>, href: "mailto:allymohammedsaid126@gmail.com" },
   { icon: icons.phone, label: "Call", value: "+255 655 206 601", href: "tel:+255655206601" },
 ]
 
@@ -54,7 +54,7 @@ export function Contact() {
                   {m.icon}
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-foreground">{m.label}</span>
-                    <span className="block break-all text-xs text-muted-foreground">{m.value}</span>
+                    <span className="block text-xs [overflow-wrap:anywhere] text-muted-foreground">{m.value}</span>
                   </span>
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-moss" />
                 </a>

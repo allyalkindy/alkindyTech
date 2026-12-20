@@ -18,7 +18,7 @@ function ProjectCard({ project, large }: { project: Project; large: boolean }) {
           <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
           <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
           <span className="h-2.5 w-2.5 rounded-full bg-moss" />
-          <span className="ml-3 truncate text-[11px] text-muted-foreground">
+          <span className="ml-3 truncate text-xs text-muted-foreground">
             {new URL(project.url).hostname.replace("www.", "")}
           </span>
         </div>
@@ -33,7 +33,7 @@ function ProjectCard({ project, large }: { project: Project; large: boolean }) {
         </div>
       </div>
       <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-moss">
+        <p className="text-xs font-semibold uppercase tracking-widest text-moss">
           {project.category}
           {project.place && <span className="text-muted-foreground"> · {project.place}</span>}
         </p>
@@ -44,7 +44,7 @@ function ProjectCard({ project, large }: { project: Project; large: boolean }) {
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
         <ul className="mt-auto flex flex-wrap gap-2 pt-5">
           {project.tags.map((tag) => (
-            <li key={tag} className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-medium text-foreground/80">
+            <li key={tag} className="rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-foreground/80">
               {tag}
             </li>
           ))}

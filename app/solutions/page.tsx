@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function SolutionsPage() {
   return (
-    <main className="min-h-screen">
+    <main id="main" className="min-h-screen">
       <Navigation />
 
       <section className="relative pt-40 pb-16 sm:pt-48 sm:pb-20 overflow-hidden">
