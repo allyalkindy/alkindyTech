@@ -39,7 +39,7 @@ export default function AskDitPage() {
             </p>
 
             <Link
-              href="/#contact"
+              href="/contact"
               className="inline-flex items-center gap-2 bg-foreground text-background rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity"
             >
               Get in Touch

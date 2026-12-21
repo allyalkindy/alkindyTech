@@ -97,7 +97,7 @@ export function Navigation() {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/#contact"
+            href="/contact"
               onClick={close}
             className="hidden min-h-11 sm:inline-flex items-center gap-1.5 rounded-full bg-moss py-2.5 pl-5 pr-4 text-sm font-semibold text-moss-foreground transition-opacity hover:opacity-90"
           >
@@ -137,7 +137,7 @@ export function Navigation() {
               </Link>
             ))}
             <Link
-              href="/#contact"
+              href="/contact"
               onClick={close}
               className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-moss py-3.5 text-sm font-semibold text-moss-foreground"
             >

@@ -40,7 +40,7 @@ export function Hero() {
           </p>
           <div style={{ animationDelay: "0.9s" }} className="hero-rise pointer-events-auto mt-9 flex w-fit flex-wrap gap-3">
             <Link
-              href="/#contact"
+              href="/contact"
               className="group inline-flex items-center gap-2 rounded-full bg-moss py-4 pl-7 pr-6 text-base font-semibold text-moss-foreground shadow-[0_10px_40px_-8px_hsl(var(--moss)/0.55)]"
             >
               Start a project
