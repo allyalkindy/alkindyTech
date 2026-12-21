@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { withSocial } from "@/lib/seo"
 import Image from "next/image"
 import { ArrowDown, ArrowUpRight, Check, Globe, LayoutDashboard, Workflow } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation"
@@ -6,13 +7,15 @@ import { Footer } from "@/components/sections/footer"
 import { Contact } from "@/components/site/contact"
 import { PageHero } from "@/components/site/page-hero"
 import { MoreLink } from "@/components/site/more-link"
+import { JsonLd } from "@/components/site/json-ld"
+import { breadcrumbs, ORG_ID } from "@/lib/seo"
 import { projects } from "@/lib/projects"
 
-export const metadata: Metadata = {
-  title: "Services",
-  description: "Websites, web applications and automation services, designed and built by kindyTech.",
+export const metadata: Metadata = withSocial({
+  title: "Web Design, Web App & Automation Services",
+  description: "Website design, web application development and automation services from Dar es Salaam, Tanzania, for businesses and organisations worldwide.",
   alternates: { canonical: "/services" },
-}
+})
 
 const services = [
   {
@@ -47,10 +50,24 @@ const flow = ["A customer sends a form", "It is saved to your records", "Your te
 export default function ServicesPage() {
   return (
     <main id="main" className="min-h-screen">
+      <JsonLd
+        data={[
+          breadcrumbs(["Services", "/services"]),
+          ...services.map((s) => ({
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: s.title,
+            description: s.lead,
+            serviceType: s.title,
+            provider: { "@id": ORG_ID },
+            areaServed: "Worldwide",
+          })),
+        ]}
+      />
       <Navigation />
       <PageHero eyebrow="Services" title="Three things, done" accent="properly.">
-        Pick the one you need, or combine them. Every project starts with a conversation about what you are trying to
-        achieve.
+        Website design, web application development and automation services from Dar es Salaam, Tanzania, for
+        organisations worldwide. Pick the one you need, or combine them.
       </PageHero>
 
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

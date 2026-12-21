@@ -1,21 +1,38 @@
 import type { Metadata } from "next"
+import { withSocial } from "@/lib/seo"
 import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation"
 import { Footer } from "@/components/sections/footer"
 import { Contact } from "@/components/site/contact"
 import { PageHero } from "@/components/site/page-hero"
+import { JsonLd } from "@/components/site/json-ld"
+import { breadcrumbs, ORG_ID } from "@/lib/seo"
 import { projects } from "@/lib/projects"
 
-export const metadata: Metadata = {
-  title: "Work",
-  description: "Live websites and web applications built by kindyTech for organisations in Tanzania and beyond.",
+export const metadata: Metadata = withSocial({
+  title: "Our Work: Websites & Web Apps We Built",
+  description: "Live websites and web applications built by kindyTech for organisations in Tanzania and the United States. Open them and look around.",
   alternates: { canonical: "/work" },
-}
+})
 
 export default function WorkPage() {
   return (
     <main id="main" className="min-h-screen">
+      <JsonLd
+        data={[
+          breadcrumbs(["Work", "/work"]),
+          {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            itemListElement: projects.map((p, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              item: { "@type": "WebSite", name: p.title, url: p.url, description: p.description, creator: { "@id": ORG_ID } },
+            })),
+          },
+        ]}
+      />
       <Navigation />
       <PageHero eyebrow="Our work" title="Real products for real" accent="organisations.">
         Every one of these is live. Open them and look around.

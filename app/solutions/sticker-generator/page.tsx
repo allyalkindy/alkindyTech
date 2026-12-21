@@ -1,18 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata } from "next"
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowLeft, Upload, QrCode, Download } from "lucide-react";
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { StickerGenerator } from "@/components/solutions/sticker-generator";
 
-export const metadata: Metadata = {
-  title: "Sticker Generator",
+import { SolutionJsonLd } from "@/components/site/solution-json-ld";
+
+export const metadata: Metadata = withSocial({
+  title: "Free QR Code Sticker Generator",
   description:
     "Turn a logo and a link into a print-ready QR sticker in seconds. Free, no sign-up, runs entirely in your browser — download instantly as a PDF.",
   alternates: {
     canonical: "/solutions/sticker-generator",
   },
-};
+});
 
 const steps = [
   { icon: Upload, title: "Upload", description: "Drop in your logo — any common image format works" },
@@ -23,6 +26,7 @@ const steps = [
 export default function StickerGeneratorPage() {
   return (
     <main id="main" className="min-h-screen">
+      <SolutionJsonLd slug="sticker-generator" />
       <Navigation />
 
       <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-20 overflow-hidden">

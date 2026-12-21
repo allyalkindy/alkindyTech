@@ -1,18 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata } from "next"
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowLeft, Upload, ImagePlus, Clapperboard } from "lucide-react";
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { Mp3ToMp4 } from "@/components/solutions/mp3-to-mp4";
 
-export const metadata: Metadata = {
-  title: "MP3 to MP4",
+import { SolutionJsonLd } from "@/components/site/solution-json-ld";
+
+export const metadata: Metadata = withSocial({
+  title: "MP3 to MP4 Converter, Free and Private",
   description:
-    "Turn an audio file and a background image into a real MP4 video — proper H.264 video and AAC audio, encoded entirely in your browser. Free, no sign-up, nothing uploaded to a server.",
+    "Turn an audio file and an image into a real MP4 video with H.264 and AAC, encoded in your browser. Free, no sign-up, nothing is uploaded to a server.",
   alternates: {
     canonical: "/solutions/mp3-to-mp4",
   },
-};
+});
 
 const steps = [
   { icon: Upload, title: "Upload Audio", description: "MP3, WAV, M4A, OGG, or FLAC — up to 30 minutes" },
@@ -23,6 +26,7 @@ const steps = [
 export default function Mp3ToMp4Page() {
   return (
     <main id="main" className="min-h-screen">
+      <SolutionJsonLd slug="mp3-to-mp4" />
       <Navigation />
 
       <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-20 overflow-hidden">

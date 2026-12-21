@@ -1,21 +1,25 @@
-import type { Metadata } from "next";
+import type { Metadata } from "next"
+import { withSocial } from "@/lib/seo";
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { SectionEyebrow } from "@/components/sections/section-eyebrow";
+import { JsonLd } from "@/components/site/json-ld"
+import { breadcrumbs } from "@/lib/seo"
 import { SolutionsGrid } from "@/components/solutions/solutions-grid";
 
-export const metadata: Metadata = {
-  title: "Solutions",
+export const metadata: Metadata = withSocial({
+  title: "Free Online Tools: QR Stickers, Audio & More",
   description:
-    "Small, focused tools from kindyTech — built well, free to use, and growing. Start with the Sticker Generator: turn a logo and a link into a print-ready QR sticker.",
+    "Free online tools from kindyTech: a QR code sticker generator, audio compressor, MP3 to MP4 converter, PDF reader and YouTube study notes. No sign-up.",
   alternates: {
     canonical: "/solutions",
   },
-};
+});
 
 export default function SolutionsPage() {
   return (
     <main id="main" className="min-h-screen">
+      <JsonLd data={breadcrumbs(["Solutions", "/solutions"])} />
       <Navigation />
 
       <section className="relative pt-40 pb-16 sm:pt-48 sm:pb-20 overflow-hidden">

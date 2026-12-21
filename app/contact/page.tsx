@@ -1,20 +1,24 @@
 import type { Metadata } from "next"
+import { withSocial } from "@/lib/seo"
 import { ArrowUpRight, Clock, MapPin } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation"
 import { Footer } from "@/components/sections/footer"
 import { PageHero } from "@/components/site/page-hero"
 import { ContactForm } from "@/components/contact/contact-form"
+import { JsonLd } from "@/components/site/json-ld"
+import { breadcrumbs, SITE_URL } from "@/lib/seo"
 import { contactMethods } from "@/components/site/contact-methods"
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Start a project with kindyTech, or reach us on WhatsApp, email or phone. We work with organisations anywhere.",
+export const metadata: Metadata = withSocial({
+  title: "Contact Us: Start a Web Project",
+  description: "Start a website, web app or automation project with kindyTech. Message us on WhatsApp, email or phone, or send the form. Based in Dar es Salaam.",
   alternates: { canonical: "/contact" },
-}
+})
 
 export default function ContactPage() {
   return (
     <main id="main" className="min-h-screen">
+      <JsonLd data={[breadcrumbs(["Contact", "/contact"]), { "@context": "https://schema.org", "@type": "ContactPage", url: `${SITE_URL}/contact` }]} />
       <Navigation />
       <PageHero eyebrow="Contact" title="Let's build" accent="something.">
         Tell us about your project, or reach us directly. We work with organisations anywhere in the world.

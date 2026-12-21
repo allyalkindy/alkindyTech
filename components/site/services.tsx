@@ -28,7 +28,10 @@ export function Services() {
   return (
     <section id="services" className="relative overflow-hidden py-24 sm:py-32">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Heading eyebrow="Services" title="Three things, done" accent="properly." />
+        <Heading eyebrow="Services" title="Three things, done" accent="properly.">
+          Website design, web application development and automation services, built in Dar es Salaam for clients in
+          Tanzania and around the world.
+        </Heading>
         <div data-reveal className="relative mt-8 aspect-[4/3] sm:aspect-[16/9]">
           <Image
             src="/assets/art/system.jpg"

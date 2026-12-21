@@ -1,18 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata } from "next"
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowLeft, Link2, BookText, Highlighter } from "lucide-react";
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { StudyNotesTool } from "@/components/solutions/study-notes";
 
-export const metadata: Metadata = {
-  title: "YouTube Study Notes",
+import { SolutionJsonLd } from "@/components/site/solution-json-ld";
+
+export const metadata: Metadata = withSocial({
+  title: "YouTube Study Notes Generator",
   description:
     "Paste a YouTube link and get the notes a top student would write: key points by topic, definitions, highlights and revision questions, linked to the video.",
   alternates: {
     canonical: "/solutions/study-notes",
   },
-}
+})
 
 const steps = [
   { icon: Link2, title: "Paste a Link", description: "Any public lecture, tutorial or talk" },
@@ -24,7 +27,8 @@ export default function StudyNotesPage() {
   return (
     <main id="main" className="min-h-screen">
       <div className="print:hidden">
-        <Navigation />
+        <SolutionJsonLd slug="study-notes" />
+      <Navigation />
       </div>
 
       <section className="relative print:hidden pt-32 pb-16 sm:pt-40 sm:pb-20 overflow-hidden">

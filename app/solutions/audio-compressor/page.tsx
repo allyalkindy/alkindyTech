@@ -1,18 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata } from "next"
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowLeft, Upload, Gauge, Download } from "lucide-react";
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { AudioCompressor } from "@/components/solutions/audio-compressor";
 
-export const metadata: Metadata = {
-  title: "Audio Compressor",
+import { SolutionJsonLd } from "@/components/site/solution-json-ld";
+
+export const metadata: Metadata = withSocial({
+  title: "Free Online Audio Compressor (MP3)",
   description:
-    "Compress audio with the real LAME MP3 encoder, right in your browser. Pick a bitrate, hear the before and after yourself, then download — free, no sign-up, nothing uploaded to a server.",
+    "Compress MP3 and other audio with the real LAME encoder, right in your browser. Hear the before and after, then download. Free, no sign-up, nothing uploaded.",
   alternates: {
     canonical: "/solutions/audio-compressor",
   },
-};
+});
 
 const steps = [
   { icon: Upload, title: "Upload", description: "Drop in your audio — MP3, WAV, M4A, OGG, or FLAC" },
@@ -23,6 +26,7 @@ const steps = [
 export default function AudioCompressorPage() {
   return (
     <main id="main" className="min-h-screen">
+      <SolutionJsonLd slug="audio-compressor" />
       <Navigation />
 
       <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-20 overflow-hidden">

@@ -6,6 +6,8 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { ThemeProvider } from "@/components/sections/theme-provider";
 import { SiteBackdrop } from "@/components/site/backdrop";
 import { SiteMotion } from "@/components/site/motion";
+import { JsonLd } from "@/components/site/json-ld";
+import { ORG_ID, SITE_URL } from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,10 +22,9 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-const SITE_URL = "https://kindytech.tech";
-const SITE_TITLE = "kindyTech — Websites, Web Apps & Automation";
+const SITE_TITLE = "kindyTech | Web Design & Software in Dar es Salaam";
 const SITE_DESCRIPTION =
-  "kindyTech is a software company building websites, web applications and automation services for organisations worldwide.";
+  "kindyTech designs and builds websites, web apps and automation services for businesses in Tanzania and worldwide. Based in Dar es Salaam. Start a project.";
 
 export const metadata: Metadata = {
   title: {
@@ -31,19 +32,6 @@ export const metadata: Metadata = {
     template: "%s | kindyTech",
   },
   description: SITE_DESCRIPTION,
-  keywords: [
-    "web developer",
-    "software solutions",
-    "custom web development",
-    "React developer",
-    "Next.js developer",
-    "TypeScript",
-    "business website design",
-    "web application development",
-    "kindyTech",
-    "Tanzania web developer",
-    "Dar es Salaam web developer",
-  ],
   authors: [{ name: "Ally M. Said", url: SITE_URL }],
   creator: "Ally M. Said",
   publisher: "kindyTech",
@@ -76,6 +64,10 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+  },
   robots: {
     index: true,
     follow: true,
@@ -89,34 +81,38 @@ export const metadata: Metadata = {
   },
 };
 
-const personJsonLd = {
+const profiles = ["https://github.com/allyalkindy", "https://www.linkedin.com/in/ally-mohammed-96a31a319"];
+
+// One graph describing the company, its founder and the site.
+const siteJsonLd = {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "@id": `${SITE_URL}/#business`,
-  name: "kindyTech",
-  url: SITE_URL,
-  image: `${SITE_URL}/assets/alkindy.png`,
-  description: SITE_DESCRIPTION,
-  founder: {
-    "@type": "Person",
-    name: "Ally M. Said",
-    jobTitle: "Web Developer",
-    url: SITE_URL,
-    sameAs: [
-      "https://github.com/allyalkindy",
-      "https://www.linkedin.com/in/ally-mohammed-96a31a319",
-    ],
-  },
-  areaServed: "Worldwide",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Dar es Salaam",
-    addressCountry: "TZ",
-  },
-  email: "allymohammedsaid126@gmail.com",
-  sameAs: [
-    "https://github.com/allyalkindy",
-    "https://www.linkedin.com/in/ally-mohammed-96a31a319",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": ORG_ID,
+      name: "kindyTech",
+      url: SITE_URL,
+      logo: `${SITE_URL}/assets/alkindy.png`,
+      image: `${SITE_URL}/assets/alkindy.png`,
+      description: SITE_DESCRIPTION,
+      email: "allymohammedsaid126@gmail.com",
+      telephone: "+255655206601",
+      founder: { "@id": `${SITE_URL}/#founder` },
+      areaServed: "Worldwide",
+      address: { "@type": "PostalAddress", addressLocality: "Dar es Salaam", addressCountry: "TZ" },
+      knowsAbout: ["Website design", "Web application development", "Business automation"],
+      sameAs: profiles,
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#founder`,
+      name: "Ally M. Said",
+      jobTitle: "Founder",
+      image: `${SITE_URL}/assets/founder.webp`,
+      worksFor: { "@id": ORG_ID },
+      sameAs: profiles,
+    },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "kindyTech", url: SITE_URL, publisher: { "@id": ORG_ID } },
   ],
 };
 
@@ -133,10 +129,7 @@ export default function RootLayout({
       className={`${inter.variable} ${fraunces.variable}`}
     >
       <body className="font-sans">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-        />
+        <JsonLd data={siteJsonLd} />
         <ThemeProvider
           attribute="class"
           forcedTheme="dark"

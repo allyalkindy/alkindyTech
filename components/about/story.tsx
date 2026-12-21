@@ -54,7 +54,7 @@ export function AboutStory() {
         // The manifesto lights up word by word as you scroll through it.
         gsap.fromTo(
           "[data-word]",
-          { opacity: 0.14 },
+          { opacity: 0.3 },
           {
             opacity: 1,
             stagger: 0.1,

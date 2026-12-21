@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata } from "next"
+import { withSocial } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowLeft, Link2, Radio, Lock } from "lucide-react";
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { YoutubeListener } from "@/components/solutions/youtube-listener";
 
-export const metadata: Metadata = {
-  title: "YouTube Listener",
+import { SolutionJsonLd } from "@/components/site/solution-json-ld";
+
+export const metadata: Metadata = withSocial({
+  title: "YouTube Listener: Lock-Screen Audio Player",
   description:
     "Paste a YouTube link and listen to the audio with real lock-screen controls. Audio streams progressively — nothing is downloaded in full.",
   alternates: {
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
   },
   // Scopes PWA installability to just this page, rather than the whole site.
   manifest: "/manifest.json",
-};
+});
 
 const steps = [
   { icon: Link2, title: "Paste a Link", description: "Any standard YouTube video URL" },
@@ -25,6 +28,7 @@ const steps = [
 export default function YoutubeListenerPage() {
   return (
     <main id="main" className="min-h-screen">
+      <SolutionJsonLd slug="youtube-listener" />
       <Navigation />
 
       <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-20 overflow-hidden">
