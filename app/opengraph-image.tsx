@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "kindyTech — Websites, Web Apps & Automation";
+export const alt = "kindyTech: websites, apps, software, AI and automation";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -40,7 +40,7 @@ export default async function Image() {
             Software that moves your business forward.
           </span>
           <span style={{ fontSize: 26, color: "#C6F432", marginTop: 28 }}>
-            Websites · Web apps · Automation services
+            Websites · Apps · Software · AI · Automation
           </span>
         </div>
       </div>

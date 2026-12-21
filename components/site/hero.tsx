@@ -35,8 +35,8 @@ export function Hero() {
             style={{ animationDelay: "0.55s" }}
             className={`${fancy.className} hero-rise mt-7 max-w-xl text-[1.7rem] leading-[1.25] text-foreground sm:text-[2.1rem]`}
           >
-            We craft <span className="text-primary">websites, web apps</span> and{" "}
-            <span className="text-primary">automation</span> for organisations anywhere.
+            We craft <span className="text-primary">websites, apps</span>, software and{" "}
+            <span className="text-primary">AI automation</span> for organisations anywhere.
           </p>
           <div style={{ animationDelay: "0.9s" }} className="hero-rise pointer-events-auto mt-9 flex w-fit flex-wrap gap-3">
             <Link

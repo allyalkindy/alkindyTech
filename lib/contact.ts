@@ -4,6 +4,9 @@
 export const CONTACT_SERVICES = {
   website: "A website",
   "web-app": "A web application",
+  "mobile-app": "A mobile app",
+  software: "Custom software",
+  ai: "AI solutions",
   automation: "Automation services",
   "not-sure": "Not sure yet",
 } as const

@@ -11,7 +11,7 @@ import { contactMethods } from "@/components/site/contact-methods"
 
 export const metadata: Metadata = withSocial({
   title: "Contact Us: Start a Web Project",
-  description: "Start a website, web app or automation project with kindyTech. Message us on WhatsApp, email or phone, or send the form. Based in Dar es Salaam.",
+  description: "Start a website, app, software, AI or automation project with kindyTech. Message us on WhatsApp, email or phone, or send the form. Based in Dar es Salaam.",
   alternates: { canonical: "/contact" },
 })
 

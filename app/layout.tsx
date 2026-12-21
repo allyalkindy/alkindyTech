@@ -24,7 +24,7 @@ const fraunces = Fraunces({
 
 const SITE_TITLE = "kindyTech | Web Design & Software in Dar es Salaam";
 const SITE_DESCRIPTION =
-  "kindyTech designs and builds websites, web apps and automation services for businesses in Tanzania and worldwide. Based in Dar es Salaam. Start a project.";
+  "kindyTech designs and builds websites, web and mobile apps, custom software, AI solutions and automation for clients in Tanzania and worldwide. Based in Dar es Salaam.";
 
 export const metadata: Metadata = {
   title: {
@@ -100,7 +100,7 @@ const siteJsonLd = {
       founder: { "@id": `${SITE_URL}/#founder` },
       areaServed: "Worldwide",
       address: { "@type": "PostalAddress", addressLocality: "Dar es Salaam", addressCountry: "TZ" },
-      knowsAbout: ["Website design", "Web application development", "Business automation"],
+      knowsAbout: ["Website design", "Web application development", "Mobile app development", "Custom software development", "Artificial intelligence solutions", "Business automation"],
       sameAs: profiles,
     },
     {

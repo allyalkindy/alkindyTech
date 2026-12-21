@@ -21,7 +21,7 @@ export function Footer() {
       <div className="glass mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] px-6 py-10 sm:px-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-            Websites, web applications and automation services, built in Tanzania for the world.
+            Websites, mobile apps, custom software, AI and automation, built in Tanzania for the world.
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {links.map((l) => (

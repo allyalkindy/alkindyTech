@@ -10,7 +10,7 @@ import { AboutStory } from "@/components/about/story"
 export const metadata: Metadata = withSocial({
   title: "About Us: Software Company in Dar es Salaam",
   description:
-    "kindyTech is a software company in Dar es Salaam, Tanzania. We design and build websites, web applications and automation for clients worldwide.",
+    "kindyTech is a software company in Dar es Salaam, Tanzania. We design and build websites, apps, custom software, AI solutions and automation for clients worldwide.",
   alternates: { canonical: "/about" },
 })
 

@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 // The host redirects kindytech.tech to www, so www is the one address search engines should keep.
 export const SITE_URL = "https://www.kindytech.tech"
 export const SITE_NAME = "kindyTech"
-const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "kindyTech: websites, web apps and automation services" }
+const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "kindyTech: websites, apps, software, AI and automation" }
 export const ORG_ID = `${SITE_URL}/#business`
 
 // Next replaces a layout's openGraph wholesale, so every page needs its own
