@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react"
 import { ArrowUpRight, CheckCircle2, Loader2 } from "lucide-react"
 import { CONTACT_SERVICES, LIMITS, validateContact, type ContactErrors, type ContactService } from "@/lib/contact"
-import { contactMethods } from "@/components/site/contact-methods"
 
 type Status = "idle" | "sending" | "sent"
 
@@ -95,15 +94,6 @@ export function ContactForm() {
         <p className="mx-auto mt-4 max-w-sm text-muted-foreground">
           Your message is with us. We&apos;ll reply to <span className="text-foreground">{sentTo.email}</span>.
         </p>
-        <p className="mt-8 text-sm text-muted-foreground">Need to talk sooner?</p>
-        <a
-          href={contactMethods[0].href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-6 py-3 font-semibold text-foreground hover:border-moss"
-        >
-          Message us on WhatsApp <ArrowUpRight className="h-4 w-4" />
-        </a>
       </div>
     )
   }
@@ -128,7 +118,7 @@ export function ContactForm() {
           <input id="email" name="email" type="email" autoComplete="email" maxLength={LIMITS.email} aria-invalid={!!errors.email} aria-describedby={describe("email")} className={field} placeholder="you@company.com" />
         </Field>
         <Field id="phone" label="WhatsApp or phone" optional error={errors.phone} hint="Include your country code.">
-          <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={LIMITS.phone} aria-invalid={!!errors.phone} aria-describedby={describe("phone", true)} className={field} placeholder="+1 555 123 4567" />
+          <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={LIMITS.phone} aria-invalid={!!errors.phone} aria-describedby={describe("phone", true)} className={field} placeholder="+255 712 345 678" />
         </Field>
       </div>
 

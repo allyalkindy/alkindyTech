@@ -44,7 +44,7 @@ export function validateContact(raw: unknown): { data?: ContactInput; errors?: C
   else if (data.email.length > LIMITS.email) errors.email = "That email address is too long."
 
   if (data.phone && (!PHONE.test(data.phone) || data.phone.length > LIMITS.phone))
-    errors.phone = "Use digits and an optional + country code, like +255 655 206 601."
+    errors.phone = "Use digits and an optional + country code, like +255 712 345 678."
 
   if (!(data.service in CONTACT_SERVICES)) errors.service = "Pick what you need, or choose “Not sure yet”."
 
