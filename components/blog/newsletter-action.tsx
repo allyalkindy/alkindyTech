@@ -4,13 +4,13 @@ import { useState } from "react"
 import { CheckCircle2, Loader2 } from "lucide-react"
 
 const copy = {
-  confirm: { title: "Thibitisha usajili wako", body: "Bonyeza kitufe kukamilisha usajili wa jarida la kindyTech.", button: "Thibitisha", done: "Umethibitishwa. Makala yetu ijayo itakufikia kwa barua pepe." },
+
   unsubscribe: { title: "Jiondoe kwenye jarida", body: "Bonyeza kitufe ili kuacha kupokea makala za kindyTech.", button: "Jiondoe", done: "Umeondolewa. Hutapokea barua pepe zaidi kutoka kwetu." },
 } as const
 
 // A button, not an automatic action, so email scanners that open every link
 // can't confirm or unsubscribe anyone by accident.
-export function NewsletterAction({ action, token }: { action: "confirm" | "unsubscribe"; token: string }) {
+export function NewsletterAction({ action, token }: { action: "unsubscribe"; token: string }) {
   const [state, setState] = useState<"idle" | "busy" | "done">("idle")
   const [error, setError] = useState("")
   const c = copy[action]
