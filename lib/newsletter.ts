@@ -81,6 +81,19 @@ async function confirmedEmails() {
     .map(([email]) => email)
 }
 
+export type SubscriberRow = { email: string; status: Status; at: string }
+
+// For the private admin page. Newest first.
+export async function listSubscribers(): Promise<SubscriberRow[]> {
+  const all = (await redis.hgetall<Record<string, Entry | string>>(SUBSCRIBERS)) ?? {}
+  return Object.entries(all)
+    .map(([email, v]) => {
+      const e = typeof v === "string" ? (JSON.parse(v) as Entry) : v
+      return { email, status: e.status, at: e.at }
+    })
+    .sort((a, b) => b.at.localeCompare(a.at))
+}
+
 export const subscriberCount = async () => (await confirmedEmails()).length
 
 // Emails a published post to everyone confirmed. The post id is claimed first,
