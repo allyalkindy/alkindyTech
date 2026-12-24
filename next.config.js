@@ -9,6 +9,7 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  images: { remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
   },

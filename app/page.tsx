@@ -8,6 +8,7 @@ import { Services } from "@/components/site/services";
 import { Products } from "@/components/site/products";
 import { About } from "@/components/site/about";
 import { Contact } from "@/components/site/contact";
+import { LatestPosts } from "@/components/site/latest-posts";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -21,6 +22,7 @@ export default function Home() {
       <Services />
       <Products />
       <About />
+      <LatestPosts />
       <Contact />
       <Footer />
     </main>
