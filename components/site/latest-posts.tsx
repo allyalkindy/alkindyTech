@@ -1,5 +1,5 @@
 import { getPosts } from "@/lib/blog"
-import { PostCard } from "@/components/blog/post-card"
+import { FeaturedPost, PostRows } from "@/components/blog/post-card"
 import { Heading } from "./heading"
 import { MoreLink } from "./more-link"
 
@@ -14,19 +14,8 @@ export async function LatestPosts() {
           Mbinu na ushauri kuhusu tovuti, teknolojia na biashara Tanzania.
         </Heading>
         <div className="mt-10 sm:mt-14">
-          {posts.length === 1 ? (
-            <PostCard post={posts[0]} featured />
-          ) : (
-            <ul className={`grid gap-6 sm:grid-cols-2 ${posts.length > 2 ? "lg:grid-cols-3" : ""}`}>
-              {posts.map((p) => (
-                <li key={p._id} className="flex">
-                  <div className="flex w-full">
-                    <PostCard post={p} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+          <FeaturedPost post={posts[0]} />
+          <PostRows posts={posts.slice(1)} className="mt-10" />
         </div>
         <MoreLink href="/blog">Makala zote</MoreLink>
       </div>

@@ -87,3 +87,9 @@ export const slugify = (s: string) =>
 
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("sw-TZ", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Dar_es_Salaam" }).format(new Date(iso))
+
+/** "WiFi ya Umma: Biashara na Usalama" is set as a title with a line under it. */
+export function splitTitle(title: string): [string, string | null] {
+  const m = /^(.{3,60}?)\s*:\s+(.+)$/.exec(title)
+  return m ? [m[1], m[2]] : [title, null]
+}

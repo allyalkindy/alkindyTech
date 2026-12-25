@@ -1,12 +1,15 @@
 import Image from "next/image"
 import { Brief } from "./brief"
+import { DarScene } from "./dar-scene"
 import { contactMethods } from "./contact-methods"
 
-export function Contact() {
+export function Contact({ scene = true }: { scene?: boolean }) {
   return (
     <section id="contact" className="relative overflow-hidden pb-14 pt-24 sm:pb-20 sm:pt-36">
-      <Image src="/assets/art/ribbon.jpg" alt="" fill sizes="100vw" className="object-cover object-bottom opacity-70" />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-background via-background/45 to-background" />
+      <div className="absolute inset-x-0 top-0 h-[60rem]">
+        <Image src="/assets/art/ribbon.jpg" alt="" fill sizes="100vw" className="object-cover object-bottom opacity-70" />
+      </div>
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[60rem] bg-gradient-to-b from-background via-background/45 to-background" />
 
       <div className="container relative mx-auto max-w-[84rem] px-4 sm:px-6">
         <h2 data-reveal className="font-serif text-[clamp(3.6rem,12vw,11.5rem)] leading-[0.92] tracking-[-0.03em] text-foreground">
@@ -33,6 +36,11 @@ export function Contact() {
           ))}
         </ul>
       </div>
+      {scene && (
+        <div className="relative mt-14 px-3 sm:mt-24 sm:px-6">
+          <DarScene className="min-h-[32rem] rounded-[2rem] sm:min-h-[min(44rem,82svh)] sm:rounded-[3.25rem]" />
+        </div>
+      )}
     </section>
   )
 }

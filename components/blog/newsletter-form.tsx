@@ -1,11 +1,12 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { CheckCircle2, Loader2 } from "lucide-react"
 
 type Status = "idle" | "sending" | "sent"
 
-export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya kila wiki" }: { id?: string; heading?: string }) {
+export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya kila wiki", preview }: { id?: string; heading?: string; preview?: { title: string; cover: { url: string } | null } }) {
   const [status, setStatus] = useState<Status>("idle")
   const [error, setError] = useState("")
   const openedAt = useRef(0)
@@ -49,8 +50,9 @@ export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya 
   }
 
   return (
-    <section id={id} lang="sw" aria-labelledby={`${id}-title`} className="lime sheet p-7 sm:p-12">
-      <h2 id={`${id}-title`} className="font-serif text-4xl text-foreground sm:text-5xl">
+    <section id={id} lang="sw" aria-labelledby={`${id}-title`} className={`lime sheet overflow-hidden p-7 sm:p-12 ${preview ? "lg:grid lg:grid-cols-[1.3fr_1fr] lg:gap-14 lg:!py-0 lg:pr-16" : ""}`}>
+      <div className="lg:py-16">
+      <h2 id={`${id}-title`} className="font-serif text-[2.75rem] leading-[1.02] tracking-[-0.015em] text-foreground sm:text-6xl">
         {heading}
       </h2>
       {status === "sent" ? (
@@ -62,7 +64,7 @@ export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya 
         </div>
       ) : (
         <>
-          <p className="mt-3 max-w-xl text-muted-foreground">
+          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
             Makala moja mpya kila wiki kwa barua pepe, kuhusu tovuti, teknolojia na biashara Tanzania. Hakuna spam, na unaweza kujiondoa wakati wowote.
           </p>
           <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -102,6 +104,29 @@ export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya 
             </p>
           )}
         </>
+      )}
+      </div>
+
+      {/* What arrives in the inbox: the latest article on its way out of the envelope. */}
+      {preview && (
+        <div aria-hidden className="relative -mb-12 mt-10 hidden min-h-[19rem] sm:block lg:mb-0 lg:mt-0">
+          <div className="absolute inset-x-[8%] top-0 -rotate-3 rounded-[1.5rem] bg-white p-4 text-[#0A0B10] shadow-[0_24px_50px_-18px_rgba(10,11,16,0.5)] lg:top-10">
+            <div className="flex items-center gap-2 text-sm">
+              <span className="font-serif text-lg italic leading-none text-[#3D50E0]">kindy<span className="font-sans font-bold not-italic text-[#0A0B10]">Tech</span></span>
+              <span className="ml-auto text-[#4C5063]">Makala mpya</span>
+            </div>
+            {preview.cover && (
+              <span className="relative mt-3 block aspect-[16/8] overflow-hidden rounded-xl">
+                <Image src={preview.cover.url} alt="" fill sizes="400px" className="object-cover" />
+              </span>
+            )}
+            <p className="mb-20 mt-3 font-serif text-xl leading-tight">{preview.title}</p>
+          </div>
+          <svg viewBox="0 0 400 190" className="absolute inset-x-0 bottom-0 h-[38%] w-full" preserveAspectRatio="none">
+            <path d="M0 14 185 122q15 9 30 0L400 14v176H0Z" fill="#23264A" />
+            <path d="M0 190 170 98M400 190 230 98" stroke="#6B7BFF" strokeWidth="2.5" fill="none" />
+          </svg>
+        </div>
       )}
     </section>
   )

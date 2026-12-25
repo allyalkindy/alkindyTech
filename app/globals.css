@@ -554,30 +554,176 @@ blockquote {
   animation: reveal 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* How far through an article the reader is. */
-.reading-progress {
-  display: none;
+/* ---- Reading an article (app/blog/[slug]) -------------------------------- */
+/* While someone reads downwards the site header steps aside; scrolling up, or
+   tabbing into it, brings it back (reader-dock.tsx). */
+header.fixed { transition: translate 0.35s cubic-bezier(0.3, 0, 0.2, 1); }
+html[data-reading] header.fixed:not(:focus-within) { translate: 0 -220%; }
+
+.reader {
+  --read: 1.25rem;
+  --column: 41rem;
+  transition: background-color 0.3s, color 0.3s;
 }
-@supports (animation-timeline: scroll()) {
+@media (min-width: 640px) { .reader { --read: 1.375rem; } }
+.reader[data-size="small"] { --read: 1.125rem; }
+.reader[data-size="large"] { --read: 1.5rem; }
+@media (min-width: 640px) {
+  .reader[data-size="small"] { --read: 1.2rem; --column: 37rem; }
+  .reader[data-size="large"] { --read: 1.625rem; --column: 46rem; }
+}
+.reader[data-tone="warm"] {
+  --background: 40 54% 90%;
+  --card: 42 80% 96%;
+  --foreground: 26 34% 11%;
+  --muted-foreground: 28 24% 29%;
+  --primary: 234 62% 44%;
+  --border: 36 30% 74%;
+}
+.reader[data-tone="night"] {
+  --background: 230 23% 7%;
+  --card: 230 20% 13%;
+  --foreground: 40 18% 89%;
+  --muted-foreground: 224 14% 72%;
+  --primary: 234 92% 76%;
+  --border: 228 18% 24%;
+  --ring: 74 90% 58%;
+  color-scheme: dark;
+}
+.reader-text {
+  width: 100%;
+  max-width: var(--column);
+  margin-inline: auto;
+  font-family: var(--font-read), Georgia, serif;
+  font-size: var(--read);
+  line-height: 1.62;
+  color: hsl(var(--foreground));
+}
+.reader-text p { margin-block: 1.15em; }
+.reader-text strong { font-weight: 650; }
+.reader-text a:not(.group) {
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--primary));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+  transition: background-color 0.2s;
+}
+.reader-text a:not(.group):hover { background: hsl(var(--primary) / 0.14); }
+.reader-text h2 {
+  margin: 0 0 0.6em;
+  scroll-margin-top: 3rem;
+  font-family: var(--font-fraunces), serif;
+  font-size: clamp(2.7rem, 6.2vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+}
+/* Headings and blocks share one wider edge around the text. */
+@media (min-width: 1024px) {
+  .reader-text h2,
+  .reader-out { margin-inline: -4rem; }
+}
+.reader-text .reader-h3 {
+  margin: 2.1em 0 0.5em;
+  font-family: var(--font-fraunces), serif;
+  font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+.reader-chapter { padding-top: clamp(5rem, 11vw, 9.5rem); }
+.reader-text blockquote {
+  margin-block: 1.6em;
+  font-family: var(--font-fraunces), serif;
+  font-size: 1.6em;
+  font-style: italic;
+  line-height: 1.25;
+}
+.reader-list { margin-block: 1.2em; padding-left: 1.5em; }
+ul.reader-list { list-style: disc; }
+ol.reader-list { list-style: decimal; }
+.reader-list li { padding-left: 0.35em; margin-block: 0.5em; }
+.reader-list li::marker { color: hsl(var(--primary)); font-weight: 700; }
+.reader-rows { margin-block: 1.6em; border-block: 2px solid hsl(var(--foreground)); }
+.reader-rows > div + div { border-top: 1px solid hsl(var(--foreground) / 0.2); }
+.reader-text .reader-fine { font-size: 1.05rem; line-height: 1.6; color: hsl(var(--muted-foreground)); }
+/* Pictures and figures step out of the column. */
+.reader-wide {
+  position: relative;
+  left: 50%;
+  width: min(calc(100vw - 2rem), 70rem);
+  margin-block: clamp(2.5rem, 6vw, 4.5rem);
+  translate: -50% 0;
+}
+.reader-bill {
+  --tooth: 14px;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+  mask-position: top, bottom;
+  mask-clip: border-box;
+}
+.reader-step { padding-block: 1.75rem; }
+.reader-step-number { display: none; }
+@media (min-width: 1024px) {
+  .reader-step { display: grid; grid-template-columns: 9rem minmax(0, 1fr); margin-left: -9rem; padding-block: 2.5rem; }
+  .reader-step-number {
+    display: block;
+    position: sticky;
+    top: 4rem;
+    align-self: start;
+    font-family: var(--font-fraunces), serif;
+    font-size: 8.5rem;
+    font-style: italic;
+    line-height: 0.8;
+    color: hsl(var(--primary));
+  }
+}
+.reader .is-spoken {
+  border-radius: 0.3em;
+  background: hsl(74 90% 58% / 0.45);
+  box-shadow: 0 0 0 0.35em hsl(74 90% 58% / 0.45);
+}
+@supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reading-progress {
-      display: block;
-      position: fixed;
-      inset: 0 0 auto;
-      z-index: 60;
-      height: 3px;
-      background: hsl(var(--moss));
-      transform-origin: left;
-      animation: reading linear both;
-      animation-timeline: scroll(root);
-    }
+    .reader-photo { animation: reader-photo linear both; animation-timeline: view(); }
+    .reader-cover { animation: reader-cover linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
   }
 }
-@keyframes reading {
-  from {
-    transform: scaleX(0);
-  }
-}
+@keyframes reader-photo { from { transform: scale(1.14); } to { transform: scale(1); } }
+@keyframes reader-cover { to { transform: translateY(12%) scale(1.06); } }
+.dock-in { animation: reveal 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* ---- Dar es Salaam, live (dar-scene.tsx) --------------------------------- */
+.dar { background: linear-gradient(var(--sky-1), var(--sky-2) 78%); --lit: var(--glass); --star: 0; --cloud: 0.9; }
+.dar[data-phase="day"] { --sky-1: #8E9CFF; --sky-2: #DDE2FF; --sea: #5061F0; --b1: #23264A; --b2: #3A4080; --far: #A9B4FF; --glass: #8E9CFF; --front: #0A0B10; --trees: #14532F; --sun: #C6F432; --ink: #0A0B10; }
+.dar[data-phase="dawn"] { --sky-1: #A9B4FF; --sky-2: #FFC9B8; --sea: #7888FF; --b1: #2B2E5C; --b2: #474E92; --far: #C9B3DA; --glass: #FFC9B8; --front: #12132A; --trees: #1D4436; --sun: #FFF0B3; --ink: #0A0B10; }
+.dar[data-phase="dusk"] { --sky-1: #2E2F78; --sky-2: #FF9E7D; --sea: #3C3F8F; --b1: #14152E; --b2: #232552; --far: #8A5F96; --glass: #232552; --lit: #FFD98A; --front: #0A0B10; --trees: #0E2A22; --sun: #FFD36B; --ink: #fff; --cloud: 0.35; }
+.dar[data-phase="night"] { --sky-1: #0D0F22; --sky-2: #2B2F6B; --sea: #14163A; --b1: #1B1E42; --b2: #282C5C; --far: #1F2350; --glass: #10122B; --lit: #FFD98A; --front: #06070D; --trees: #0B1F1B; --sun: #F2F3FA; --ink: #fff; --star: 1; --cloud: 0.1; }
+.dar svg :is(rect, path, ellipse, circle) { transition: fill 1s, opacity 1s; }
+.dar-ink { color: var(--ink); }
+.dar-sun { fill: var(--sun); }
+.dar-stars { opacity: var(--star); }
+.dar-cloud { fill: #fff; opacity: var(--cloud); animation: dar-drift 60s ease-in-out infinite alternate; }
+.dar-far { fill: var(--far); }
+.dar-b1 { fill: var(--b1); }
+.dar-b2 { fill: var(--b2); }
+.dar-window { fill: var(--glass); }
+.dar-lit { fill: var(--lit); }
+.dar-wall { fill: color-mix(in srgb, #F6EEDD 82%, var(--b1)); }
+.dar-roof { fill: color-mix(in srgb, #D4553A 80%, var(--b1)); }
+.dar-line { stroke: var(--front); fill: none; }
+.dar-trees { fill: var(--trees); }
+.dar-sea { fill: var(--sea); }
+.dar-shine { stroke: var(--sun); fill: none; }
+.dar-shine > path + path { stroke: #fff; opacity: 0.25; }
+.dar-front { fill: var(--front); }
+.dar-sail { fill: color-mix(in srgb, #fff 88%, var(--sky-2)); }
+.dar-dhow { animation: dar-sail 38s ease-in-out infinite alternate; }
+.dar-sway { transform-box: fill-box; transform-origin: 50% 75%; animation: dar-sway 7s ease-in-out infinite alternate; }
+.dar-glint { stroke-dasharray: 60 14; animation: dar-glint 5s linear infinite; }
+@keyframes dar-drift { to { transform: translateX(70px); } }
+@keyframes dar-sail { from { transform: translateX(-190px); } to { transform: translateX(250px); } }
+@keyframes dar-sway { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
+@keyframes dar-glint { to { stroke-dashoffset: -74; } }
 
 .menu-drop {
   animation: reveal 0.2s ease-out;

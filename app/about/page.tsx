@@ -25,7 +25,7 @@ export default function AboutPage() {
       />
       <Navigation />
       <AboutStory />
-      <Contact />
+      <Contact scene={false} />
       <Footer />
     </main>
   )

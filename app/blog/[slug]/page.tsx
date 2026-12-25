@@ -2,15 +2,23 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowUpRight, ChevronDown } from "lucide-react"
+import { Newsreader } from "next/font/google"
+import { ArrowDown, ArrowLeft, ArrowUpRight } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation"
 import { Footer } from "@/components/sections/footer"
 import { JsonLd } from "@/components/site/json-ld"
-import { PortableBody } from "@/components/blog/portable-body"
-import { PostCard } from "@/components/blog/post-card"
+import { Morph } from "@/components/site/morph"
+import { ChapterView, Parts } from "@/components/blog/portable-body"
+import { ReaderDock } from "@/components/blog/reader-dock"
+import { Share } from "@/components/blog/share"
+import { PostRows } from "@/components/blog/post-card"
 import { NewsletterForm } from "@/components/blog/newsletter-form"
-import { blockText, formatDate, getPost, getPosts, getSlugs, readingMinutes, slugify } from "@/lib/blog"
+import { readArticle } from "@/lib/article"
+import { formatDate, getPost, getPosts, getSlugs, readingMinutes, splitTitle } from "@/lib/blog"
 import { breadcrumbs, ORG_ID, SITE_NAME, SITE_URL } from "@/lib/seo"
+
+// A typeface drawn for long reading; only article pages load it.
+const read = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-read", display: "swap" })
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -44,21 +52,13 @@ export default async function PostPage({ params }: Params) {
   const firstImage = post.body.findIndex((b) => b._type === "image")
   const repeatsCover = !!post.cover && (post.body[firstImage] as { url?: string } | undefined)?.url === post.cover.url
   const body = repeatsCover ? post.body.filter((_, i) => i !== firstImage) : post.body
-  const headings = post.body.filter((b) => (b as { style?: string }).style === "h2").map((b) => blockText(b))
+  const article = readArticle(body)
   const minutes = readingMinutes(post.body)
   const url = `${SITE_URL}/blog/${post.slug}`
-
-  const contents = headings.length >= 3 && (
-    <ol className="space-y-1">
-      {headings.map((h) => (
-        <li key={h}>
-          <a href={`#${slugify(h)}`} className="flex min-h-11 items-center py-1.5 leading-snug text-foreground/80 transition-colors hover:text-moss lg:min-h-0">
-            {h}
-          </a>
-        </li>
-      ))}
-    </ol>
-  )
+  const [title, subtitle] = splitTitle(post.title)
+  const contents = article.chapters.map(({ id, title, kicker }) => ({ id, title, kicker }))
+  // "1. Naweza kuanza biashara?" in the introduction leads to "Sehemu ya 1".
+  const targets = [1, 2, 3, 4].map((n) => article.chapters.find((c) => c.kicker?.endsWith(` ${n}`))?.id ?? "")
 
   return (
     <main id="main" className="min-h-screen">
@@ -80,79 +80,97 @@ export default async function PostPage({ params }: Params) {
           },
         ]}
       />
-      <div aria-hidden className="reading-progress" />
       <Navigation />
-      <article lang="sw">
-        <div className="container mx-auto max-w-[84rem] px-4 pb-10 pt-28 sm:px-6 sm:pb-16 sm:pt-36">
-        <Link href="/blog" className="inline-flex min-h-11 items-center text-sm font-semibold text-moss hover:underline">
-          ← Makala zote
-        </Link>
-        <header className="mt-4">
-          <p className="font-semibold text-moss">
-            {post.category && <>{post.category} <span className="text-muted-foreground">· </span></>}
-            <time dateTime={post.publishedAt} className="text-muted-foreground">{formatDate(post.publishedAt)}</time>
-            <span className="text-muted-foreground"> · Dakika {minutes} za kusoma</span>
-          </p>
-          <h1 className="mt-5 max-w-6xl font-serif text-[2.6rem] leading-[1.03] tracking-[-0.02em] text-foreground sm:text-6xl lg:text-[5.75rem]">{post.title}</h1>
-          <p className="mt-6 max-w-3xl text-xl leading-relaxed text-muted-foreground">{post.excerpt}</p>
-          <p className="mt-6 text-sm text-muted-foreground">
-            Na <span className="font-semibold text-foreground">Ally M. Said</span>, mwanzilishi wa kindyTech
-          </p>
+      <article lang="sw" className={read.variable}>
+        <header className="relative isolate flex min-h-[36rem] flex-col justify-end overflow-hidden pb-20 pt-32 sm:pb-24 [height:100svh] [max-height:75rem]">
+          {post.cover ? (
+            <Morph name={`post-${post.slug}`}>
+              <div className="absolute inset-0 -z-10 overflow-hidden">
+                <Image src={post.cover.url} alt={post.cover.alt} fill priority quality={82} sizes="100vw" className="reader-cover object-cover" />
+              </div>
+            </Morph>
+          ) : (
+            <Image src="/assets/art/ribbon.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
+          )}
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0A0B10] via-[#0A0B10]/55 to-[#0A0B10]/25" />
+
+          <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
+            <Link href="/blog" className="hero-rise inline-flex min-h-11 items-center gap-2 font-semibold text-white hover:underline">
+              <ArrowLeft aria-hidden className="h-5 w-5" /> Makala zote
+            </Link>
+            <h1 className="mt-3 font-serif text-white [text-shadow:0_2px_40px_rgb(10_11_16/0.55)]">
+              <span className={`hero-rise block max-w-[11em] leading-[0.94] tracking-[-0.03em] ${title.length > 34 ? "text-[clamp(2.7rem,6.4vw,6.4rem)]" : "text-[clamp(3.4rem,min(10vw,17svh),9.5rem)]"}`}>
+                {title}
+              </span>
+              {subtitle && (
+                <>
+                  <span className="sr-only">: </span>
+                  <span className="hero-rise mt-4 block max-w-[20em] text-[clamp(1.75rem,3.6vw,3.3rem)] italic leading-[1.1] tracking-[-0.01em] sm:mt-6" style={{ animationDelay: "0.12s" }}>{subtitle}</span>
+                </>
+              )}
+            </h1>
+            <p className="hero-rise mt-7 text-lg text-white/90" style={{ animationDelay: "0.22s" }}>
+              {post.category && <>{post.category}, </>}
+              <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>. Dakika {minutes} za kusoma.
+            </p>
+          </div>
         </header>
 
-        {post.cover && (
-          <Image
-            src={post.cover.url}
-            alt={post.cover.alt}
-            width={post.cover.width || 1600}
-            height={post.cover.height || 900}
-            priority
-            sizes="(min-width: 1344px) 1296px, 100vw"
-            className="mt-10 h-auto max-h-[42rem] w-full rounded-[1.5rem] object-cover sm:rounded-[2rem] border border-foreground/15"
-          />
-        )}
+        <div data-reader className="reader sheet paper z-10 -mt-10 !animate-none pb-14 sm:pb-24">
+          <div className="px-4 sm:px-6">
+            <div data-reader-text className="reader-text pt-16 sm:pt-28">
+              <p className="reader-out !mt-0 font-serif !text-[1.8rem] !leading-[1.24] tracking-[-0.01em] sm:!text-[2.6rem] sm:!leading-[1.18]">{post.excerpt}</p>
+              <p className="reader-out flex items-center gap-4 border-b border-foreground/20 pb-10 font-sans !text-base !leading-snug text-muted-foreground">
+                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-[#C6F432]">
+                  <Image src="/assets/founder.webp" alt="" fill sizes="112px" className="object-cover object-top" />
+                </span>
+                <span>Na <strong className="text-foreground">Ally M. Said</strong><br />Mwanzilishi wa kindyTech</span>
+              </p>
 
-        </div>
+              <Parts parts={article.intro} targets={targets} />
 
-        <div className="sheet paper pb-14 pt-4 sm:pb-24 sm:pt-12">
-        <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="lg:grid lg:grid-cols-[minmax(0,44rem)_16rem] lg:justify-between lg:gap-14">
-          {contents && (
-            <details className="group mt-6 rounded-3xl bg-card px-6 py-3 lg:hidden">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold text-foreground [&::-webkit-details-marker]:hidden">
-                Yaliyomo
-                <ChevronDown aria-hidden className="h-5 w-5 text-moss transition-transform group-open:rotate-180" />
-              </summary>
-              <nav aria-label="Yaliyomo" className="pb-2 pt-1">{contents}</nav>
-            </details>
-          )}
+              {contents.length >= 3 && (
+                <nav data-skip aria-labelledby="contents-title" className="reader-out mt-16">
+                  <p id="contents-title" className="!mb-3 font-sans !text-base font-semibold text-muted-foreground">Ndani ya makala hii</p>
+                  <ol className="reader-rows !my-0">
+                    {contents.map((c) => (
+                      <li key={c.id} className="border-t border-foreground/20 first:border-t-0">
+                        <a href={`#${c.id}`} className="group flex items-center justify-between gap-6 py-4 font-serif text-[1.45rem] leading-tight transition-colors hover:text-primary sm:text-[1.8rem]">
+                          {c.title}
+                          <ArrowDown aria-hidden className="h-6 w-6 shrink-0 transition-transform group-hover:translate-y-1" />
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
 
-          <div className="mt-6 min-w-0 lg:mt-0">
-            <PortableBody value={body} />
+              {article.chapters.map((c) => <ChapterView key={c.id} chapter={c} />)}
+            </div>
+
+            <div className="mx-auto mt-20 max-w-[70rem] sm:mt-28">
+              <section aria-labelledby="share-title" className="grid gap-6 border-t-2 border-foreground pt-10 lg:grid-cols-[1fr_auto] lg:items-end">
+                <h2 id="share-title" className="max-w-[14em] font-serif text-[2.4rem] leading-[1.04] tracking-[-0.015em] text-foreground sm:text-6xl">Unamjua mtu anayehitaji kusoma hii?</h2>
+                <Share title={post.title} url={url} />
+              </section>
+
+              <div className="mt-16 sm:mt-24">
+                <NewsletterForm id="newsletter-post" preview={post} />
+              </div>
+
+              <aside className="mt-16 flex flex-col gap-6 sm:mt-20 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="font-serif text-4xl text-foreground sm:text-5xl">Una mradi? Tuambie.</h2>
+                  <p className="mt-3 max-w-xl text-lg text-muted-foreground">Tunajenga tovuti, programu za simu na mifumo kwa biashara na taasisi Tanzania na duniani kote.</p>
+                </div>
+                <Link href="/contact#start" className="inline-flex min-h-14 w-fit shrink-0 items-center gap-2 rounded-full bg-foreground px-8 font-semibold text-background transition-opacity hover:opacity-85">
+                  Anza mradi <ArrowUpRight aria-hidden className="h-5 w-5" />
+                </Link>
+              </aside>
+            </div>
           </div>
-
-          {contents && (
-            <nav aria-label="Yaliyomo" className="hidden lg:sticky lg:top-28 lg:mt-7 lg:block lg:max-h-[calc(100dvh-9rem)] lg:self-start lg:overflow-y-auto lg:border-l lg:border-foreground/15 lg:pl-6 lg:text-sm">
-              <p className="mb-3 font-semibold text-foreground">Yaliyomo</p>
-              {contents}
-            </nav>
-          )}
         </div>
-
-        <aside className="mt-16 flex flex-col gap-6 border-y border-foreground/20 py-10 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-serif text-4xl text-foreground">Una mradi? Tuambie.</h2>
-            <p className="mt-3 max-w-xl text-lg text-muted-foreground">Tunajenga tovuti, programu za simu na mifumo kwa biashara na taasisi Tanzania na duniani kote.</p>
-          </div>
-          <Link href="/contact#start" className="inline-flex min-h-12 w-fit shrink-0 items-center gap-2 rounded-full bg-foreground px-8 py-4 font-semibold text-background transition-colors hover:bg-moss hover:text-moss-foreground">
-            Anza mradi <ArrowUpRight aria-hidden className="h-5 w-5" />
-          </Link>
-        </aside>
-        <div className="mt-14">
-          <NewsletterForm id="newsletter-post" />
-        </div>
-        </div>
-        </div>
+        <ReaderDock chapters={contents} minutes={minutes} />
       </article>
 
       {related.length > 0 && (
@@ -160,15 +178,7 @@ export default async function PostPage({ params }: Params) {
           <h2 id="more-title" className="mb-8 font-serif text-3xl text-foreground sm:text-4xl">
             Makala nyingine
           </h2>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((p) => (
-              <li key={p._id} className="flex">
-                <div className="flex w-full">
-                  <PostCard post={p} />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <PostRows posts={related} />
         </section>
       )}
       <Footer />

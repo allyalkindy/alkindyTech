@@ -8,15 +8,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useGSAP } from "@gsap/react"
 import {
   ArrowRight,
-  Globe,
-  LayoutDashboard,
   LifeBuoy,
   MessagesSquare,
   PenTool,
   Activity,
-  Workflow,
 } from "lucide-react"
 import { FounderCard } from "@/components/site/founder-card"
+import { DarScene } from "@/components/site/dar-scene"
 import { Heading } from "@/components/site/heading"
 import { projects } from "@/lib/projects"
 
@@ -37,12 +35,6 @@ const steps = [
   { title: "Design", text: "A look made for your brand, shaped around the people who will use it." },
   { title: "Build", text: "Regular check-ins, so you see progress as it happens." },
   { title: "Launch", text: "We put it live and stay to keep it running." },
-]
-
-const orbits = [
-  { size: "100%", seconds: 40, icon: Globe, label: "Websites" },
-  { size: "72%", seconds: 28, icon: LayoutDashboard, label: "Web applications" },
-  { size: "44%", seconds: 18, icon: Workflow, label: "Automation services" },
 ]
 
 export function AboutStory() {
@@ -78,57 +70,21 @@ export function AboutStory() {
 
   return (
     <div ref={root}>
-      <section className="relative overflow-hidden pt-28 pb-16 sm:pt-40">
-        <div className="container mx-auto grid max-w-[84rem] items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr]">
-          <div>
-            <h1
-              className="hero-rise font-serif text-[3.2rem] leading-[1] tracking-[-0.02em] text-foreground sm:text-7xl lg:text-[6rem]"
-              style={{ animationDelay: "0.1s" }}
-            >
-              A software company that stays <span className="italic text-primary underline-swipe">close.</span>
-            </h1>
-            <p
-              className="hero-rise mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl"
-              style={{ animationDelay: "0.2s" }}
-            >
-              We are based in Dar es Salaam, Tanzania, and work with organisations from East Africa to the
-              United States.
-            </p>
-          </div>
-
-          {/* What we make, circling the company. */}
-          <div aria-hidden className="relative mx-auto aspect-square w-full max-w-[26rem]">
-            <div className="absolute inset-[8%] glow-primary" />
-            {orbits.map((o, i) => (
-              <div
-                key={o.label}
-                className="absolute inset-0 m-auto"
-                style={{ width: o.size, height: o.size, rotate: `${i * 120}deg` }}
-              >
-                <div
-                  className="relative h-full w-full animate-spin rounded-full border border-white/15"
-                  style={{ animationDuration: `${o.seconds}s`, animationDelay: `-${i * 7}s` }}
-                >
-                  <span className="absolute left-1/2 top-0 -ml-6 -mt-6 block h-12 w-12" style={{ rotate: `${i * -120}deg` }}>
-                    <span
-                      className="flex h-full w-full animate-spin items-center justify-center rounded-2xl bg-moss text-moss-foreground shadow-[0_0_32px_-4px_hsl(var(--moss)/0.7)]"
-                      style={{ animationDuration: `${o.seconds}s`, animationDelay: `-${i * 7}s`, animationDirection: "reverse" }}
-                    >
-                      <o.icon className="h-5 w-5" />
-                    </span>
-                  </span>
-                </div>
-              </div>
-            ))}
-            <div className="glass !absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full">
-              <span className="font-serif text-4xl italic text-primary">k</span>
-              <span className="text-3xl font-bold text-foreground">T</span>
-            </div>
-          </div>
+      <section className="relative pb-6 pt-28 sm:pt-40">
+        <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
+          <h1 className="hero-rise max-w-[9.5em] font-serif text-[3.4rem] leading-[0.96] tracking-[-0.03em] text-foreground sm:text-[clamp(4.5rem,9.6vw,9rem)]">
+            A software company that stays <span className="italic text-primary underline-swipe">close.</span>
+          </h1>
+          <p className="hero-rise mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl" style={{ animationDelay: "0.12s" }}>
+            We are based in Dar es Salaam, Tanzania, and work with organisations from East Africa to the United States.
+          </p>
+        </div>
+        <div className="mt-10 px-3 sm:mt-16 sm:px-6">
+          <DarScene className="min-h-[36rem] rounded-[2rem] sm:min-h-[min(46rem,85svh)] sm:rounded-[3.25rem]" />
         </div>
       </section>
 
-      <section className="sheet lime section-y">
+      <section className="sheet lime section-y mt-6">
         <p
           data-manifesto
           className="container mx-auto max-w-[84rem] px-4 font-serif text-[2.1rem] leading-[1.12] tracking-[-0.015em] text-foreground sm:px-6 sm:text-6xl lg:text-[4.9rem] lg:leading-[1.05]"

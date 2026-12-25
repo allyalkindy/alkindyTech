@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
 import { withSocial } from "@/lib/seo"
-import { ArrowUpRight, Clock, MapPin } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation"
 import { Footer } from "@/components/sections/footer"
 import { PageHero } from "@/components/site/page-hero"
 import { ContactForm } from "@/components/contact/contact-form"
+import { DarScene } from "@/components/site/dar-scene"
 import { JsonLd } from "@/components/site/json-ld"
 import { breadcrumbs, SITE_URL } from "@/lib/seo"
 import { contactMethods } from "@/components/site/contact-methods"
@@ -32,7 +33,7 @@ export default function ContactPage() {
 
       <div className="sheet paper py-8 sm:py-16">
       <div className="container mx-auto grid max-w-[84rem] gap-10 px-4 sm:px-6 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
-        <section id="start" aria-labelledby="form-title" className="rounded-[2rem] bg-card p-6 sm:rounded-[2.5rem] sm:p-10 lg:order-1">
+        <section id="start" aria-labelledby="form-title" className="rounded-[2rem] bg-card p-6 sm:rounded-[2.5rem] sm:p-10 lg:order-1 lg:self-start">
           <h2 id="form-title" className="mb-8 font-serif text-3xl text-foreground sm:text-4xl">
             Start a project
           </h2>
@@ -71,15 +72,9 @@ export default function ContactPage() {
               ))}
             </ol>
           </div>
-          <div className="border-t border-foreground/15 px-1 pt-6">
-            <p className="flex items-start gap-3 text-foreground">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-moss" />
-              Dar es Salaam, Tanzania
-            </p>
-            <p className="mt-3 flex items-start gap-3 text-muted-foreground">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-moss" />
-              East Africa Time (UTC+3). We work with clients in every time zone.
-            </p>
+          <div className="!mt-10">
+            <DarScene className="min-h-[30rem] rounded-[2rem] sm:rounded-[2.5rem] [&_p:nth-child(2)]:text-[4.5rem]" label="Our time in Dar es Salaam" />
+            <p className="mt-4 px-1 text-muted-foreground">Dar es Salaam, Tanzania. We work with clients in every time zone.</p>
           </div>
         </aside>
       </div>
