@@ -110,7 +110,7 @@ export function PdfReader({ onReadingChange }: PdfReaderProps = {}) {
 
   if (status === "checking") {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-3">
+      <div className="mx-auto flex min-h-[18rem] max-w-xl flex-col items-center justify-center gap-3">
         <Loader2 className="w-6 h-6 text-primary animate-spin" />
         <p className="text-sm text-muted-foreground">Opening your bookshelf…</p>
       </div>
@@ -185,7 +185,7 @@ export function PdfReader({ onReadingChange }: PdfReaderProps = {}) {
       </div>
 
       <p className="text-center text-xs text-muted-foreground mt-6">
-        Stays on your device — nothing is uploaded anywhere. It'll be here if you refresh,
+        Stays on your device. Nothing is uploaded anywhere. It'll be here if you refresh,
         until you open a different book.
       </p>
     </div>

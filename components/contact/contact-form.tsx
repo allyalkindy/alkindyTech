@@ -7,7 +7,7 @@ import { CONTACT_SERVICES, LIMITS, validateContact, type ContactErrors, type Con
 type Status = "idle" | "sending" | "sent"
 
 const field =
-  "w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3.5 text-base text-foreground placeholder:text-muted-foreground/70 transition-colors hover:border-white/30 focus:border-moss focus:outline-none aria-[invalid=true]:border-destructive"
+  "w-full rounded-2xl border border-foreground/20 bg-foreground/[0.04] px-4 py-3.5 text-base text-foreground placeholder:text-muted-foreground transition-colors hover:border-foreground/45 focus:border-ring focus:outline-none aria-[invalid=true]:border-destructive"
 
 function Field({ id, label, hint, error, optional, children }: { id: string; label: string; hint?: string; error?: string; optional?: boolean; children: React.ReactNode }) {
   return (
@@ -35,6 +35,14 @@ export function ContactForm() {
 
   useEffect(() => {
     openedAt.current = Date.now()
+    // Links from a service page arrive with that service already chosen.
+    const query = new URLSearchParams(window.location.search)
+    const wanted = query.get("service")
+    if (wanted && wanted in CONTACT_SERVICES) setService(wanted as ContactService)
+    // The sentence built above the footer becomes the start of the message.
+    const brief = query.get("brief")?.slice(0, 200)
+    const message = formRef.current?.querySelector<HTMLTextAreaElement>("[name=message]")
+    if (brief && message && !message.value) message.value = `${brief}\n\n`
   }, [])
   useEffect(() => {
     if (status === "sent") doneRef.current?.focus()
@@ -138,7 +146,7 @@ export function ContactForm() {
                 onChange={() => setService(value)}
                 className="peer sr-only"
               />
-              <span className="flex min-h-11 items-center rounded-full border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-white/35 peer-checked:border-moss peer-checked:bg-moss peer-checked:text-moss-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
+              <span className="flex min-h-11 items-center rounded-full border border-foreground/20 bg-foreground/[0.04] px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/45 peer-checked:border-moss peer-checked:bg-moss peer-checked:text-moss-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
                 {label}
               </span>
             </label>
@@ -160,7 +168,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-moss py-4 text-base font-semibold text-moss-foreground shadow-[0_10px_40px_-8px_hsl(var(--moss)/0.55)] disabled:opacity-70 sm:w-auto sm:px-9"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-moss py-4 text-base font-semibold text-moss-foreground disabled:opacity-70 sm:w-auto sm:px-9"
       >
         {status === "sending" ? (
           <>

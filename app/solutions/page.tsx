@@ -2,9 +2,13 @@ import type { Metadata } from "next"
 import { withSocial } from "@/lib/seo";
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
-import { SectionEyebrow } from "@/components/sections/section-eyebrow";
+import { PageHero } from "@/components/site/page-hero";
 import { JsonLd } from "@/components/site/json-ld"
 import { breadcrumbs } from "@/lib/seo"
+import { HeroFan } from "@/components/site/hero-fan"
+import { toolColour } from "@/components/site/scenes"
+import { ToolVisual } from "@/components/site/tool-visual";
+import { solutions } from "@/lib/solutions";
 import { SolutionsGrid } from "@/components/solutions/solutions-grid";
 
 export const metadata: Metadata = withSocial({
@@ -22,29 +26,24 @@ export default function SolutionsPage() {
       <JsonLd data={breadcrumbs(["Solutions", "/solutions"])} />
       <Navigation />
 
-      <section className="relative pt-40 pb-16 sm:pt-48 sm:pb-20 overflow-hidden">
-        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full glow-primary" />
-        <div className="pointer-events-none absolute top-1/3 -right-32 w-[28rem] h-[28rem] rounded-full glow-moss" />
+      <PageHero title="Small tools, built" accent="well."
+        art={
+          <HeroFan>
+            {["audio-compressor", "youtube-listener", "sticker-generator"].map((slug) => (
+              <span key={slug} className="flex h-full items-center p-4" style={{ background: toolColour[slug] }}>
+                <ToolVisual slug={slug} />
+              </span>
+            )) as [React.ReactNode, React.ReactNode, React.ReactNode]}
+          </HeroFan>
+        }
+      >
+        Free tools we build for one job each, done properly. No accounts, no clutter.
+      </PageHero>
 
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-2xl">
-            <SectionEyebrow index="01" label="Solutions" />
-            <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl text-foreground mt-6 leading-[1.05]">
-              Small tools,
-              <br />
-              built <span className="italic text-primary underline-swipe">well</span>.
-            </h1>
-            <p className="text-lg sm:text-xl text-muted-foreground max-w-xl mt-8 leading-relaxed">
-              Free, focused utilities we build for businesses that need one job done
-              properly — no sign-up, no clutter. Starting here, growing over time.
-            </p>
-          </div>
-        </div>
-      </section>
 
-      <section className="pb-24 sm:pb-32">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <SolutionsGrid />
+      <section className="sheet paper pb-16 pt-10 sm:pb-28 sm:pt-16">
+        <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
+          <SolutionsGrid visuals={Object.fromEntries(solutions.map((s) => [s.slug, <ToolVisual key={s.slug} slug={s.slug} />]))} />
         </div>
       </section>
 

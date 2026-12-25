@@ -207,7 +207,7 @@ export function YoutubeListener() {
         <button
           type="submit"
           disabled={status === "resolving" || !url.trim()}
-          className="inline-flex items-center justify-center gap-2 bg-foreground text-background rounded-full px-7 py-3.5 text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+          className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full px-7 py-3.5 text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
         >
           {status === "resolving" ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -257,7 +257,7 @@ export function YoutubeListener() {
             onCanPlay={() => setIsBuffering(false)}
             onEnded={() => setIsPlaying(false)}
             onError={() => {
-              setErrorMessage("Playback failed — the link may have expired. Try pasting it again.")
+              setErrorMessage("Playback failed. The link may have expired. Try pasting it again.")
               setStatus("error")
             }}
           />
@@ -293,7 +293,7 @@ export function YoutubeListener() {
       )}
 
       <p className="text-center text-xs text-muted-foreground">
-        Audio streams from our server in small chunks, a few seconds at a time — nothing is
+        Audio streams from our server in small chunks, a few seconds at a time. Nothing is
         downloaded to your device as a full file.
       </p>
     </div>

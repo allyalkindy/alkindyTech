@@ -7,6 +7,10 @@ import { Footer } from "@/components/sections/footer";
 import { StudyNotesTool } from "@/components/solutions/study-notes";
 
 import { SolutionJsonLd } from "@/components/site/solution-json-ld";
+import { toolColour } from "@/components/site/scenes"
+import { ToolVisual } from "@/components/site/tool-visual"
+import { Morph } from "@/components/site/morph"
+import { ToolSteps } from "@/components/solutions/tool-steps"
 
 export const metadata: Metadata = withSocial({
   title: "YouTube Study Notes Generator",
@@ -31,55 +35,47 @@ export default function StudyNotesPage() {
       <Navigation />
       </div>
 
-      <section className="relative print:hidden pt-32 pb-16 sm:pt-40 sm:pb-20 overflow-hidden">
+      <section className="relative print:hidden pt-28 pb-10 sm:pt-36 sm:pb-14 overflow-hidden">
         <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full glow-primary" />
 
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="container mx-auto max-w-[84rem] px-4 sm:px-6 relative z-10">
           <Link
             href="/solutions"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-10 min-h-11"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-6 min-h-11"
           >
             <ArrowLeft className="w-4 h-4" />
             All Solutions
           </Link>
 
-          <div className="max-w-2xl">
-            <h1 className="font-serif text-5xl sm:text-6xl text-foreground leading-[1.05] mb-6">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.5fr_1fr]">
+<div className="max-w-4xl">
+            <h1 className="font-serif text-[3.2rem] sm:text-7xl lg:text-[6rem] text-foreground leading-[1] tracking-[-0.02em] mb-6">
               Watch the lecture,
               <br />
               <span className="italic text-primary underline-swipe">we&rsquo;ll take notes.</span>
             </h1>
-            <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
+            <p className="max-w-2xl text-lg sm:text-xl text-muted-foreground leading-relaxed">
               Paste a YouTube link and get the notes a top student would write: the big idea, key
               points by topic, definitions, highlights to remember and questions to test yourself,
               each linked to the exact moment in the video.
             </p>
           </div>
+            <Morph name="tool-study-notes"><div className="hidden overflow-hidden rounded-[2rem] p-8 lg:block" style={{ background: toolColour["study-notes"] }}>
+              <ToolVisual slug="study-notes" />
+            </div></Morph>
+          </div>
         </div>
       </section>
 
-      <section className="pb-24 sm:pb-32 print:pb-0">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="sheet paper !rounded-b-none pb-14 pt-10 sm:pb-20 sm:pt-16 print:pb-0">
+        <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
           <StudyNotesTool />
         </div>
       </section>
 
-      <section className="py-16 sm:py-20 border-t print:hidden border-border">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border border-y border-border max-w-4xl mx-auto">
-            {steps.map((step, index) => (
-              <div key={step.title} className="py-6 sm:py-8 sm:px-8 text-center first:pl-0 last:pr-0">
-                <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                  <step.icon className="w-5 h-5 text-primary" />
-                </div>
-                <span className="text-xs font-bold tracking-widest text-muted-foreground">
-                  STEP 0{index + 1}
-                </span>
-                <h2 className="font-serif text-lg text-foreground mt-1 mb-1.5">{step.title}</h2>
-                <p className="text-sm text-muted-foreground">{step.description}</p>
-              </div>
-            ))}
-          </div>
+      <section className="paper bg-background pb-14 text-foreground print:hidden sm:pb-20">
+        <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
+          <ToolSteps steps={steps} />
 
           <p className="text-center text-xs text-muted-foreground mt-10 max-w-lg mx-auto">
             Notes are written by AI and can contain mistakes. Check key facts against the video

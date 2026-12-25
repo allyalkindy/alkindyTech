@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Morph } from "@/components/site/morph";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -15,7 +15,12 @@ const navItems = [
   { name: "About", href: "/about" },
 ];
 
+// Where the active pill last was. Kept outside the component because every page
+// mounts its own navigation.
+let lastPill: DOMRect | null = null;
+
 export function Navigation() {
+  const pill = useRef<HTMLSpanElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -29,6 +34,24 @@ export function Navigation() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // The pill slides from the previous page's item to this one.
+  useEffect(() => {
+    const el = pill.current;
+    const box = el?.getBoundingClientRect() ?? null;
+    if (el && box?.width && lastPill?.width && lastPill.left !== box.left) {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        el.animate(
+          [
+            { transform: `translateX(${lastPill.left - box.left}px)`, width: `${lastPill.width}px` },
+            { transform: "none", width: `${box.width}px` },
+          ],
+          { duration: 380, easing: "cubic-bezier(0.2, 0.9, 0.25, 1)" },
+        );
+      }
+    }
+    lastPill = box;
+  }, [pathname]);
 
   // Lock page scroll behind the open mobile menu, and close it if the
   // viewport grows to desktop size.
@@ -53,26 +76,22 @@ export function Navigation() {
   return (
     // The glass bar and the mobile panel are siblings: a backdrop filter
     // nested inside another one fails to render on many phones.
-    <motion.header layoutRoot className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 print:hidden">
-      {/* Once scrolled, page content fades out behind the logo and button. */}
-      <div
-        aria-hidden
+    <Morph name="site-header">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 print:hidden">
+      {/* Once scrolled, the bar turns solid: it passes over light and dark sections. */}
+      <nav
         className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-background via-background/85 to-transparent transition-opacity duration-300",
-          scrolled ? "opacity-100" : "opacity-0",
+          "mx-auto flex h-16 max-w-[84rem] items-center justify-between rounded-full border pl-5 pr-2.5 transition-[background-color,border-color,box-shadow] duration-300",
+          scrolled ? "border-white/10 bg-[#0A0B10] shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6)]" : "border-transparent",
         )}
-      />
-      <nav className="mx-auto flex h-16 max-w-[96rem] items-center justify-between px-2">
+      >
         <Link href="/" onClick={() => setIsOpen(false)} className="flex min-h-11 items-center gap-0.5 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-          <span className="font-serif italic text-[2.1rem] leading-none text-primary">kindy</span>
-          <span className="font-sans font-bold text-[2.1rem] leading-none text-foreground tracking-tight">Tech</span>
+          <span className="font-serif italic text-[1.9rem] leading-none text-primary">kindy</span>
+          <span className="font-sans font-bold text-[1.9rem] leading-none text-foreground tracking-tight">Tech</span>
         </Link>
 
         <div
-          className={cn(
-            "glass hidden items-center gap-2 rounded-full p-1.5 transition-[background-color] lg:flex",
-            scrolled && "glass-deep",
-          )}
+          className={cn("hidden items-center gap-1 rounded-full p-1.5 lg:flex", !scrolled && "bg-[#0A0B10]/70")}
         >
           {navItems.map((item) => (
             <Link
@@ -80,15 +99,14 @@ export function Navigation() {
               href={item.href}
               onClick={close}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className="relative rounded-full px-5 py-2 text-sm font-medium text-foreground/70 transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+              className="relative rounded-full px-5 py-2 text-sm font-medium text-foreground/80 transition-colors hover:text-foreground aria-[current=page]:text-foreground"
             >
               {/* One soft pill that slides to whichever item is active. */}
               {isActive(item.href) && (
-                <motion.span
-                  layoutId="nav-active"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  className="absolute inset-0 bg-white/[0.13] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
-                  style={{ borderRadius: 999 }}
+                <span
+                  ref={pill}
+                  aria-hidden
+                  className="absolute inset-0 rounded-full bg-white/[0.13] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
                 />
               )}
               <span className="relative">{item.name}</span>
@@ -110,21 +128,18 @@ export function Navigation() {
             className="lg:hidden flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[rgba(12,14,24,0.7)] text-foreground"
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
+            aria-controls="mobile-menu"
           >
             {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </nav>
 
-      <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+          <div
+            id="mobile-menu"
             data-lenis-prevent
-            className="glass lg:hidden mx-auto mt-2 max-h-[calc(100dvh-6rem)] max-w-[96rem] overflow-y-auto overscroll-contain rounded-[2rem] p-4 !bg-[rgba(12,14,24,0.92)]"
+            className="glass menu-drop lg:hidden mx-auto mt-2 max-h-[calc(100dvh-6rem)] max-w-[96rem] overflow-y-auto overscroll-contain rounded-[2rem] p-4 !bg-[rgba(12,14,24,0.92)]"
           >
             {navItems.map((item) => (
               <Link
@@ -145,9 +160,9 @@ export function Navigation() {
               Start a project
               <ArrowUpRight className="h-4 w-4" />
             </Link>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
-    </motion.header>
+    </header>
+    </Morph>
   );
 }

@@ -11,14 +11,14 @@ const components: PortableTextComponents = {
       </h2>
     ),
     h3: ({ children }) => <h3 className="mb-3 mt-9 font-serif text-2xl text-foreground">{children}</h3>,
-    normal: ({ children }) => <p className="my-5 text-lg leading-[1.8] text-foreground/85">{children}</p>,
+    normal: ({ children }) => <p className="my-5 text-[1.0625rem] leading-[1.75] sm:text-lg sm:leading-[1.8] text-foreground/85">{children}</p>,
     blockquote: ({ children }) => (
-      <blockquote className="my-8 border-l-4 border-moss pl-6 font-serif text-2xl italic leading-snug text-foreground">{children}</blockquote>
+      <blockquote className="my-8 border-l-4 border-primary pl-6 font-serif text-2xl italic leading-snug text-foreground">{children}</blockquote>
     ),
   },
   list: {
-    bullet: ({ children }) => <ul className="my-5 list-disc space-y-2 pl-6 text-lg leading-[1.8] text-foreground/85 marker:text-moss">{children}</ul>,
-    number: ({ children }) => <ol className="my-5 list-decimal space-y-2 pl-6 text-lg leading-[1.8] text-foreground/85 marker:text-moss">{children}</ol>,
+    bullet: ({ children }) => <ul className="my-5 list-disc space-y-2 pl-6 text-lg leading-[1.8] text-foreground/85 marker:font-semibold marker:text-primary">{children}</ul>,
+    number: ({ children }) => <ol className="my-5 list-decimal space-y-2 pl-6 text-lg leading-[1.8] text-foreground/85 marker:font-semibold marker:text-primary">{children}</ol>,
   },
   marks: {
     strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
@@ -42,7 +42,7 @@ const components: PortableTextComponents = {
             width={value.width || 1200}
             height={value.height || 675}
             sizes="(min-width: 768px) 720px, 100vw"
-            className="h-auto w-full rounded-3xl border border-white/10"
+            className="h-auto w-full rounded-2xl border sm:rounded-3xl border-foreground/10"
           />
           {value.caption && <figcaption className="mt-3 text-center text-sm text-muted-foreground">{value.caption}</figcaption>}
         </figure>

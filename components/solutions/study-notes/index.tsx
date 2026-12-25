@@ -389,7 +389,7 @@ export function StudyNotesTool() {
           <button
             type="submit"
             disabled={loading || !url.trim()}
-            className="inline-flex items-center justify-center gap-2 bg-foreground text-background rounded-full px-7 py-3.5 text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full px-7 py-3.5 text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             {loading ? "Working…" : "Create notes"}

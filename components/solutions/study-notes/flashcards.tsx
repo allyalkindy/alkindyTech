@@ -139,12 +139,12 @@ export function Flashcards({ data, storageKey }: Props) {
               <button type="button" onClick={() => grade(false)} className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-semibold text-foreground hover:bg-secondary transition-colors">
                 <RotateCcw className="w-4 h-4" /> Again
               </button>
-              <button type="button" onClick={() => grade(true)} className="inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-4 py-3 text-sm font-semibold text-background hover:opacity-90 transition-opacity">
+              <button type="button" onClick={() => grade(true)} className="inline-flex items-center justify-center gap-2 rounded-full bg-moss px-4 py-3 text-sm font-semibold text-moss-foreground hover:opacity-90 transition-opacity">
                 <Check className="w-4 h-4" /> Got it
               </button>
             </div>
           ) : (
-            <button type="button" onClick={() => setFlipped(true)} className="w-full rounded-full bg-foreground px-4 py-3 text-sm font-semibold text-background hover:opacity-90 transition-opacity">
+            <button type="button" onClick={() => setFlipped(true)} className="w-full rounded-full bg-moss px-4 py-3 text-sm font-semibold text-moss-foreground hover:opacity-90 transition-opacity">
               Show answer
             </button>
           )}

@@ -100,6 +100,8 @@ function slerp(a: Vec, b: Vec, t: number, angle: number): Vec {
   return [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb]
 }
 
+const ease = (p: number) => p * p * (3 - 2 * p)
+
 export function Globe() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const glRef = useRef<HTMLCanvasElement>(null)
@@ -114,17 +116,24 @@ export function Globe() {
     const gl = glCanvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true })
     const ctx = top.getContext("2d")
     const uniforms = gl && setup(gl)
-    if (!gl || !ctx || !uniforms) {
+    // Without the globe there is no flight, so the opening is one plain screen.
+    const giveUp = () => {
+      wrap.closest("section")!.style.height = "auto"
       setFailed(true)
+    }
+    if (!gl || !ctx || !uniforms) {
+      giveUp()
       return
     }
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     // The hero section receives drags, so text and buttons keep working.
     const stage = wrap.parentElement!
+    const track = stage.parentElement!
 
     const font = getComputedStyle(document.body).fontFamily
     let width = 0, height = 0, dpr = 1, cx = 0, cy = 0, R = 0
+    let baseX = 0, baseY = 0, baseR = 0, dive = 0, dived = 0, sharp = false, arrived = 0, quality = 1, pace = 0.016
     let lon = 42, lat = 12, spin = -3.2, tiltLon = 0, tiltLat = 0, aimLon = 0, aimLat = 0
     let dragging = false, lastX = 0, lastY = 0, lastMove = 0
     let frame = 0, previous = performance.now(), visible = true, loaded = false, disposed = false
@@ -139,20 +148,31 @@ export function Globe() {
       height = wrap.clientHeight
       const wide = width >= 1024
       dpr = Math.min(window.devicePixelRatio || 1, wide ? 2 : 1.75)
-      for (const canvas of [glCanvas, top]) {
-        canvas.width = Math.round(width * dpr)
-        canvas.height = Math.round(height * dpr)
+      // Lines and labels stay sharp even when the planet itself is softened.
+      for (const [canvas, scale] of [[glCanvas, dpr * quality], [top, dpr]] as const) {
+        canvas.width = Math.round(width * scale)
+        canvas.height = Math.round(height * scale)
       }
       // Big planet on the right on desktop; rising below the text on phones.
-      R = wide ? Math.min(height * 0.6, width * 0.37) : width * 0.72
-      cx = wide ? width * 0.75 : width * 0.62
-      cy = wide ? height * 0.57 : height - R * 0.34
+      R = baseR = wide ? Math.min(height * 0.6, width * 0.37) : width * 0.72
+      cx = baseX = wide ? width * 0.75 : width * 0.62
+      cy = baseY = wide ? height * 0.57 : height - R * 0.34
+      onScroll()
+    }
+
+    // Scrolling through the opening flies the camera down to Dar es Salaam.
+    const onScroll = () => {
+      const room = track.offsetHeight - stage.offsetHeight
+      dive = still || room < 50 ? 0 : Math.min(Math.max(-track.getBoundingClientRect().top / room, 0), 1)
+      stage.style.setProperty("--dive", dive.toFixed(3))
+      stage.toggleAttribute("data-away", dive > 0.35)
     }
 
     const load = (url: string) =>
       new Promise<void>((resolve, reject) => {
         const image = new window.Image()
-        image.onload = () => {
+        image.onload = async () => {
+          await image.decode().catch(() => {})
           if (disposed) return
           const texture = gl.createTexture()
           gl.bindTexture(gl.TEXTURE_2D, texture)
@@ -276,8 +296,8 @@ export function Globe() {
         const x = p.x + 12 + w > width - 8 ? p.x - 12 - w : p.x + 12
         const y = p.y - 30
         const wide = width >= 1024
-        if (wide ? x < width * 0.5 || y < 90 : y < height - R * 0.75 || x < 8) return
-        if (p.x > width - 4 || y > height - 70) return
+        if (dived < 0.4 && (wide ? x < width * 0.5 || y < 90 : y < height - R * 0.75 || x < 8)) return
+        if (p.x > width - 4 || y > height - 70 || y < 80) return
         ctx.globalAlpha = Math.min((p.z - 0.25) * 4, 1)
         ctx.fillStyle = "rgba(14,17,30,0.82)"
         ctx.strokeStyle = "rgba(255,255,255,0.22)"
@@ -295,6 +315,13 @@ export function Globe() {
     const draw = (now: number) => {
       frame = 0
       const dt = Math.min((now - previous) / 1000, 0.05)
+      // A device that can't keep up gets a softer planet instead of a jerky one.
+      pace += (Math.min((now - previous) / 1000, 0.1) - pace) * 0.05
+      if (pace > 0.034 && quality > 0.4) {
+        quality *= 0.75
+        pace = 0.016
+        resize()
+      }
       previous = now
       if (!dragging) {
         lon += spin * dt
@@ -304,15 +331,25 @@ export function Globe() {
       tiltLon += (aimLon - tiltLon) * Math.min(dt * 4, 1)
       tiltLat += (aimLat - tiltLat) * Math.min(dt * 4, 1)
 
-      const lonR = (lon + tiltLon) * RAD
-      const latR = Math.max(-60, Math.min(70, lat + tiltLat)) * RAD
+      dived += (dive - dived) * Math.min(dt * 7, 1)
+      const d = ease(dived)
+      // On arrival the planet comes in from deep space, still turning.
+      if (!arrived) arrived = now
+      const far = still ? 0 : Math.pow(1 - Math.min((now - arrived) / 2600, 1), 4)
+      R = baseR * (1 + d * 1.5) * (1 - far * 0.8)
+      cx = baseX + (width * 0.5 - baseX) * d
+      cy = baseY + (height * 0.42 - baseY) * d
+      // Turn the short way round, and stay on Dar es Salaam once there.
+      const away = ((39.28 - lon + 540) % 360 + 360) % 360 - 180
+      const lonR = (lon - far * 150 + away * d + tiltLon * (1 - d * 0.7)) * RAD
+      const latR = (Math.max(-60, Math.min(70, lat + tiltLat)) * (1 - d) - 6.8 * d) * RAD
       front = [Math.cos(latR) * Math.sin(lonR), Math.sin(latR), Math.cos(latR) * Math.cos(lonR)]
       east = [Math.cos(lonR), 0, -Math.sin(lonR)]
       north = [-Math.sin(latR) * Math.sin(lonR), Math.cos(latR), -Math.sin(latR) * Math.cos(lonR)]
 
       gl.viewport(0, 0, glCanvas.width, glCanvas.height)
-      gl.uniform2f(uniforms.centre, cx * dpr, (height - cy) * dpr)
-      gl.uniform1f(uniforms.radius, R * dpr)
+      gl.uniform2f(uniforms.centre, cx * dpr * quality, (height - cy) * dpr * quality)
+      gl.uniform1f(uniforms.radius, R * dpr * quality)
       gl.uniform3fv(uniforms.east, east)
       gl.uniform3fv(uniforms.north, north)
       gl.uniform3fv(uniforms.front, front)
@@ -369,6 +406,12 @@ export function Globe() {
       request()
     })
 
+    // Tabbing back up to the buttons brings their screen back.
+    const focused = () => {
+      if (dive > 0.1) window.scrollTo({ top: 0 })
+    }
+    stage.addEventListener("focusin", focused)
+
     resize()
     sizes.observe(wrap)
     seen.observe(wrap)
@@ -378,31 +421,42 @@ export function Globe() {
     stage.addEventListener("pointerdown", down)
     window.addEventListener("pointermove", move, { passive: true })
     window.addEventListener("pointerup", up)
+    window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("pointercancel", up)
 
-    load("/assets/earth/earth-4k.jpg")
+    // Large screens get a sharper map for the flight. It loads once the planet
+    // has settled, so it never interrupts the arrival or the scroll.
+    let later: ReturnType<typeof setTimeout> | undefined
+    function sharpen() {
+      const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+      if (sharp || !loaded || width < 1024 || saveData || gl!.getParameter(gl!.MAX_TEXTURE_SIZE) < 8192) return
+      sharp = true
+      load("/assets/earth/earth-8k.webp").then(request).catch(() => {})
+    }
+
+    load("/assets/earth/earth-4k.webp")
       .then(() => {
         loaded = true
         setReady(true)
         previous = performance.now()
         request()
-        // Large screens then get the sharper map.
-        if (window.innerWidth >= 1024 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192) {
-          return load("/assets/earth/earth-8k.jpg").then(request)
-        }
+        later = setTimeout(sharpen, 2800)
       })
       .catch(() => {
-        if (!loaded) setFailed(true)
+        if (!loaded) giveUp()
       })
 
     return () => {
       disposed = true
+      clearTimeout(later)
       cancelAnimationFrame(frame)
       sizes.disconnect()
       seen.disconnect()
       stage.removeEventListener("pointerdown", down)
+      stage.removeEventListener("focusin", focused)
       window.removeEventListener("pointermove", move)
       window.removeEventListener("pointerup", up)
+      window.removeEventListener("scroll", onScroll)
       window.removeEventListener("pointercancel", up)
     }
   }, [])

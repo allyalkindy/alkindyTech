@@ -119,7 +119,7 @@ export function Quiz({ data, storageKey }: { data: StudyNotesResponse; storageKe
         <p className="mt-1 text-sm text-muted-foreground">
           {score} of {questions.length} correct · {newBest ? "New personal best!" : `Best ${best}%`}
         </p>
-        <button type="button" onClick={restart} className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background hover:opacity-90 transition-opacity">
+        <button type="button" onClick={restart} className="mt-6 inline-flex items-center gap-2 rounded-full bg-moss px-6 py-3 text-sm font-semibold text-moss-foreground hover:opacity-90 transition-opacity">
           <RotateCcw className="w-4 h-4" /> Try again
         </button>
       </div>
@@ -176,7 +176,7 @@ export function Quiz({ data, storageKey }: { data: StudyNotesResponse; storageKe
       </div>
 
       {picked && (
-        <button type="button" onClick={next} className="w-full rounded-full bg-foreground px-4 py-3 text-sm font-semibold text-background hover:opacity-90 transition-opacity">
+        <button type="button" onClick={next} className="w-full rounded-full bg-moss px-4 py-3 text-sm font-semibold text-moss-foreground hover:opacity-90 transition-opacity">
           {index === questions.length - 1 ? "See my score" : "Next question"}
         </button>
       )}

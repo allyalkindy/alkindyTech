@@ -15,45 +15,63 @@ export const metadata: Metadata = withSocial({
   alternates: { canonical: "/contact" },
 })
 
+const next = [
+  "You get a copy of your message by email straight away.",
+  "We reply within a day, by email or WhatsApp.",
+  "We agree on goals, audience and what success looks like.",
+]
+
 export default function ContactPage() {
   return (
     <main id="main" className="min-h-screen">
       <JsonLd data={[breadcrumbs(["Contact", "/contact"]), { "@context": "https://schema.org", "@type": "ContactPage", url: `${SITE_URL}/contact` }]} />
       <Navigation />
-      <PageHero eyebrow="Contact" title="Let's build" accent="something.">
+      <PageHero title="Let's build" accent="something.">
         Tell us about your project, or reach us directly. We work with organisations anywhere in the world.
       </PageHero>
 
-      <div className="container mx-auto grid max-w-7xl gap-8 px-4 pb-24 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:gap-10 lg:px-8 lg:pb-32">
-        <section id="start" aria-labelledby="form-title" className="glass glass-deep rounded-[2.5rem] p-6 sm:p-10 lg:order-1">
+      <div className="sheet paper py-8 sm:py-16">
+      <div className="container mx-auto grid max-w-[84rem] gap-10 px-4 sm:px-6 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
+        <section id="start" aria-labelledby="form-title" className="rounded-[2rem] bg-card p-6 sm:rounded-[2.5rem] sm:p-10 lg:order-1">
           <h2 id="form-title" className="mb-8 font-serif text-3xl text-foreground sm:text-4xl">
             Start a project
           </h2>
           <ContactForm />
         </section>
 
-        <aside className="space-y-5 lg:order-2">
+        <aside className="space-y-5 lg:sticky lg:top-28 lg:order-2 lg:self-start">
           <h2 className="sr-only">Other ways to reach us</h2>
-          <ul className="space-y-3">
+          <ul>
             {contactMethods.map((m) => (
               <li key={m.label}>
                 <a
                   href={m.href}
                   target={m.href.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
-                  className="glass spot group flex items-center gap-4 rounded-3xl p-5"
+                  className="group flex items-center gap-4 border-b border-foreground/15 py-5"
                 >
                   {m.icon}
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-foreground">{m.label}</span>
-                    <span className="block text-sm text-muted-foreground [overflow-wrap:anywhere]">{m.value}</span>
+                    <span className="block font-serif text-2xl text-foreground">{m.label}</span>
+                    <span className="block text-muted-foreground [overflow-wrap:anywhere]">{m.value}</span>
                   </span>
                   <ArrowUpRight className="h-5 w-5 shrink-0 text-muted-foreground group-hover:text-moss" />
                 </a>
               </li>
             ))}
           </ul>
-          <div className="glass rounded-3xl p-6">
+          <div className="px-1 pt-3">
+            <h2 className="font-serif text-3xl text-foreground">What happens next</h2>
+            <ol className="mt-4 space-y-4">
+              {next.map((step, i) => (
+                <li key={step} className="flex gap-4 leading-relaxed text-muted-foreground">
+                  <span aria-hidden className="font-serif text-xl italic leading-7 text-moss">{i + 1}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="border-t border-foreground/15 px-1 pt-6">
             <p className="flex items-start gap-3 text-foreground">
               <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-moss" />
               Dar es Salaam, Tanzania
@@ -64,6 +82,7 @@ export default function ContactPage() {
             </p>
           </div>
         </aside>
+      </div>
       </div>
       <Footer />
     </main>

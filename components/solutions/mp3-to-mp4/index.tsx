@@ -548,7 +548,7 @@ export function Mp3ToMp4() {
         <button
           onClick={handleGenerate}
           disabled={!canGenerate}
-          className="inline-flex items-center justify-center gap-2 bg-foreground text-background rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {isGenerating ? (
             <>
@@ -583,8 +583,8 @@ export function Mp3ToMp4() {
 
         {!isGenerating && engineState === "loading" && (
           <p className="text-xs text-muted-foreground mt-3">
-            Warming up the video engine in the background ({Math.round(engineLoadProgress * 100)}%) —
-            it'll likely be ready before you hit Generate.
+            Warming up the video engine in the background ({Math.round(engineLoadProgress * 100)}%).
+            It should be ready before you press Generate.
           </p>
         )}
         {!isGenerating && engineState === "idle" && (
@@ -614,7 +614,7 @@ export function Mp3ToMp4() {
             <div className="flex justify-center">
               <button
                 onClick={handleDownload}
-                className="inline-flex items-center justify-center gap-2 bg-foreground text-background rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity"
+                className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity"
               >
                 <Download className="w-4 h-4" />
                 Download MP4
@@ -625,7 +625,7 @@ export function Mp3ToMp4() {
       </div>
 
       <p className="text-center text-xs text-muted-foreground">
-        Everything happens in your browser — nothing is uploaded anywhere.
+        Everything happens in your browser. Nothing is uploaded anywhere.
       </p>
     </div>
   )

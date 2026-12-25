@@ -1,11 +1,13 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Search, X } from "lucide-react"
+import Link from "next/link"
+import { ArrowUpRight, Search, X } from "lucide-react"
 import { solutions } from "@/lib/solutions"
 import { SolutionCard } from "./solution-card"
 
-export function SolutionsGrid() {
+/** `visuals` are drawn on the server and passed in, one per tool. */
+export function SolutionsGrid({ visuals }: { visuals: Record<string, React.ReactNode> }) {
   const [query, setQuery] = useState("")
 
   const filtered = useMemo(() => {
@@ -21,8 +23,8 @@ export function SolutionsGrid() {
   const isSearching = query.trim().length > 0
 
   return (
-    <div className="max-w-6xl">
-      <div className="relative max-w-sm mb-10">
+    <div>
+      <div className="relative mb-8 max-w-sm">
         <Search className="w-4 h-4 text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2" />
         <input
           type="search"
@@ -30,7 +32,7 @@ export function SolutionsGrid() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search solutions…"
-          className="w-full pl-11 pr-10 py-3 rounded-full border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
+          className="w-full pl-11 pr-10 py-3 rounded-full border border-foreground/25 bg-card text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
         />
         {query && (
           <button
@@ -57,28 +59,26 @@ export function SolutionsGrid() {
           </button>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((solution, index) => (
-            <SolutionCard key={solution.slug} solution={solution} index={index} />
+        <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:gap-x-12 lg:gap-y-20">
+          {filtered.map((solution) => (
+            <SolutionCard key={solution.slug} solution={solution} visual={visuals[solution.slug]} />
           ))}
+        </div>
+      )}
 
-          {!isSearching && (
-            <div className="group relative flex flex-col bg-card border border-dashed border-border/70 rounded-2xl p-8 opacity-70">
-              <div className="flex items-start justify-between mb-8">
-                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                  <span className="text-muted-foreground text-lg">+</span>
-                </div>
-                <span className="font-serif italic text-sm text-muted-foreground">
-                  {String(solutions.length + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <h2 className="font-serif text-2xl text-foreground mb-2">More on the way</h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                New tools land here as they're built. Got a small, sharp idea worth
-                building? Let me know.
-              </p>
-            </div>
-          )}
+      {!isSearching && (
+        <div className="mt-16 flex flex-col gap-5 border-t border-foreground/20 pt-10 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-xl text-lg text-muted-foreground">
+            <span className="font-serif text-4xl text-foreground">More on the way.</span>
+            <br />
+            Have an idea for a small, useful tool? Tell us about it.
+          </p>
+          <Link
+            href="/contact#start"
+            className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full bg-foreground px-7 py-3.5 font-semibold text-background transition-colors hover:bg-moss hover:text-moss-foreground"
+          >
+            Suggest a tool <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
       )}
     </div>

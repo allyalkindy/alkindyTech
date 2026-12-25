@@ -32,11 +32,12 @@ export default async function BlogPage() {
       <JsonLd data={[breadcrumbs(["Blogu", "/blog"]), { "@context": "https://schema.org", "@type": "Blog", name: `${SITE_NAME} Blogu`, url: `${SITE_URL}/blog`, inLanguage: "sw" }]} />
       <Navigation />
       <div lang="sw">
-        <PageHero eyebrow="Blogu" title="Makala za" accent="teknolojia na biashara.">
+        <PageHero title="Makala za" accent="teknolojia na biashara.">
           Mbinu za kupata wateja mtandaoni, tovuti, programu na zana za kisasa kwa biashara za Tanzania. Makala mpya kila wiki.
         </PageHero>
 
-        <div className="container mx-auto max-w-7xl space-y-10 px-4 pb-24 sm:px-6 lg:px-8 lg:pb-32">
+        <div className="sheet paper py-10 sm:py-20">
+        <div className="container mx-auto max-w-[84rem] space-y-14 px-4 sm:space-y-24 sm:px-6">
           {first ? (
             <>
               <PostCard post={first} featured priority />
@@ -53,9 +54,10 @@ export default async function BlogPage() {
               )}
             </>
           ) : (
-            <p className="glass rounded-3xl p-8 text-lg text-muted-foreground">Makala ya kwanza inakuja hivi karibuni. Jiunge na jarida hapa chini ili uipate kwanza.</p>
+            <p className="text-xl text-muted-foreground">Makala ya kwanza inakuja hivi karibuni. Jiunge na jarida hapa chini ili uipate kwanza.</p>
           )}
           <NewsletterForm />
+        </div>
         </div>
       </div>
       <Footer />

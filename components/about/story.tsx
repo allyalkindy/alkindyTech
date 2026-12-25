@@ -26,10 +26,10 @@ const manifesto =
   "Good software should feel simple. It should load fast, look like you and nobody else, and keep working long after launch day. So we listen first, design for your audience, and build what moves your business forward."
 
 const principles = [
-  { icon: PenTool, title: "No templates", text: "Every look is made for the brand it belongs to.", wide: true },
+  { icon: PenTool, title: "No templates", text: "Every look is made for the brand it belongs to." },
   { icon: MessagesSquare, title: "Talk to the builder", text: "No chain of account managers between you and the work." },
   { icon: Activity, title: "Progress you can see", text: "Regular check-ins while it is being built." },
-  { icon: LifeBuoy, title: "We stay after launch", text: "Putting it live is the start. We help keep it running.", wide: true },
+  { icon: LifeBuoy, title: "We stay after launch", text: "Putting it live is the start. We help keep it running." },
 ]
 
 const steps = [
@@ -54,7 +54,7 @@ export function AboutStory() {
         // The manifesto lights up word by word as you scroll through it.
         gsap.fromTo(
           "[data-word]",
-          { opacity: 0.3 },
+          { opacity: 0.35 },
           {
             opacity: 1,
             stagger: 0.1,
@@ -78,15 +78,11 @@ export function AboutStory() {
 
   return (
     <div ref={root}>
-      <section className="relative overflow-hidden pt-36 pb-20 sm:pt-44">
-        <div className="container mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8">
+      <section className="relative overflow-hidden pt-28 pb-16 sm:pt-40">
+        <div className="container mx-auto grid max-w-[84rem] items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr]">
           <div>
-            <p className="hero-rise flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-moss sm:text-sm">
-              <span className="h-px w-8 bg-moss" />
-              About kindyTech
-            </p>
             <h1
-              className="hero-rise mt-6 font-serif text-[2.9rem] leading-[1.05] text-foreground sm:text-6xl lg:text-7xl"
+              className="hero-rise font-serif text-[3.2rem] leading-[1] tracking-[-0.02em] text-foreground sm:text-7xl lg:text-[6rem]"
               style={{ animationDelay: "0.1s" }}
             >
               A software company that stays <span className="italic text-primary underline-swipe">close.</span>
@@ -106,14 +102,14 @@ export function AboutStory() {
             {orbits.map((o, i) => (
               <div
                 key={o.label}
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-                style={{ width: o.size, height: o.size }}
+                className="absolute inset-0 m-auto"
+                style={{ width: o.size, height: o.size, rotate: `${i * 120}deg` }}
               >
                 <div
                   className="relative h-full w-full animate-spin rounded-full border border-white/15"
                   style={{ animationDuration: `${o.seconds}s`, animationDelay: `-${i * 7}s` }}
                 >
-                  <span className="absolute left-1/2 top-0 -ml-6 -mt-6 block h-12 w-12">
+                  <span className="absolute left-1/2 top-0 -ml-6 -mt-6 block h-12 w-12" style={{ rotate: `${i * -120}deg` }}>
                     <span
                       className="flex h-full w-full animate-spin items-center justify-center rounded-2xl bg-moss text-moss-foreground shadow-[0_0_32px_-4px_hsl(var(--moss)/0.7)]"
                       style={{ animationDuration: `${o.seconds}s`, animationDelay: `-${i * 7}s`, animationDirection: "reverse" }}
@@ -132,10 +128,10 @@ export function AboutStory() {
         </div>
       </section>
 
-      <section className="py-24 sm:py-36">
+      <section className="sheet lime section-y">
         <p
           data-manifesto
-          className="container mx-auto max-w-5xl px-4 font-serif text-3xl leading-snug text-foreground sm:px-6 sm:text-5xl sm:leading-[1.25]"
+          className="container mx-auto max-w-[84rem] px-4 font-serif text-[2.1rem] leading-[1.12] tracking-[-0.015em] text-foreground sm:px-6 sm:text-6xl lg:text-[4.9rem] lg:leading-[1.05]"
         >
           {manifesto.split(" ").map((word, i) => (
             <span key={i}>
@@ -145,29 +141,29 @@ export function AboutStory() {
         </p>
       </section>
 
-      <section className="py-20 sm:py-28">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Heading eyebrow="What we stand for" title="Four promises to" accent="you." />
-          <ul className="mt-14 grid gap-5 md:grid-cols-3">
+      <section className="sheet paper section-y mt-3">
+        <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
+          <Heading title="Four promises to" accent="you." />
+          <ul className="mt-10 grid gap-x-16 sm:mt-14 md:grid-cols-2">
             {principles.map((p) => (
-              <li
-                key={p.title}
-                data-reveal
-                className={`glass spot group rounded-[2rem] p-8 sm:p-10 ${p.wide ? "md:col-span-2" : ""}`}
-              >
-                <p.icon className="h-9 w-9 text-moss transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
-                <h3 className="mt-10 font-serif text-3xl text-foreground">{p.title}</h3>
-                <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">{p.text}</p>
+              <li key={p.title} data-reveal className="flex gap-5 border-t-2 border-foreground py-8 sm:gap-7 sm:py-10">
+                <p.icon aria-hidden className="mt-1 h-9 w-9 shrink-0 text-foreground" />
+                <div>
+                  <h3 className="font-serif text-3xl leading-tight text-foreground sm:text-4xl">{p.title}</h3>
+                  <p className="mt-2 max-w-md text-lg leading-relaxed text-muted-foreground">{p.text}</p>
+                </div>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="py-20 sm:py-28">
-        <div className="container mx-auto max-w-4xl px-4 sm:px-6">
-          <Heading eyebrow="How we work" title="From first call to" accent="launch." />
-          <ol data-steps className="relative mt-14 space-y-6 pl-16 sm:pl-24">
+      <section className="section-y">
+        <div className="container mx-auto grid max-w-[84rem] gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+          <Heading title="From first call to" accent="launch." />
+          </div>
+          <ol data-steps className="relative space-y-10 pl-16 sm:space-y-14 sm:pl-24">
             <span aria-hidden className="absolute bottom-0 left-5 top-0 w-px bg-white/10 sm:left-8" />
             <span
               data-line
@@ -176,12 +172,12 @@ export function AboutStory() {
             />
             {steps.map((step, i) => (
               <li key={step.title} className="relative">
-                <span className="absolute -left-16 top-6 flex h-10 w-10 items-center justify-center rounded-full bg-moss font-serif italic text-moss-foreground sm:-left-[5.5rem] sm:h-12 sm:w-12">
+                <span className="absolute -left-16 top-0 flex h-10 w-10 items-center justify-center rounded-full bg-moss font-serif italic text-moss-foreground sm:-left-[5.5rem] sm:h-12 sm:w-12">
                   {i + 1}
                 </span>
-                <div data-reveal className="glass spot rounded-3xl p-7 sm:p-9">
-                  <h3 className="font-serif text-2xl text-foreground sm:text-3xl">{step.title}</h3>
-                  <p className="mt-2 leading-relaxed text-muted-foreground">{step.text}</p>
+                <div data-reveal className="sm:pt-1.5">
+                  <h3 className="font-serif text-3xl leading-tight text-foreground sm:text-4xl">{step.title}</h3>
+                  <p className="mt-2 max-w-md text-lg leading-relaxed text-muted-foreground">{step.text}</p>
                 </div>
               </li>
             ))}
@@ -189,9 +185,9 @@ export function AboutStory() {
         </div>
       </section>
 
-      <section className="overflow-hidden py-20 sm:py-28">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Heading eyebrow="Proof" title="Built for real" accent="organisations." />
+      <section className="section-y overflow-hidden">
+        <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
+          <Heading title="Built for real" accent="organisations." />
         </div>
         <div className="mt-12 -rotate-2 space-y-5">
           {[false, true].map((reverse) => (
@@ -200,26 +196,26 @@ export function AboutStory() {
               {[...projects, ...projects].map((p, i) => (
                 <div
                   key={i}
-                  className="relative mr-5 aspect-[16/10] w-72 shrink-0 overflow-hidden rounded-2xl border border-white/15 sm:w-[26rem]"
+                  className="relative mr-5 aspect-[36/19] w-72 shrink-0 overflow-hidden rounded-2xl border border-white/15 sm:w-[26rem]"
                 >
-                  <Image src={p.image} alt={i < projects.length ? `${p.title} website` : ""} fill sizes="420px" className="object-cover object-top" />
+                  <Image src={p.image.src} alt={i < projects.length ? `${p.title} website` : ""} fill sizes="420px" className="object-cover object-top" />
                 </div>
               ))}
             </div>
           ))}
         </div>
-        <div className="mt-12 flex justify-center">
+        <div className="container mx-auto mt-14 max-w-[84rem] px-4 sm:px-6">
           <Link
             href="/work"
-            className="glass spot inline-flex items-center gap-2 rounded-full px-7 py-4 font-semibold text-foreground"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-foreground/30 px-7 py-3.5 font-semibold text-foreground transition-colors hover:bg-foreground hover:text-background"
           >
             See our work <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
-      <section className="py-20 sm:py-28">
-        <div className="container mx-auto max-w-5xl px-4 sm:px-6">
+      <section className="sheet indigo overflow-hidden pt-[clamp(4rem,8vw,7rem)]">
+        <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
           <FounderCard />
         </div>
       </section>

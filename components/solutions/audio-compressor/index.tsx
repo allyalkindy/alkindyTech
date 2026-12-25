@@ -340,7 +340,7 @@ export function AudioCompressor() {
         <button
           onClick={handleCompress}
           disabled={!audio || isEncoding}
-          className="inline-flex items-center justify-center gap-2 bg-foreground text-background rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {isEncoding ? (
             <>
@@ -382,7 +382,7 @@ export function AudioCompressor() {
 
             <p className="text-center text-sm text-muted-foreground">
               <span className="font-semibold text-moss">{Math.round(actualReduction * 100)}% smaller</span> at{" "}
-              {compressed.kbps} kbps — have a listen below before you download.
+              {compressed.kbps} kbps. Have a listen below before you download.
             </p>
 
             <div className="space-y-4">
@@ -399,7 +399,7 @@ export function AudioCompressor() {
             <div className="flex justify-center">
               <button
                 onClick={handleDownload}
-                className="inline-flex items-center justify-center gap-2 bg-foreground text-background rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity"
+                className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity"
               >
                 <Download className="w-4 h-4" />
                 Download Compressed MP3
@@ -410,7 +410,7 @@ export function AudioCompressor() {
       </div>
 
       <p className="text-center text-xs text-muted-foreground">
-        Everything happens in your browser — nothing is uploaded anywhere.
+        Everything happens in your browser. Nothing is uploaded anywhere.
       </p>
     </div>
   )

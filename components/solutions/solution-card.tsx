@@ -1,54 +1,23 @@
+import { Morph } from "@/components/site/morph"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import type { Solution } from "@/lib/solutions"
+import { toolColour } from "@/components/site/scenes"
 
-export function SolutionCard({ solution, index }: { solution: Solution; index: number }) {
-  const isLive = solution.status === "live"
-  const number = String(index + 1).padStart(2, "0")
-
-  const cardContent = (
-    <>
-      <div className="flex items-start justify-between mb-8">
-        <div className="w-12 h-12 rounded-full bg-moss/10 border border-moss/30 flex items-center justify-center">
-          <solution.icon className="w-5 h-5 text-moss" />
-        </div>
-        <span className="font-serif italic text-sm text-muted-foreground">{number}</span>
-      </div>
-
-      <h2 className="font-serif text-2xl text-foreground mb-2">{solution.title}</h2>
-      <p className="text-sm font-semibold text-primary mb-4">{solution.tagline}</p>
-      <p className="text-sm text-muted-foreground leading-relaxed mb-8">{solution.description}</p>
-
-      {isLive ? (
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
-          View Solution
-          <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </span>
-      ) : (
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-          Coming Soon
-        </span>
-      )}
-    </>
-  )
-
-  const baseClasses =
-    "glass spot group flex flex-col rounded-3xl p-8 transition-transform duration-300"
-
-  if (!isLive) {
-    return (
-      <div className={`${baseClasses} border-dashed opacity-70`}>
-        {cardContent}
-      </div>
-    )
-  }
-
+export function SolutionCard({ solution, visual }: { solution: Solution; visual: React.ReactNode }) {
   return (
-    <Link
-      href={solution.href}
-      className={`${baseClasses} hover:-translate-y-1`}
-    >
-      {cardContent}
+    <Link href={solution.href} className="group block">
+      <Morph name={`tool-${solution.slug}`}>
+      <span className="block overflow-hidden rounded-[2rem] p-6 sm:p-9" style={{ background: toolColour[solution.slug] }}>
+        <span className="block aspect-[16/9] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.05]">{visual}</span>
+      </span>
+      </Morph>
+      <h2 className="mt-5 flex items-start justify-between gap-4 font-serif text-3xl leading-tight text-foreground sm:text-4xl">
+        {solution.title}
+        <ArrowUpRight aria-hidden className="mt-1.5 h-7 w-7 shrink-0 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+      </h2>
+      <p className="mt-2 text-lg font-semibold text-foreground">{solution.tagline}</p>
+      <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">{solution.description}</p>
     </Link>
   )
 }

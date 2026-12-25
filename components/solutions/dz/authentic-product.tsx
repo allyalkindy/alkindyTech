@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { motion } from "framer-motion"
+import { motion, MotionConfig } from "framer-motion"
 import Image from "next/image"
 
 const GOLD_LIGHT = "#f6d98a"
@@ -18,6 +18,7 @@ export function AuthenticProductExperience() {
   }, [])
 
   return (
+    <MotionConfig reducedMotion="user">
     <main
       className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 py-10 text-center"
       style={{ backgroundColor: "#0a0806" }}
@@ -70,7 +71,7 @@ export function AuthenticProductExperience() {
           className="mb-2"
         >
           <Image
-            src="/assets/dzLogo.png"
+            src="/assets/dzLogo.webp"
             alt="DZ"
             width={72}
             height={72}
@@ -145,6 +146,7 @@ export function AuthenticProductExperience() {
         </motion.p>
       </motion.div>
     </main>
+    </MotionConfig>
   )
 }
 

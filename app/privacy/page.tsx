@@ -44,25 +44,27 @@ export default function PrivacyPage() {
     <main id="main" className="min-h-screen">
       <JsonLd data={breadcrumbs(["Privacy Policy", "/privacy"])} />
       <Navigation />
-      <PageHero eyebrow="Privacy" title="Your data," accent="plainly.">
+      <PageHero title="Your data," accent="plainly.">
         What we collect on this site, why, and how to ask us to remove it.
       </PageHero>
-      <div className="container mx-auto max-w-3xl space-y-6 px-4 pb-24 sm:px-6 lg:pb-32">
+      <div className="sheet paper py-10 sm:py-20">
+      <div className="container mx-auto max-w-5xl px-4 sm:px-6">
         {sections.map((s) => (
-          <section key={s.title} aria-labelledby={s.title.replace(/\W+/g, "-")} className="glass rounded-3xl p-7 sm:p-9">
+          <section key={s.title} aria-labelledby={s.title.replace(/\W+/g, "-")} className="grid gap-4 border-b border-foreground/15 py-9 last:border-b-0 md:grid-cols-[1fr_1.7fr] md:gap-12">
             <h2 id={s.title.replace(/\W+/g, "-")} className="font-serif text-2xl text-foreground sm:text-3xl">
               {s.title}
             </h2>
-            <div className="mt-4 space-y-3 leading-relaxed text-muted-foreground">
+            <div className="space-y-3 text-lg leading-relaxed text-muted-foreground">
               {s.body.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>
           </section>
         ))}
-        <p className="px-2 text-muted-foreground">
+        <p className="border-t border-foreground/15 pt-8 text-lg text-muted-foreground">
           Questions? Email <a className="text-primary underline underline-offset-4" href="mailto:allymohammedsaid126@gmail.com">allymohammedsaid126@gmail.com</a> or use the <a className="text-primary underline underline-offset-4" href="/contact">contact page</a>.
         </p>
+      </div>
       </div>
       <Footer />
     </main>

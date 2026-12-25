@@ -3,7 +3,6 @@ import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { ThemeProvider } from "@/components/sections/theme-provider";
 import { SiteBackdrop } from "@/components/site/backdrop";
 import { SiteMotion } from "@/components/site/motion";
 import { JsonLd } from "@/components/site/json-ld";
@@ -124,24 +123,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${fraunces.variable}`}
+      // Named, so moving between pages animates the whole page (see globals.css).
+      style={{ viewTransitionName: "page" }}
+      className={`dark ${inter.variable} ${fraunces.variable}`}
     >
       <body className="font-sans">
         <JsonLd data={siteJsonLd} />
-        <ThemeProvider
-          attribute="class"
-          forcedTheme="dark"
-          disableTransitionOnChange
-        >
-          <a href="#main" className="skip-link">
-            Skip to content
-          </a>
-          <SiteBackdrop />
-          <SiteMotion />
-          {children}
-        </ThemeProvider>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <SiteBackdrop />
+        <SiteMotion />
+        {children}
         <GoogleAnalytics gaId="G-PZE529NJB8" />
 
         <Toaster position="top-right" theme="dark" richColors />

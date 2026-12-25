@@ -1,71 +1,58 @@
-import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
-import { projects, type Project } from "@/lib/projects"
+import { projects } from "@/lib/projects"
 import { Heading } from "./heading"
 import { MoreLink } from "./more-link"
-
-function ProjectCard({ project, large }: { project: Project; large: boolean }) {
-  return (
-    <a
-      data-reveal
-      href={project.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`glass spot group flex flex-col rounded-[2rem] p-3 ${large ? "lg:col-span-3" : "lg:col-span-2"}`}
-    >
-      <div className="overflow-hidden rounded-[1.4rem] border border-white/10 bg-card">
-        <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-moss" />
-          <span className="ml-3 truncate text-xs text-muted-foreground">
-            {new URL(project.url).hostname.replace("www.", "")}
-          </span>
-        </div>
-        <div className="relative aspect-[16/9] overflow-hidden">
-          <Image
-            src={project.image}
-            alt={`${project.title} website`}
-            fill
-            sizes={large ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"}
-            className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.05]"
-          />
-        </div>
-      </div>
-      <div className="flex flex-1 flex-col px-3 pb-3 pt-5">
-        <p className="text-xs font-semibold uppercase tracking-widest text-moss">
-          {project.category}
-          {project.place && <span className="text-muted-foreground"> · {project.place}</span>}
-        </p>
-        <h3 className="mt-2 flex items-start justify-between gap-3 font-serif text-2xl sm:text-3xl text-foreground">
-          {project.title}
-          <ArrowUpRight className="mt-1 h-6 w-6 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-moss" />
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
-        <ul className="mt-auto flex flex-wrap gap-2 pt-5">
-          {project.tags.map((tag) => (
-            <li key={tag} className="rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-foreground/80">
-              {tag}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </a>
-  )
-}
+import { SiteShot } from "./site-shot"
 
 export function Work() {
   return (
-    <section id="work" className="py-24 sm:py-32">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Heading eyebrow="Selected work" title="Real products for real" accent="organisations.">
+    <section id="work" className="section-y">
+      <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
+        <Heading title="Real products for real" accent="organisations.">
           Every one of these is live. Open them and look around.
         </Heading>
-        <div className="mt-14 grid gap-6 lg:grid-cols-6">
-          {projects.map((project, i) => (
-            <ProjectCard key={project.title} project={project} large={i < 2} />
+
+        {/* Phones swipe through the panels. On desktop each one holds still while its
+            site scrolls inside, then the next slides over it. */}
+        <ol data-stack className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-16 lg:block lg:space-y-[26svh] lg:overflow-visible lg:px-0">
+          {projects.map((p, i) => (
+            <li
+              key={p.title}
+              className="w-[86vw] max-w-[30rem] shrink-0 snap-center lg:sticky lg:w-auto lg:max-w-none"
+              style={{ top: `${6 + i * 0.75}rem` }}
+            >
+              <a
+                href={p.url}
+                data-visit
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ background: p.colour, color: p.ink === "light" ? "#fff" : "#0A0B10" }}
+                className="group flex h-full flex-col overflow-hidden rounded-[2rem] shadow-[0_-18px_50px_-20px_rgba(0,0,0,0.7)] focus-visible:outline-offset-4 lg:grid lg:h-[clamp(27rem,calc(100svh-10rem),33rem)] lg:grid-cols-[1fr_1.75fr] lg:rounded-[2.5rem]"
+              >
+                <span className="flex flex-1 flex-col p-6 sm:p-8 lg:h-full lg:p-11">
+                  <span className="text-sm font-semibold lg:text-base">
+                    {p.category}
+                    {p.place && `, ${p.place}`}
+                  </span>
+                  <span role="heading" aria-level={3} className="mt-3 block font-serif text-[2.1rem] leading-[1.02] tracking-[-0.01em] lg:text-[3.5rem]">
+                    {p.title}
+                  </span>
+                  <span className="mt-4 block leading-relaxed lg:text-lg">{p.description}</span>
+                  <span className="mt-6 inline-flex items-center gap-2 font-semibold lg:mt-auto">
+                    <span className="underline decoration-2 underline-offset-[6px]">{new URL(p.url).hostname.replace("www.", "")}</span>
+                    <ArrowUpRight aria-hidden className="h-5 w-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                  </span>
+                </span>
+                {/* The screenshot runs off the edge of the panel. */}
+                <span className="order-first block pl-6 pt-6 lg:order-none lg:relative lg:pl-0 lg:pt-14">
+                  <span className="relative block aspect-[36/19] overflow-hidden rounded-tl-2xl bg-black/20 lg:absolute lg:bottom-0 lg:left-0 lg:aspect-auto lg:h-[calc(100%-3.5rem)] lg:w-full lg:rounded-tl-3xl">
+                    <SiteShot src={p.image} alt={`${p.title} website`} sizes="(min-width: 1024px) 860px, 86vw" />
+                  </span>
+                </span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ol>
         <MoreLink href="/work">All our work</MoreLink>
       </div>
     </section>

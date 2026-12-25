@@ -1,35 +1,18 @@
+import { BuildStory } from "./build-story"
 import { FounderCard } from "./founder-card"
 import { Heading } from "./heading"
 import { MoreLink } from "./more-link"
 
-const steps = [
-  { title: "Discover", text: "We agree on goals, audience and what success looks like." },
-  { title: "Design", text: "A look made for your brand. No templates." },
-  { title: "Build", text: "Regular check-ins, so you see progress as it happens." },
-  { title: "Launch", text: "We put it live and stay to keep it running." },
-]
-
 export function About() {
   return (
-    <section id="about" className="py-24 sm:py-32">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Heading eyebrow="How we work" title="From first call to" accent="launch." />
+    <section id="about" className="sheet indigo overflow-clip pt-[clamp(4rem,8vw,7rem)]">
+      <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
+        <Heading title="From first call to" accent="launch." />
 
-        <ol className="relative mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <span aria-hidden className="absolute left-0 right-0 top-12 hidden h-px bg-gradient-to-r from-transparent via-moss/70 to-transparent lg:block" />
-          {steps.map((step, i) => (
-            <li key={step.title} data-reveal className="glass spot rounded-3xl p-7">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-moss font-serif italic text-moss-foreground">
-                {i + 1}
-              </span>
-              <h3 className="mt-6 font-serif text-2xl text-foreground">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-
-        <FounderCard className="mt-10" />
+        <BuildStory />
         <MoreLink href="/about">More about us</MoreLink>
+
+        <FounderCard className="mt-20 lg:mt-28" />
       </div>
     </section>
   )

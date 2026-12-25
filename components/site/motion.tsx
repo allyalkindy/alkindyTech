@@ -1,21 +1,17 @@
 "use client"
 
 // One place for site-wide motion: Lenis smooth scrolling (desktop only),
-// magnetic buttons, GSAP scroll reveals ([data-reveal]) and parallax ([data-parallax]), and the
-// pointer light on .spot cards. All of it is skipped for reduced motion.
+// magnetic buttons, scroll reveals ([data-reveal]) and the pointer light on
+// .spot cards. All movement is skipped for reduced motion.
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
-import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { useGSAP } from "@gsap/react"
-import Lenis from "lenis"
+import { ArrowUpRight } from "lucide-react"
 import "lenis/dist/lenis.css"
-
-gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 export function SiteMotion() {
   const pathname = usePathname()
+  const badge = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     // Touch devices already scroll smoothly; tool pages manage their own.
@@ -24,13 +20,19 @@ export function SiteMotion() {
       !pathname.startsWith("/solutions/")
     if (!wantsSmooth) return
 
-    const lenis = new Lenis({ allowNestedScroll: true, anchors: { offset: -88 } })
-    lenis.on("scroll", ScrollTrigger.update)
-    const raf = (time: number) => lenis.raf(time * 1000)
-    gsap.ticker.add(raf)
+    // Loaded on demand, so phones never download it.
+    let stop: (() => void) | undefined
+    let left = false
+    import("lenis")
+      .then(({ default: Lenis }) => {
+        if (left) return
+        const lenis = new Lenis({ autoRaf: true, allowNestedScroll: true, anchors: { offset: -88 } })
+        stop = () => lenis.destroy()
+      })
+      .catch(() => {}) // Ordinary scrolling still works.
     return () => {
-      gsap.ticker.remove(raf)
-      lenis.destroy()
+      left = true
+      stop?.()
     }
   }, [pathname])
 
@@ -82,31 +84,92 @@ export function SiteMotion() {
     }
   }, [])
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia()
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-          gsap.from(el, {
-            y: 40,
-            opacity: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            clearProps: "opacity,transform",
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
-          })
-        })
-        gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
-          gsap.to(el, {
-            yPercent: Number(el.dataset.parallax),
-            ease: "none",
-            scrollTrigger: { trigger: el.parentElement, start: "top top", end: "bottom top", scrub: true },
-          })
-        })
-      })
-    },
-    { dependencies: [pathname], revertOnUpdate: true },
-  )
+  // Reveals. Only what is still below the screen is ever hidden, so nothing
+  // the visitor can already see blinks, and without JavaScript all of it shows.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const waiting = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]")).filter((el) => {
+      const box = el.getBoundingClientRect()
+      return box.top > window.innerHeight && box.left < window.innerWidth
+    })
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue
+          observer.unobserve(target)
+          target.classList.replace("reveal-wait", "reveal-in")
+          target.addEventListener("animationend", (e) => e.target === target && target.classList.remove("reveal-in"))
+        }
+      },
+      { rootMargin: "0px 0px -6% 0px" },
+    )
+    for (const el of waiting) {
+      el.classList.add("reveal-wait")
+      observer.observe(el)
+    }
+    return () => {
+      observer.disconnect()
+      for (const el of waiting) el.classList.remove("reveal-wait", "reveal-in")
+    }
+  }, [pathname])
 
-  return null
+  // A badge follows the mouse over anything that opens a client's site.
+  useEffect(() => {
+    const el = badge.current
+    if (!el || !window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return
+    let x = 0, y = 0, frame = 0
+    const place = () => {
+      frame = 0
+      const over = document.elementFromPoint(x, y)?.closest("[data-visit]")
+      el.toggleAttribute("data-on", !!over)
+      el.style.translate = `${x}px ${y}px`
+    }
+    const onMove = (e: PointerEvent) => {
+      x = e.clientX
+      y = e.clientY
+      if (!frame) frame = requestAnimationFrame(place)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(place)
+    }
+    document.addEventListener("pointermove", onMove, { passive: true })
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      el.removeAttribute("data-on")
+      document.removeEventListener("pointermove", onMove)
+      window.removeEventListener("scroll", onScroll)
+    }
+  }, [pathname])
+
+  // The client strip hurries along while the page is being scrolled.
+  useEffect(() => {
+    const strip = document.querySelector<HTMLElement>("[data-rush]")
+    if (!strip || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let last = window.scrollY, rate = 1, frame = 0
+    const settle = () => {
+      frame = 0
+      rate += (1 - rate) * 0.06
+      for (const a of strip.getAnimations()) a.playbackRate = rate
+      if (rate > 1.02) frame = requestAnimationFrame(settle)
+    }
+    const onScroll = () => {
+      rate = Math.min(9, rate + Math.abs(window.scrollY - last) * 0.02)
+      last = window.scrollY
+      if (!frame) frame = requestAnimationFrame(settle)
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", onScroll)
+    }
+  }, [pathname])
+
+  return (
+    <div ref={badge} aria-hidden className="visit-badge">
+      <span>
+        Visit <ArrowUpRight className="h-5 w-5" />
+      </span>
+    </div>
+  )
 }

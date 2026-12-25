@@ -40,7 +40,7 @@ export default function AskDitPage() {
 
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 bg-foreground text-background rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity"
             >
               Get in Touch
               <ArrowUpRight className="w-4 h-4" />

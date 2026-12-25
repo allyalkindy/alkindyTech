@@ -1,3 +1,4 @@
+import type { ContactService } from "./contact"
 import { Globe, LayoutDashboard, Smartphone, Code2, Sparkles, Workflow, type LucideIcon } from "lucide-react"
 
 // What the right-hand side of each service shows on /services: real client
@@ -10,6 +11,8 @@ export type ServiceShowcase =
 
 export interface Service {
   id: string
+  /** The matching choice in the contact form. */
+  contact: ContactService
   icon: LucideIcon
   title: string
   short: string
@@ -21,6 +24,7 @@ export interface Service {
 export const services: Service[] = [
   {
     id: "websites",
+    contact: "website",
     icon: Globe,
     title: "Websites",
     short: "Fast, distinctive sites that explain what you do and turn visitors into enquiries.",
@@ -30,6 +34,7 @@ export const services: Service[] = [
   },
   {
     id: "web-apps",
+    contact: "web-app",
     icon: LayoutDashboard,
     title: "Web applications",
     short: "Booking, membership, stock and ordering systems shaped around how you work.",
@@ -39,6 +44,7 @@ export const services: Service[] = [
   },
   {
     id: "mobile-apps",
+    contact: "mobile-app",
     icon: Smartphone,
     title: "Mobile apps",
     short: "Apps for iPhone and Android that your customers and team use every day.",
@@ -51,6 +57,7 @@ export const services: Service[] = [
   },
   {
     id: "software",
+    contact: "software",
     icon: Code2,
     title: "Custom software",
     short: "Software built around your process, from internal tools to customer portals.",
@@ -63,6 +70,7 @@ export const services: Service[] = [
   },
   {
     id: "ai",
+    contact: "ai",
     icon: Sparkles,
     title: "AI solutions",
     short: "Practical AI built into your work, to save time without replacing people.",
@@ -72,6 +80,7 @@ export const services: Service[] = [
   },
   {
     id: "automation",
+    contact: "automation",
     icon: Workflow,
     title: "Automation services",
     short: "Hand repetitive work to software, so your team spends its time on people.",

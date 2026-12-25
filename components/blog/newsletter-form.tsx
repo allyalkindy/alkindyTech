@@ -49,8 +49,8 @@ export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya 
   }
 
   return (
-    <section id={id} lang="sw" aria-labelledby={`${id}-title`} className="glass glass-deep rounded-[2.5rem] p-6 sm:p-10">
-      <h2 id={`${id}-title`} className="font-serif text-3xl text-foreground sm:text-4xl">
+    <section id={id} lang="sw" aria-labelledby={`${id}-title`} className="lime sheet p-7 sm:p-12">
+      <h2 id={`${id}-title`} className="font-serif text-4xl text-foreground sm:text-5xl">
         {heading}
       </h2>
       {status === "sent" ? (
@@ -84,20 +84,20 @@ export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya 
                 placeholder="barua.pepe@mfano.com"
                 aria-invalid={!!error}
                 aria-describedby={error ? `${id}-error` : undefined}
-                className="w-full rounded-full border border-white/15 bg-white/[0.06] px-5 py-3.5 text-base text-foreground placeholder:text-muted-foreground/70 transition-colors hover:border-white/30 focus:border-moss focus:outline-none aria-[invalid=true]:border-destructive"
+                className="w-full rounded-full border border-foreground/25 bg-white/70 px-5 py-3.5 text-base text-foreground placeholder:text-muted-foreground transition-colors hover:border-foreground/45 focus:border-ring focus:outline-none aria-[invalid=true]:border-destructive"
               />
             </div>
             <button
               type="submit"
               disabled={status === "sending"}
-              className="magnet inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-moss px-7 py-3 font-semibold text-moss-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="magnet inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-foreground px-7 py-3 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {status === "sending" && <Loader2 className="h-4 w-4 animate-spin" />}
               {status === "sending" ? "Inatuma…" : "Jiunge"}
             </button>
           </form>
           {error && (
-            <p id={`${id}-error`} role="alert" className="mt-3 text-sm text-destructive">
+            <p id={`${id}-error`} role="alert" className="mt-3 text-sm font-semibold text-foreground">
               {error}
             </p>
           )}

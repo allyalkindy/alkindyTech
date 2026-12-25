@@ -142,7 +142,7 @@ export default function TikTokSaverCard() {
             {/* Progress Bar */}
             <div className="w-full bg-white/10 rounded-full h-2 mb-3 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 transition-all"
+                className="bg-moss h-2 transition-all"
                 style={{ width: `${progress}%` }}
               ></div>
             </div>
@@ -163,12 +163,12 @@ export default function TikTokSaverCard() {
             </div>
           </div>
 
-          <h1 className="text-3xl font-bold text-center text-white mb-3">
+          <h1 className="mb-3 text-center font-serif text-4xl text-foreground sm:text-5xl">
             Download TikTok Videos
           </h1>
 
-          <p className="text-center text-white/60 mb-8">
-            Save TikTok videos without watermark instantly
+          <p className="text-center text-muted-foreground mb-8">
+            Save a public video or its audio, without the watermark.
           </p>
 
           {/* Input */}
@@ -183,7 +183,7 @@ export default function TikTokSaverCard() {
                 setResult(null);
                 setError("");
               }}
-              className="flex-1 px-5 py-4 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 px-5 py-4 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-muted-foreground focus:outline-none focus:border-moss"
             />
 
             <button
@@ -203,7 +203,7 @@ export default function TikTokSaverCard() {
             <button
               onClick={postUrlToBackend}
               disabled={loading}
-              className="px-8 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-500 to-purple-600 hover:opacity-90 transition disabled:opacity-60"
+              className="px-8 py-4 rounded-xl font-semibold text-moss-foreground bg-moss hover:opacity-90 transition disabled:opacity-60"
             >
               {loading ? "Processing..." : "Download"}
             </button>
@@ -216,7 +216,7 @@ export default function TikTokSaverCard() {
           {loading && (
             <div className="w-full bg-white/10 rounded-full h-2 mb-6">
               <div
-                className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all"
+                className="bg-moss h-2 rounded-full transition-all"
                 style={{ width: `${progress}%` }}
               ></div>
             </div>

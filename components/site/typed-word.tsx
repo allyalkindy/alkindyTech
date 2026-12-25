@@ -30,21 +30,16 @@ export function TypedWord() {
     return () => clearTimeout(timer)
   }, [index, length, deleting, resting])
 
-  // Where the typed text ends: the cursor and underline glide to it.
+  // Where the typed text ends: the cursor glides to it.
   useLayoutEffect(() => {
     const el = letters.current
     if (!el) return
-    const measure = () => {
-      const last = el.children[length - 1] as HTMLElement | undefined
-      setWidth(last ? last.offsetLeft + last.offsetWidth : 0)
-    }
+    const measure = () => setWidth(el.offsetWidth)
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
   }, [index, length])
-
-  const glide = "duration-150 ease-out motion-reduce:transition-none"
 
   return (
     <>
@@ -52,22 +47,11 @@ export function TypedWord() {
       <span aria-hidden className="relative inline-block italic text-primary">
         {/* Holds the width of the longest word so the line never re-wraps. */}
         <span className="invisible">{WORDS[0]}</span>
-        <span ref={letters} className="absolute left-0 top-0 whitespace-nowrap">
-          {word.split("").map((letter, i) => (
-            <span
-              key={`${index}-${i}`}
-              className={`transition-opacity duration-200 motion-reduce:transition-none ${i < length ? "opacity-100" : "opacity-0"}`}
-            >
-              {letter}
-            </span>
-          ))}
+        <span ref={letters} className="underline-swipe absolute left-0 top-0 whitespace-nowrap">
+          {word.slice(0, length)}
         </span>
         <span
-          className={`absolute -bottom-[0.02em] left-[0.05em] h-[0.07em] rounded-full bg-moss transition-[width] ${glide}`}
-          style={{ width: width === null ? "calc(100% - 0.1em)" : Math.max(width - 6, 0) }}
-        />
-        <span
-          className={`absolute left-0 top-[0.14em] h-[0.82em] w-[0.05em] rounded-full bg-moss transition-transform motion-reduce:hidden ${glide} ${resting ? "animate-pulse" : ""} ${width === null ? "opacity-0" : ""}`}
+          className={`absolute left-0 top-[0.14em] h-[0.82em] w-[0.05em] rounded-full bg-moss transition-transform duration-150 ease-out motion-reduce:hidden ${resting ? "animate-pulse" : ""} ${width === null ? "opacity-0" : ""}`}
           style={{ transform: `translateX(${(width ?? 0) + 5}px)` }}
         />
       </span>

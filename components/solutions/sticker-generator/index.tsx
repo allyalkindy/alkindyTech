@@ -110,6 +110,12 @@ export function StickerGenerator() {
     }
   }, [])
 
+  // The home page tile hands over the link typed there.
+  useEffect(() => {
+    const given = new URLSearchParams(window.location.search).get("link")
+    if (given) setLink(given.slice(0, 200))
+  }, [])
+
   useEffect(() => {
     const trimmed = link.trim()
     if (!trimmed) {
@@ -284,13 +290,13 @@ export function StickerGenerator() {
           <button
             onClick={handleDownload}
             disabled={!canDownload}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-foreground text-background rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
             {isGenerating ? "Preparing PDF…" : "Download Sticker PDF"}
           </button>
           <p className="text-xs text-muted-foreground mt-3">
-            Everything happens in your browser — nothing is uploaded anywhere.
+            Everything happens in your browser. Nothing is uploaded anywhere.
           </p>
         </div>
       </div>
