@@ -18,3 +18,6 @@ export function scrollToSection(sectionId: string) {
     element.scrollIntoView({ behavior: 'smooth' })
   }
 }
+
+/** "Mobile apps" becomes "mobile apps" inside a sentence; "AI solutions" stays as it is. */
+export const inSentence = (title: string) => title.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())

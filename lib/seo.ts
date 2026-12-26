@@ -5,6 +5,7 @@ export const SITE_URL = "https://www.kindytech.tech"
 export const SITE_NAME = "kindyTech"
 const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "kindyTech: websites, apps, software, AI and automation" }
 export const ORG_ID = `${SITE_URL}/#business`
+export const FOUNDER_ID = `${SITE_URL}/#founder`
 
 // Next replaces a layout's openGraph wholesale, so every page needs its own
 // or shared links would all show the home page's title.

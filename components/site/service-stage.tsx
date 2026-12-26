@@ -3,9 +3,10 @@
 import { useState } from "react"
 import Link from "next/link"
 import { ArrowRight, ChevronDown } from "lucide-react"
+import { inSentence } from "@/lib/utils"
 import { scenes } from "./scenes"
 
-type Item = { id: string; title: string; short: string }
+type Item = { id: string; title: string; short: string; href: string }
 
 // Pick a service on the left, see it on the right. On phones the picture opens
 // underneath the name instead.
@@ -53,8 +54,8 @@ export function ServiceStage({ items, heading, children }: { items: Item[]; head
                   {on && open && <Art />}
                 </div>
                 <p className="mt-4 text-lg leading-relaxed text-foreground/85">{s.short}</p>
-                <Link href={`/services#${s.id}`} className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-2 underline-offset-[6px]">
-                  More about {s.title.replace(/^[WMC]/, (c) => c.toLowerCase())}
+                <Link href={s.href} className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold underline decoration-2 underline-offset-[6px]">
+                  More about {inSentence(s.title)}
                 </Link>
               </div>
             </li>
@@ -72,7 +73,7 @@ export function ServiceStage({ items, heading, children }: { items: Item[]; head
           <div className="mt-6 flex items-start justify-between gap-8">
             <p className="max-w-md text-lg leading-relaxed text-foreground/85">{current.short}</p>
             <Link
-              href={`/services#${current.id}`}
+              href={current.href}
               aria-label={`More about ${current.title}`}
               className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-moss hover:text-moss-foreground"
             >

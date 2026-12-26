@@ -6,7 +6,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { SiteBackdrop } from "@/components/site/backdrop";
 import { SiteMotion } from "@/components/site/motion";
 import { JsonLd } from "@/components/site/json-ld";
-import { ORG_ID, SITE_URL } from "@/lib/seo";
+import { FOUNDER_ID, ORG_ID, SITE_URL } from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,7 +21,7 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-const SITE_TITLE = "kindyTech | Web Design & Software in Dar es Salaam";
+const SITE_TITLE = "Website Design & Software Company in Tanzania | kindyTech";
 const SITE_DESCRIPTION =
   "kindyTech designs and builds websites, web and mobile apps, custom software, AI solutions and automation for clients in Tanzania and worldwide. Based in Dar es Salaam.";
 
@@ -41,14 +41,13 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL(SITE_URL),
   icons: {
+    // Google shows this beside search results, so these addresses should never change.
     icon: [
-      { url: "/assets/alkindy.png", sizes: "32x32", type: "image/png" },
-      { url: "/assets/alkindy.png", sizes: "16x16", type: "image/png" },
-      { url: "/assets/alkindy.png", sizes: "48x48", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon-96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
-    apple: [
-      { url: "/assets/alkindy.png", sizes: "180x180", type: "image/png" },
-    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: SITE_TITLE,
@@ -91,27 +90,28 @@ const siteJsonLd = {
       "@id": ORG_ID,
       name: "kindyTech",
       url: SITE_URL,
-      logo: `${SITE_URL}/assets/alkindy.png`,
-      image: `${SITE_URL}/assets/alkindy.png`,
+      alternateName: ["Kindy Tech", "kindytech.tech"],
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png`, width: 512, height: 512 },
+      image: `${SITE_URL}/logo.png`,
       description: SITE_DESCRIPTION,
       email: "allymohammedsaid126@gmail.com",
       telephone: "+255655206601",
-      founder: { "@id": `${SITE_URL}/#founder` },
-      areaServed: "Worldwide",
+      founder: { "@id": FOUNDER_ID },
+      areaServed: [{ "@type": "Country", name: "Tanzania" }, "Worldwide"],
       address: { "@type": "PostalAddress", addressLocality: "Dar es Salaam", addressCountry: "TZ" },
       knowsAbout: ["Website design", "Web application development", "Mobile app development", "Custom software development", "Artificial intelligence solutions", "Business automation"],
-      sameAs: profiles,
     },
     {
       "@type": "Person",
-      "@id": `${SITE_URL}/#founder`,
+      "@id": FOUNDER_ID,
       name: "Ally M. Said",
+      url: `${SITE_URL}/about`,
       jobTitle: "Founder",
       image: `${SITE_URL}/assets/founder.webp`,
       worksFor: { "@id": ORG_ID },
       sameAs: profiles,
     },
-    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "kindyTech", url: SITE_URL, publisher: { "@id": ORG_ID } },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "kindyTech", alternateName: ["Kindy Tech", "kindytech.tech"], url: SITE_URL, publisher: { "@id": ORG_ID } },
   ],
 };
 

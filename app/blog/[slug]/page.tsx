@@ -15,7 +15,7 @@ import { PostRows } from "@/components/blog/post-card"
 import { NewsletterForm } from "@/components/blog/newsletter-form"
 import { readArticle } from "@/lib/article"
 import { formatDate, getPost, getPosts, getSlugs, readingMinutes, splitTitle } from "@/lib/blog"
-import { breadcrumbs, ORG_ID, SITE_NAME, SITE_URL } from "@/lib/seo"
+import { breadcrumbs, FOUNDER_ID, ORG_ID, SITE_NAME, SITE_URL } from "@/lib/seo"
 
 // A typeface drawn for long reading; only article pages load it.
 const read = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-read", display: "swap" })
@@ -75,7 +75,7 @@ export default async function PostPage({ params }: Params) {
             dateModified: post.updatedAt,
             mainEntityOfPage: url,
             ...(post.cover ? { image: [post.cover.url] } : {}),
-            author: { "@type": "Person", name: "Ally M. Said", url: SITE_URL },
+            author: { "@type": "Person", "@id": FOUNDER_ID, name: "Ally M. Said", url: `${SITE_URL}/about` },
             publisher: { "@id": ORG_ID },
           },
         ]}

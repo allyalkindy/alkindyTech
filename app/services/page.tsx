@@ -11,53 +11,17 @@ import { PageHero } from "@/components/site/page-hero"
 import { scenes } from "@/components/site/scenes"
 import { MoreLink } from "@/components/site/more-link"
 import { JsonLd } from "@/components/site/json-ld"
-import { breadcrumbs, ORG_ID } from "@/lib/seo"
-import { projects } from "@/lib/projects"
-import { services, type ServiceShowcase } from "@/lib/services-data"
-import { solutions } from "@/lib/solutions"
+import { breadcrumbs, ORG_ID, SITE_URL } from "@/lib/seo"
+import { Showcase } from "@/components/site/service-showcase"
+import { services } from "@/lib/services-data"
+import { inSentence } from "@/lib/utils"
+import { servicePath } from "@/lib/service-pages"
 
 export const metadata: Metadata = withSocial({
   title: "Web, Mobile, Software, AI & Automation Services",
   description: "Website design, web and mobile app development, custom software, AI solutions and automation from Dar es Salaam, Tanzania, for clients worldwide.",
   alternates: { canonical: "/services" },
 })
-
-const link = "font-semibold text-foreground underline decoration-2 underline-offset-[6px] hover:decoration-moss"
-
-// Proof under each service: live client sites, our own tool, or plain examples.
-function Showcase({ showcase }: { showcase: ServiceShowcase }) {
-  if (showcase.type === "projects") {
-    const live = projects.filter((p) => showcase.titles.includes(p.title))
-    return (
-      <p>
-        See it live:{" "}
-        {live.map((p, i) => (
-          <span key={p.title}>
-            {i > 0 && " and "}
-            <a href={p.url} target="_blank" rel="noopener noreferrer" className={link}>
-              {p.title}
-            </a>
-          </span>
-        ))}
-        .
-      </p>
-    )
-  }
-  if (showcase.type === "tool") {
-    const tool = solutions.find((s) => s.slug === showcase.slug)
-    return tool ? (
-      <p>
-        We built one you can try:{" "}
-        <Link href={tool.href} className={link}>
-          {tool.title}
-        </Link>
-        .
-      </p>
-    ) : null
-  }
-  if (showcase.type === "flow") return <p>For example: {showcase.steps.map((s) => s.toLowerCase()).join(", ")}.</p>
-  return <p>For example: {showcase.items.map((s) => s[0].toLowerCase() + s.slice(1)).join("; ")}.</p>
-}
 
 export default function ServicesPage() {
   return (
@@ -70,6 +34,7 @@ export default function ServicesPage() {
             "@type": "Service",
             name: s.title,
             description: s.lead,
+            url: `${SITE_URL}${servicePath(s.id)}`,
             serviceType: s.title,
             provider: { "@id": ORG_ID },
             areaServed: "Worldwide",
@@ -142,13 +107,18 @@ export default function ServicesPage() {
                     <div className="mt-5 max-w-lg leading-relaxed text-foreground/90">
                       <Showcase showcase={s.showcase} />
                     </div>
+                    <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2">
                     <Link
                       href={`/contact?service=${s.contact}#start`}
                       aria-label={`Start a project: ${s.title}`}
-                      className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-foreground px-7 py-3.5 font-semibold text-background transition-opacity hover:opacity-85"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-foreground px-7 py-3.5 font-semibold text-background transition-opacity hover:opacity-85"
                     >
                       Start a project <ArrowUpRight aria-hidden className="h-5 w-5" />
                     </Link>
+                    <Link href={servicePath(s.id)} className="inline-flex min-h-11 items-center font-semibold text-foreground underline decoration-2 underline-offset-[6px]">
+                      More about {inSentence(s.title)}
+                    </Link>
+                    </div>
                   </div>
                 </div>
               </section>

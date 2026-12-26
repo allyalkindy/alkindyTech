@@ -3,6 +3,7 @@ import { revalidateTag } from "next/cache"
 import { isValidSignature, SIGNATURE_HEADER_NAME } from "@sanity/webhook"
 import { BLOG_TAG, getPost } from "@/lib/blog"
 import { sendPostNewsletter } from "@/lib/newsletter"
+import { pingIndexNow } from "@/lib/indexnow"
 
 export const runtime = "nodejs"
 
@@ -23,6 +24,11 @@ export async function POST(req: Request) {
   } catch {}
 
   revalidateTag(BLOG_TAG, { expire: 0 })
+
+  if (body.slug) {
+    const path = `/blog/${body.slug}`
+    after(() => pingIndexNow([path, "/blog"]))
+  }
 
   if (body.sendNewsletter && body.slug) {
     const slug = body.slug
