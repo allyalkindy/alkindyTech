@@ -1,101 +1,113 @@
-import { Github, Linkedin } from "lucide-react"
+import { ArrowUp, Github, Linkedin, Mail, MessageCircle, Phone } from "lucide-react"
 import Link from "next/link"
+import { DarFooter } from "@/components/site/dar-scene"
 
-const columns = [
-  {
-    title: "Explore",
-    links: [
-      { name: "Services", href: "/services" },
-      { name: "Work", href: "/work" },
-      { name: "Solutions", href: "/solutions" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { name: "About", href: "/about" },
-      { name: "Blog", href: "/blog" },
-      { name: "Contact", href: "/contact" },
-      { name: "Privacy", href: "/privacy" },
-    ],
-  },
-  {
-    title: "Talk to us",
-    links: [
-      { name: "WhatsApp", href: "https://wa.me/255655206601" },
-      { name: "Email", href: "mailto:allymohammedsaid126@gmail.com" },
-      { name: "Call", href: "tel:+255655206601" },
-    ],
-  },
+const pages = [
+  { name: "Services", href: "/services" },
+  { name: "Work", href: "/work" },
+  { name: "Solutions", href: "/solutions" },
+  { name: "Blog", href: "/blog" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
+]
+
+const reach = [
+  { name: "WhatsApp", href: "https://wa.me/255655206601", icon: MessageCircle },
+  { name: "Email", href: "mailto:allymohammedsaid126@gmail.com", icon: Mail },
+  { name: "Call", href: "tel:+255655206601", icon: Phone },
 ]
 
 const social = [
-  { name: "GitHub", url: "https://github.com/allyalkindy", icon: Github },
-  { name: "LinkedIn", url: "https://www.linkedin.com/in/ally-mohammed-96a31a319", icon: Linkedin },
+  { name: "GitHub", href: "https://github.com/allyalkindy", icon: Github },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/ally-mohammed-96a31a319", icon: Linkedin },
 ]
 
-const linkClass = "inline-flex min-h-11 items-center text-foreground/80 transition-colors hover:text-moss lg:min-h-9"
+const outside = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})
 
-export function Footer() {
+const round = "flex h-12 w-12 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-moss hover:text-moss"
+
+function Links() {
   return (
-    <footer className="overflow-hidden border-t border-white/10 bg-background pt-12 sm:pt-16 print:hidden">
-      <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-[1.2fr_2fr]">
-          <div>
-            <p className="max-w-sm font-serif text-2xl leading-snug text-foreground">
-              Websites, mobile apps, custom software, AI and automation, built in Tanzania for the world.
-            </p>
-            <ul className="mt-6 flex gap-2">
-              {social.map((s) => (
-                <li key={s.name}>
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.name}
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-foreground transition-colors hover:border-moss hover:text-moss"
-                  >
-                    <s.icon className="h-4 w-4" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <nav aria-label="Footer">
+      <ul className="grid grid-cols-2 gap-x-4 sm:gap-x-8">
+        {pages.map((p) => (
+          <li key={p.href}>
+            <Link href={p.href} className="dar-link flex min-h-16 items-center font-serif text-[clamp(1.75rem,8vw,3.5rem)] leading-none tracking-[-0.02em] sm:min-h-24 lg:text-[clamp(2.75rem,4.2vw,4.25rem)]">
+              <span className="transition-transform duration-300">{p.name}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <ul className="mt-3 grid grid-cols-3 gap-2 sm:mt-4 sm:flex sm:gap-3">
+        {reach.map((r) => (
+          <li key={r.name}>
+            <a href={r.href} {...outside(r.href)} className="dar-button flex min-h-12 items-center justify-center gap-2 rounded-full px-2 text-[15px] font-semibold sm:min-h-14 sm:px-7 sm:text-base">
+              <r.icon aria-hidden className="hidden h-[1.15rem] w-[1.15rem] shrink-0 min-[430px]:block" />
+              {r.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
 
-          <nav aria-label="Footer" className="grid grid-cols-3 gap-x-4 sm:gap-x-6">
-            {columns.map((c) => (
-              <div key={c.title}>
-                <p className="mb-2 text-sm font-semibold text-muted-foreground">{c.title}</p>
-                <ul>
-                  {c.links.map((l) => (
-                    <li key={l.name}>
-                      {l.href.startsWith("/") ? (
-                        <Link href={l.href} className={linkClass}>
-                          {l.name}
-                        </Link>
-                      ) : (
-                        <a href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={linkClass}>
-                          {l.name}
-                        </a>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+function Quay() {
+  return (
+    <>
+      <div className="container mx-auto max-w-[84rem] px-4 pt-10 text-white sm:px-6 sm:pt-14">
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <p className="max-w-md font-serif text-2xl leading-snug sm:text-[1.75rem]">
+            Websites, mobile apps, custom software, AI and automation, built in Tanzania for the world.
+          </p>
+          <ul className="flex gap-2">
+            {social.map((s) => (
+              <li key={s.name}>
+                <a href={s.href} {...outside(s.href)} aria-label={s.name} className={round}>
+                  <s.icon aria-hidden className="h-5 w-5" />
+                </a>
+              </li>
             ))}
-          </nav>
+            <li className="ml-auto md:ml-4">
+              <a href="#main" aria-label="Back to top" className={round}>
+                <ArrowUp aria-hidden className="h-5 w-5" />
+              </a>
+            </li>
+          </ul>
         </div>
-
-        <p className="mt-10 text-sm text-muted-foreground sm:mt-14">© {new Date().getFullYear()} kindyTech. All rights reserved.</p>
+        <div className="mt-8 flex items-center justify-between border-t border-white/20 pt-2 text-sm text-white/80">
+          <p>© {new Date().getFullYear()} kindyTech</p>
+          <Link href="/privacy" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+            Privacy
+          </Link>
+        </div>
       </div>
       {/* The name runs the full width of the page. */}
-      <p aria-hidden className="wordmark -mb-[1vw] mt-4 select-none whitespace-nowrap text-center leading-[1.05] tracking-[-0.02em]">
+      <p aria-hidden className="wordmark select-none overflow-hidden whitespace-nowrap pb-[1.5vw] text-center leading-[1.15] tracking-[-0.02em]">
         {Array.from("kindyTech").map((letter, i) => (
           <span key={i} className={`inline-block text-[19.8vw] ${i < 5 ? "font-serif italic text-primary" : "font-sans font-bold text-foreground"}`}>
             {letter}
           </span>
         ))}
       </p>
+    </>
+  )
+}
+
+/** `scene={false}` on pages that already show the waterfront themselves. */
+export function Footer({ scene = true }: { scene?: boolean }) {
+  return (
+    <footer className="print:hidden">
+      {scene ? (
+        <DarFooter links={<Links />} quay={<Quay />} />
+      ) : (
+        <div data-phase="night" className="dar dar-quay">
+          <div className="dar-ink container mx-auto max-w-[84rem] px-4 pt-14 sm:px-6 sm:pt-20">
+            <Links />
+          </div>
+          <Quay />
+        </div>
+      )}
     </footer>
   )
 }

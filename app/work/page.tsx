@@ -80,7 +80,7 @@ export default function WorkPage() {
                     </a>
                   </div>
                 </div>
-                <a href={p.url} target="_blank" rel="noopener noreferrer" data-visit tabIndex={-1} aria-hidden className="block relative mt-10 aspect-[36/19] overflow-hidden rounded-t-2xl bg-black/20 shadow-[0_-10px_60px_-10px_rgba(0,0,0,0.45)] sm:mt-16 sm:rounded-t-[2rem]">
+                <a href={p.url} target="_blank" rel="noopener noreferrer" data-visit tabIndex={-1} aria-hidden className={`block relative mt-10 ${p.image.height < p.image.width ? "aspect-[36/19]" : "aspect-[4/5]"} overflow-hidden rounded-t-2xl bg-black/20 shadow-[0_-10px_60px_-10px_rgba(0,0,0,0.45)] sm:mt-16 sm:aspect-[36/19] sm:rounded-t-[2rem]`}>
                   <SiteShot src={p.image} alt={`${p.title} website`} priority={i === 0} sizes="(min-width: 1344px) 1296px, 100vw" />
                 </a>
                 {i < projects.length - 1 && <div className="h-10" />}

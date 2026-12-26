@@ -79,7 +79,7 @@ function Drawing({ phase, hour }: { phase: Phase; hour: number }) {
   const x = 540 + 330 * t
   const y = 452 - 296 * Math.sin(Math.PI * Math.min(1, Math.max(0, t)))
   return (
-    <svg viewBox="0 -160 1400 780" preserveAspectRatio="xMidYMax slice" aria-hidden className="absolute inset-0 h-full w-full">
+    <svg viewBox="0 -160 1400 780" preserveAspectRatio="xMidYMax slice" aria-hidden className="absolute inset-0 h-full w-full overflow-visible">
       <g className="dar-stars" fill="#fff">
         {Array.from({ length: 46 }, (_, i) => (
           <circle key={i} cx={(i * 317) % 1400} cy={((i * 131) % 470) - 150} r={i % 5 ? 1.4 : 2.4} opacity={0.45 + (i % 4) * 0.15} />
@@ -144,7 +144,7 @@ function Drawing({ phase, hour }: { phase: Phase; hour: number }) {
   )
 }
 
-export function DarScene({ className = "", label = "Right now in Dar es Salaam", at }: { className?: string; label?: string; at?: Phase }) {
+function useDar(at?: Phase) {
   const [now, setNow] = useState<Now | null>(null)
   useEffect(() => {
     const tick = () => setNow(readNow())
@@ -152,22 +152,54 @@ export function DarScene({ className = "", label = "Right now in Dar es Salaam",
     const timer = setInterval(tick, 10_000)
     return () => clearInterval(timer)
   }, [])
-
   const hour = at ? { night: 22, dawn: 6.4, day: 11, dusk: 17.9 }[at] : now ? now.hour + now.minute / 60 : 17.9
-  const phase = at ?? phaseAt(hour)
-  const two = (n: number) => String(n).padStart(2, "0")
+  return { now, hour, phase: at ?? phaseAt(hour) }
+}
 
+const two = (n: number) => String(n).padStart(2, "0")
+
+function Clock({ now, label, size }: { now: Now | null; label: string; size: string }) {
+  return (
+    <>
+      <p className="text-base font-semibold sm:text-lg">{label}</p>
+      {/* Space is kept for the time, so nothing moves when it appears. */}
+      <p className={`mt-1 min-h-[1em] font-serif leading-[0.95] tracking-[-0.04em] tabular-nums ${size}`}>
+        {now && <time>{two(now.hour)}:{two(now.minute)}</time>}
+      </p>
+      <p className="mt-2 min-h-[1.5em] text-base sm:text-lg">{now && difference(now.ahead)}</p>
+    </>
+  )
+}
+
+export function DarScene({ className = "", label = "Right now in Dar es Salaam", at }: { className?: string; label?: string; at?: Phase }) {
+  const { now, hour, phase } = useDar(at)
   return (
     <div data-phase={phase} className={`dar relative isolate overflow-hidden ${className}`}>
       <Drawing phase={phase} hour={hour} />
-      {/* Space is kept for the time, so nothing moves when it appears. */}
       <div className="dar-ink relative p-6 sm:p-10">
-        <p className="text-base font-semibold sm:text-lg">{label}</p>
-        <p className="mt-1 min-h-[1em] font-serif text-[clamp(4rem,9vw,8.5rem)] leading-[0.95] tracking-[-0.04em] tabular-nums">
-          {now && <time>{two(now.hour)}:{two(now.minute)}</time>}
-        </p>
-        <p className="mt-2 min-h-[1.5em] text-base sm:text-lg">{now && difference(now.ahead)}</p>
+        <Clock now={now} label={label} size="text-[clamp(4rem,9vw,8.5rem)]" />
       </div>
+    </div>
+  )
+}
+
+/** The end of every page: links in the sky, the city under them, the quay below. */
+export function DarFooter({ links, quay, at }: { links: React.ReactNode; quay: React.ReactNode; at?: Phase }) {
+  const { now, hour, phase } = useDar(at)
+  return (
+    <div data-phase={phase} className="dar !bg-none">
+      <div className="dar-sky relative isolate overflow-hidden rounded-t-[2rem] sm:rounded-t-[3.25rem]">
+        <div className="container relative z-10 mx-auto grid max-w-[84rem] gap-10 px-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1fr_1.35fr] lg:gap-16 lg:pt-20">
+          <div>
+            <Clock now={now} label="Right now in Dar es Salaam" size="text-[clamp(5rem,11vw,10rem)]" />
+          </div>
+          {links}
+        </div>
+        <div className="relative -z-10 h-[20rem] sm:h-[27rem] lg:mt-14 lg:h-[clamp(28rem,38vw,60rem)]">
+          <Drawing phase={phase} hour={hour} />
+        </div>
+      </div>
+      <div className="dar-quay relative">{quay}</div>
     </div>
   )
 }

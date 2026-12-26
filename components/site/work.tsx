@@ -3,6 +3,7 @@ import { projects } from "@/lib/projects"
 import { Heading } from "./heading"
 import { MoreLink } from "./more-link"
 import { SiteShot } from "./site-shot"
+import { SwipeGuide } from "./swipe-guide"
 
 export function Work() {
   return (
@@ -45,7 +46,7 @@ export function Work() {
                 </span>
                 {/* The screenshot runs off the edge of the panel. */}
                 <span className="order-first block pl-6 pt-6 lg:order-none lg:relative lg:pl-0 lg:pt-14">
-                  <span className="relative block aspect-[36/19] overflow-hidden rounded-tl-2xl bg-black/20 lg:absolute lg:bottom-0 lg:left-0 lg:aspect-auto lg:h-[calc(100%-3.5rem)] lg:w-full lg:rounded-tl-3xl">
+                  <span className={`relative block ${p.image.height < p.image.width ? "aspect-[36/19]" : "aspect-[10/9]"} overflow-hidden rounded-tl-2xl sm:aspect-[36/19] bg-black/20 lg:absolute lg:bottom-0 lg:left-0 lg:aspect-auto lg:h-[calc(100%-3.5rem)] lg:w-full lg:rounded-tl-3xl`}>
                     <SiteShot src={p.image} alt={`${p.title} website`} sizes="(min-width: 1024px) 860px, 86vw" />
                   </span>
                 </span>
@@ -53,6 +54,7 @@ export function Work() {
             </li>
           ))}
         </ol>
+        <SwipeGuide names={projects.map((p) => p.title)} />
         <MoreLink href="/work">All our work</MoreLink>
       </div>
     </section>

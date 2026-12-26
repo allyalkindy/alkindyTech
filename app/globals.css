@@ -558,7 +558,8 @@ blockquote {
 /* While someone reads downwards the site header steps aside; scrolling up, or
    tabbing into it, brings it back (reader-dock.tsx). */
 header.fixed { transition: translate 0.35s cubic-bezier(0.3, 0, 0.2, 1); }
-html[data-reading] header.fixed:not(:focus-within) { translate: 0 -220%; }
+html[data-reading] header.fixed:not(:focus-within),
+header.fixed[data-away]:not(:has(:focus-visible)) { translate: 0 -220%; }
 
 .reader {
   --read: 1.25rem;
@@ -698,6 +699,13 @@ ol.reader-list { list-style: decimal; }
 .dar[data-phase="dawn"] { --sky-1: #A9B4FF; --sky-2: #FFC9B8; --sea: #7888FF; --b1: #2B2E5C; --b2: #474E92; --far: #C9B3DA; --glass: #FFC9B8; --front: #12132A; --trees: #1D4436; --sun: #FFF0B3; --ink: #0A0B10; }
 .dar[data-phase="dusk"] { --sky-1: #2E2F78; --sky-2: #FF9E7D; --sea: #3C3F8F; --b1: #14152E; --b2: #232552; --far: #8A5F96; --glass: #232552; --lit: #FFD98A; --front: #0A0B10; --trees: #0E2A22; --sun: #FFD36B; --ink: #fff; --cloud: 0.35; }
 .dar[data-phase="night"] { --sky-1: #0D0F22; --sky-2: #2B2F6B; --sea: #14163A; --b1: #1B1E42; --b2: #282C5C; --far: #1F2350; --glass: #10122B; --lit: #FFD98A; --front: #06070D; --trees: #0B1F1B; --sun: #F2F3FA; --ink: #fff; --star: 1; --cloud: 0.1; }
+/* The footer: links in the open sky, the city below them, then the quay. */
+.dar-sky { background: linear-gradient(var(--sky-1) 45%, var(--sky-2) 82%); color: var(--ink); transition: color 0.6s; }
+.dar-link { border-top: 2px solid color-mix(in srgb, var(--ink) 85%, transparent); }
+.dar-link:hover > span { transform: translateX(0.6rem); }
+.dar-button { background: var(--ink); color: var(--sky-1); transition: opacity 0.2s; }
+.dar-button:hover { opacity: 0.85; }
+.dar-quay { background: var(--front); }
 .dar svg :is(rect, path, ellipse, circle) { transition: fill 1s, opacity 1s; }
 .dar-ink { color: var(--ink); }
 .dar-sun { fill: var(--sun); }
@@ -724,6 +732,32 @@ ol.reader-list { list-style: decimal; }
 @keyframes dar-sail { from { transform: translateX(-190px); } to { transform: translateX(250px); } }
 @keyframes dar-sway { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
 @keyframes dar-glint { to { stroke-dashoffset: -74; } }
+
+/* ---- Menu on phones and tablets (mobile-menu.tsx) ------------------------ */
+.menu-screen {
+  --door: calc(100% - 4.5rem) 2.75rem;
+  animation: menu-open 0.55s cubic-bezier(0.5, 0, 0.1, 1) both;
+}
+.menu-screen[data-closing] { animation: menu-shut 0.38s cubic-bezier(0.5, 0, 0.2, 1) both; }
+@keyframes menu-open { from { clip-path: circle(0 at var(--door)); } to { clip-path: circle(150vmax at var(--door)); } }
+@keyframes menu-shut { from { clip-path: circle(150vmax at var(--door)); } to { clip-path: circle(0 at var(--door)); } }
+.menu-row { animation: menu-row 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) calc(0.14s + var(--i) * 0.045s) backwards; }
+@keyframes menu-row { from { opacity: 0; transform: translateY(2.5rem); } }
+.menu-bars { position: relative; display: block; width: 1.25rem; height: 0.75rem; }
+.menu-bars::before,
+.menu-bars::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.menu-bars::before { top: 1px; }
+.menu-bars::after { bottom: 1px; }
+.menu-bars[data-open]::before { transform: translateY(4px) rotate(45deg); }
+.menu-bars[data-open]::after { transform: translateY(-4px) rotate(-45deg); }
 
 .menu-drop {
   animation: reveal 0.2s ease-out;

@@ -79,7 +79,7 @@ export default function ContactPage() {
         </aside>
       </div>
       </div>
-      <Footer />
+      <Footer scene={false} />
     </main>
   )
 }

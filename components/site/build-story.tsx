@@ -127,14 +127,14 @@ export function BuildStory() {
 
   return (
     <div className="mt-8 lg:mt-0 lg:grid lg:grid-cols-[1fr_1.25fr] lg:gap-16">
-      <div className="sticky top-[5.5rem] z-10 -mx-4 bg-background px-4 pb-4 sm:-mx-6 sm:px-6 lg:order-2 lg:top-0 lg:mx-0 lg:flex lg:h-[100svh] lg:items-center lg:bg-transparent lg:p-0 lg:pt-16">
+      <div className="sticky top-0 z-10 -mx-4 bg-background px-4 pb-4 pt-4 sm:-mx-6 sm:px-6 lg:order-2 lg:top-0 lg:mx-0 lg:flex lg:h-[100svh] lg:items-center lg:bg-transparent lg:p-0 lg:pt-16">
         <div className="mx-auto aspect-[640/500] w-full max-w-[27rem] lg:max-w-none">
           <Drawing step={step} />
         </div>
       </div>
       <ol ref={list} className="lg:py-[12svh]">
         {steps.map((s, i) => (
-          <li key={s.title} className={`flex min-h-[42svh] items-start gap-6 pt-6 transition-opacity duration-500 lg:min-h-[62svh] lg:items-center lg:gap-10 lg:pt-0 ${i === step ? "" : "lg:opacity-55"}`}>
+          <li key={s.title} className={`flex min-h-[42svh] items-start last:min-h-[22svh] gap-6 pt-6 transition-opacity duration-500 lg:min-h-[62svh] lg:last:min-h-[62svh] lg:items-center lg:gap-10 lg:pt-0 ${i === step ? "" : "lg:opacity-55"}`}>
             <span aria-hidden className="w-14 shrink-0 font-serif text-7xl leading-[0.8] text-foreground lg:w-24 lg:text-[10rem]">{i + 1}</span>
             <div>
               <h3 className="font-serif text-4xl text-foreground lg:text-6xl">{s.title}</h3>
