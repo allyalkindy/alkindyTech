@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { ErrorPanel } from "@/components/site/error-panel";
+import { connectionProblem, notTikTokProblem, ProblemError, readProblem, saverDownProblem, toProblem, type Problem } from "@/lib/errors";
 import { isValidTikTokUrl } from "@/lib/saverUtils/utils";
 import { SAVER_API_URL } from "@/lib/constants";
 import TikTokSvg from "../ui/TikTokSvg";
@@ -13,13 +15,13 @@ export default function TikTokSaverCard() {
   const [downloading, setDownloading] = useState(false);
   const [choice, setChoice] = useState<"video" | "audio" | null>(null);
   const [progress, setProgress] = useState(0);
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState<Problem | null>(null);
 
   const postUrlToBackend = async () => {
-    setError("");
+    setProblem(null);
 
     if (!isValidTikTokUrl(url)) {
-      setError("Please enter a valid TikTok link");
+      setProblem(notTikTokProblem);
       setResult(null);
       return;
     }
@@ -39,16 +41,16 @@ export default function TikTokSaverCard() {
 
       setProgress(70);
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
       if (!res.ok || !data?.videoNoWM) {
-        throw new Error(data?.error || "Failed to fetch video. Please try another link.");
+        throw new ProblemError(readProblem(data, saverDownProblem));
       }
 
       setResult(data);
       setProgress(100);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch video. Please try another link.");
+      setProblem(toProblem(err));
     }
 
     setLoading(false);
@@ -58,16 +60,22 @@ export default function TikTokSaverCard() {
     try {
       setUrl(await navigator.clipboard.readText());
       setResult(null);
-      setError("");
+      setProblem(null);
     } catch {
-      setError("Your browser blocked the clipboard. Paste the link into the box instead.");
+      setProblem({
+        kind: "locked",
+        title: "Your browser kept the clipboard closed",
+        detail: "Browsers ask before a site may read what you copied, and this time the answer was no.",
+        tips: ["Press and hold inside the box, then choose Paste."],
+        code: "CLIPBOARD",
+      });
     }
   };
 
   const clearInput = () => {
     setUrl("");
     setResult(null);
-    setError("");
+    setProblem(null);
   };
 
   const handleDownload = async (fileUrl: string, filename: string) => {
@@ -77,7 +85,7 @@ export default function TikTokSaverCard() {
     try {
       const response = await fetch(fileUrl);
 
-      if (!response.body) throw new Error("Stream not supported");
+      if (!response.ok || !response.body) throw new Error("Stream not supported");
 
       const reader = response.body.getReader();
       const contentLength = Number(response.headers.get("Content-Length"));
@@ -121,7 +129,14 @@ export default function TikTokSaverCard() {
       }, 600);
     } catch (err) {
       setDownloading(false);
-      setError("Download failed");
+      console.error("TIKTOK_DOWNLOAD:", err);
+      setProblem({
+        ...connectionProblem(),
+        title: "The download was cut off",
+        detail: "The file started but didn't arrive in full. TikTok's links also expire after a while.",
+        tips: ["Press Try again to get a fresh link, then download once more."],
+        code: "TIKTOK-CUT",
+      });
     }
   };
 
@@ -181,7 +196,7 @@ export default function TikTokSaverCard() {
               onChange={(e) => {
                 setUrl(e.target.value);
                 setResult(null);
-                setError("");
+                setProblem(null);
               }}
               className="flex-1 px-5 py-4 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-muted-foreground focus:outline-none focus:border-moss"
             />
@@ -209,8 +224,10 @@ export default function TikTokSaverCard() {
             </button>
           </div>
 
-          {error && (
-            <div role="alert" className="text-red-400 text-sm text-center mb-4">{error}</div>
+          {problem && (
+            <div className="mb-4">
+              <ErrorPanel problem={problem} onRetry={postUrlToBackend} />
+            </div>
           )}
 
           {loading && (

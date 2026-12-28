@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { newsletterProblem, problemResponse } from "@/lib/errors"
 import { unsubscribe, readToken } from "@/lib/newsletter"
 
 export const runtime = "nodejs"
@@ -10,12 +11,21 @@ export async function POST(req: Request) {
   let token = url.searchParams.get("t")
   if (!token) token = (await req.json().catch(() => null))?.token ?? null
   const email = readToken("unsubscribe", token)
-  if (!email) return NextResponse.json({ error: "Kiungo si sahihi au kimeharibika." }, { status: 400 })
+  if (!email) return problemResponse(
+      {
+        kind: "link",
+        title: "Kiungo hiki hakifanyi kazi",
+        detail: "Huenda kimekatika wakati wa kunakili, au ni cha zamani.",
+        tips: ["Fungua barua pepe yetu ya karibuni, kisha bonyeza Jiondoe chini kabisa."],
+        code: "JARIDA-KIUNGO",
+      },
+      400,
+    )
   try {
     await unsubscribe(email)
     return NextResponse.json({ ok: true })
   } catch (err) {
     console.error("NEWSLETTER_UNSUBSCRIBE_FAILED:", err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: "Kuna tatizo. Tafadhali jaribu tena." }, { status: 500 })
+    return problemResponse(newsletterProblem, 500)
   }
 }

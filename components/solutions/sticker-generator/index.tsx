@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import QRCode from "qrcode"
 import { toast } from "sonner"
+import { ErrorPanel } from "@/components/site/error-panel"
+import { bigFileProblem, damagedFileProblem, wrongFileProblem, type Problem } from "@/lib/errors"
 import { UploadCloud, Link as LinkIcon, X, Download, Loader2 } from "lucide-react"
 import { StickerPreview } from "./sticker-preview"
 import { exportStickerPdf } from "./pdf-export"
@@ -73,6 +75,7 @@ export function StickerGenerator() {
   const [logoCrop, setLogoCrop] = useState<Crop>(DEFAULT_CROP)
   const [isProcessingLogo, setIsProcessingLogo] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
+  const [problem, setProblem] = useState<Problem | null>(null)
   const [link, setLink] = useState("")
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [qrScale, setQrScale] = useState(MAX_QR_SCALE)
@@ -88,12 +91,13 @@ export function StickerGenerator() {
 
   const handleFile = useCallback(async (file: File | undefined | null) => {
     if (!file) return
+    setProblem(null)
     if (!file.type.startsWith("image/")) {
-      toast.error("That's not an image", { description: "Upload a PNG, JPG, WEBP, or SVG logo." })
+      setProblem(wrongFileProblem(file, "image", "PNG, JPG, WEBP and SVG"))
       return
     }
     if (file.size > MAX_FILE_BYTES) {
-      toast.error("File's too large", { description: "Keep your logo under 10MB." })
+      setProblem(bigFileProblem(file, `${(file.size / 1048576).toFixed(1)} MB`, "10 MB", "Ask your designer for a smaller PNG, or take a screenshot of the logo."))
       return
     }
     setIsProcessingLogo(true)
@@ -102,9 +106,8 @@ export function StickerGenerator() {
       setLogo(normalized)
       setLogoCrop(DEFAULT_CROP)
     } catch (err) {
-      toast.error("Couldn't process that logo", {
-        description: err instanceof Error ? err.message : undefined,
-      })
+      console.error("LOGO_READ:", err)
+      setProblem(damagedFileProblem(file, "logo", "Save it again as PNG or JPG and choose that copy."))
     } finally {
       setIsProcessingLogo(false)
     }
@@ -144,9 +147,10 @@ export function StickerGenerator() {
 
   const handleDownload = async () => {
     if (!logo || !qrDataUrl) {
-      toast.error("Almost there", { description: "Add a logo and a link before downloading." })
+      toast("Almost there", { description: "Add a logo and a link before downloading." })
       return
     }
+    setProblem(null)
     setIsGenerating(true)
     try {
       await exportStickerPdf({
@@ -165,8 +169,16 @@ export function StickerGenerator() {
       toast.success("Sticker downloaded", {
         description: `Print-ready PDF, ${stickerSize.width}″ × ${stickerSize.height}″.`,
       })
-    } catch {
-      toast.error("Something went wrong generating the PDF. Try again.")
+    } catch (err) {
+      console.error("STICKER_PDF:", err)
+      setProblem({
+        kind: "broken",
+        title: "The PDF didn't come out",
+        detail: "Your logo, link and settings are still here. The browser stopped while putting the sticker on the page.",
+        tips: ["Try again. If it stops once more, choose a smaller logo file."],
+        retry: true,
+        code: "STICKER-PDF",
+      })
     } finally {
       setIsGenerating(false)
     }
@@ -178,6 +190,7 @@ export function StickerGenerator() {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
       {/* Controls */}
       <div className="min-w-0 space-y-8">
+        {problem && <ErrorPanel problem={problem} onRetry={handleDownload} />}
         {/* Step 1 — Logo */}
         <div>
           <div className="flex items-center gap-3 mb-4">

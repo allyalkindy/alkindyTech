@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { ratelimit } from "@/lib/services/redisRateLimiter"
+import { notYouTubeProblem, problemResponse, rateProblem } from "@/lib/errors"
 import { isValidYouTubeUrl } from "@/lib/youtubeUtils/utils"
 import { resolveYouTubeAudio } from "@/lib/services/ytdlp"
 
@@ -17,26 +18,15 @@ export async function POST(req: Request) {
     const ip = req.headers.get("x-forwarded-for") ?? "127.0.0.1"
     const { success, limit, reset } = await ratelimit.limit(ip)
     if (!success) {
-      return NextResponse.json(
-        { error: "Too many requests. Try again in a few seconds." },
-        {
-          status: 429,
-          headers: {
-            "X-RateLimit-Limit": limit.toString(),
-            "X-RateLimit-Reset": reset.toString(),
-          },
-        },
-      )
+      return problemResponse(rateProblem("how quickly you can load videos", "a few seconds"), 429, {
+        "X-RateLimit-Limit": limit.toString(),
+        "X-RateLimit-Reset": reset.toString(),
+      })
     }
 
     // B. Input validation
-    const { url } = await req.json()
-    if (!url || typeof url !== "string") {
-      return NextResponse.json({ error: "A YouTube URL is required" }, { status: 400 })
-    }
-    if (!isValidYouTubeUrl(url)) {
-      return NextResponse.json({ error: "That doesn't look like a YouTube link" }, { status: 400 })
-    }
+    const { url } = await req.json().catch(() => ({}))
+    if (typeof url !== "string" || !isValidYouTubeUrl(url)) return problemResponse(notYouTubeProblem, 400)
 
     // C. Resolve metadata + the best audio-only stream via yt-dlp, caching
     // the direct CDN URL server-side so /api/stream doesn't re-run yt-dlp
@@ -54,9 +44,16 @@ export async function POST(req: Request) {
     })
   } catch (error) {
     console.error("RESOLVE_ERROR:", error)
-    return NextResponse.json(
-      { error: "Couldn't read that video. It may be private, age-restricted, or unavailable." },
-      { status: 502 },
+    return problemResponse(
+      {
+        kind: "locked",
+        title: "YouTube wouldn't play that one",
+        detail: "We asked for the audio and were turned away. The video may be private, age-restricted, live right now, or YouTube may be blocking us for a moment.",
+        tips: ["Open the video in a private browser window to check that anyone can watch it.", "If it plays there, wait a minute and try again."],
+        retry: true,
+        code: "LISTEN-BLOCKED",
+      },
+      502,
     )
   }
 }

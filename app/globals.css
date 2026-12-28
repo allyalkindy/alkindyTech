@@ -236,6 +236,25 @@ summary {
   text-decoration-color: currentColor;
 }
 
+/* ---- Problems and short notices ------------------------------------------ */
+.error-panel {
+  background: #FFC9B8;
+  color: #0A0B10;
+  --ring: 230 23% 5%;
+}
+[data-sonner-toaster] [data-sonner-toast].site-toast {
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #F2F3FA;
+  color: #0A0B10;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.95rem;
+}
+[data-sonner-toaster] [data-sonner-toast].site-toast[data-type="success"] { background: #C6F432; }
+[data-sonner-toaster] [data-sonner-toast].site-toast[data-type="error"] { background: #FFC9B8; }
+.site-toast [data-description] { color: #0A0B10 !important; }
+
 /* ---- Illustrations (see scenes.tsx) ------------------------------------- */
 [class^="scene-"],
 [class*=" scene-"] {

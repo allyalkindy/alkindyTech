@@ -1,3 +1,5 @@
+import type { Problem } from "@/lib/errors"
+
 export type NoteStyle = "concise" | "detailed" | "exam"
 
 export const NOTE_STYLES: Record<NoteStyle, { label: string; hint: string }> = {
@@ -52,3 +54,12 @@ export interface StudyNotesResponse {
   style: NoteStyle
   generatedAt: string
 }
+
+/** One line of the answer from POST /api/study-notes. */
+export type StudyNotesEvent =
+  | { type: "beat" }
+  | { type: "progress"; done: number; total: number; duration: number }
+  | { type: "result"; result: StudyNotesResponse }
+  | { type: "problem"; problem: Problem }
+  /** Out of time, but the finished parts are saved. Send the same request again to carry on. */
+  | { type: "unfinished" }

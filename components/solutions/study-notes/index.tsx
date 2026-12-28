@@ -6,7 +6,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
-  AlertCircle,
   Check,
   Copy,
   Download,
@@ -20,11 +19,15 @@ import {
   Zap,
 } from "lucide-react"
 import { toast } from "sonner"
+import { ErrorPanel } from "@/components/site/error-panel"
+import { connectionProblem, notYouTubeProblem, ProblemError, readProblem, spokenDuration, toProblem, type Problem } from "@/lib/errors"
+import { isValidYouTubeUrl } from "@/lib/youtubeUtils/utils"
 import {
   NOTE_LANGUAGES,
   NOTE_STYLES,
   type NoteLanguage,
   type NoteStyle,
+  type StudyNotesEvent,
   type StudyNotesResponse,
 } from "@/lib/study-notes/types"
 import { NotesDocument } from "./notes-document"
@@ -55,12 +58,55 @@ const STAGES = [
   "Almost done, polishing your notes…",
 ]
 
+type Progress = Pick<Extract<StudyNotesEvent, { type: "progress" }>, "done" | "total" | "duration">
+
+const notFinished: Problem = {
+  kind: "long",
+  title: "We're not quite finished",
+  detail: "The AI service is slow at the moment, so some parts of this long video are still missing.",
+  tips: ["The parts we finished are saved. Press Carry on and we'll only do the rest.", "Or come back later today with the same link and settings."],
+  retry: true,
+  code: "NOTES-PARTS",
+}
+
+/** Sends one request and reports each event as it arrives. Resolves with the last one. */
+async function requestNotes(body: object, onProgress: (p: Progress) => void): Promise<StudyNotesEvent | null> {
+  const res = await fetch("/api/study-notes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok || !res.body) throw new ProblemError(readProblem(await res.json().catch(() => null), connectionProblem()))
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let last: StudyNotesEvent | null = null
+  let text = ""
+  const read = (line: string) => {
+    if (!line.trim()) return
+    const event = JSON.parse(line) as StudyNotesEvent
+    if (event.type === "progress") onProgress(event)
+    else if (event.type !== "beat") last = event
+  }
+  for (;;) {
+    const { done, value } = await reader.read()
+    text += decoder.decode(value, { stream: !done })
+    const lines = text.split("\n")
+    text = lines.pop()!
+    lines.forEach(read)
+    if (done) break
+  }
+  read(text)
+  return last
+}
+
 export function StudyNotesTool() {
   const [url, setUrl] = useState("")
   const [style, setStyle] = useState<NoteStyle>("detailed")
   const [language, setLanguage] = useState<NoteLanguage>("english")
   const [status, setStatus] = useState<Status>("idle")
-  const [error, setError] = useState("")
+  const [problem, setProblem] = useState<Problem | null>(null)
+  const [progress, setProgress] = useState<Progress | null>(null)
   const [data, setData] = useState<StudyNotesResponse | null>(null)
   const [stage, setStage] = useState(0)
   const [tab, setTab] = useState<Tab>("notes")
@@ -142,22 +188,34 @@ export function StudyNotesTool() {
   }, [status])
 
   const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault()
+    async (e?: React.FormEvent) => {
+      e?.preventDefault()
       if (!url.trim() || status === "loading") return
+      if (!isValidYouTubeUrl(url.trim())) {
+        setProblem(notYouTubeProblem)
+        setStatus("error")
+        return
+      }
       setStatus("loading")
-      setError("")
+      setProblem(null)
+      setProgress(null)
+      let best = -1
       try {
-        const res = await fetch("/api/study-notes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: url.trim(), style, language }),
-        })
-        const json = await res.json().catch(() => null)
-        if (!res.ok) throw new Error(json?.error ?? "Couldn't create notes for that video")
-        show(json as StudyNotesResponse, language)
+        // A long video can need more than one request. Each carries on from the
+        // parts that are saved, so keep going for as long as it is moving.
+        for (;;) {
+          let done = 0
+          const last = await requestNotes({ url: url.trim(), style, language }, (p) => {
+            done = p.done
+            setProgress(p)
+          })
+          if (last?.type === "result") return show(last.result, language)
+          if (last?.type === "problem") throw new ProblemError(last.problem)
+          if (done <= best) throw new ProblemError(notFinished)
+          best = done
+        }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong")
+        setProblem(toProblem(err))
         setStatus("error")
       }
     },
@@ -229,7 +287,7 @@ export function StudyNotesTool() {
       await navigator.clipboard.writeText(notesToMarkdown(data))
       toast.success("Notes copied as Markdown")
     } catch {
-      toast.error("Couldn't copy. Try the Markdown download instead.")
+      toast.error("Your browser blocked copying", { description: "Use the Markdown button to download the notes instead." })
     }
   }
 
@@ -245,7 +303,7 @@ export function StudyNotesTool() {
       }
     } catch (err) {
       // Closing the share sheet isn't an error worth reporting.
-      if (!(err instanceof Error && err.name === "AbortError")) toast.error("Couldn't share the link.")
+      if (!(err instanceof Error && err.name === "AbortError")) toast.error("The link couldn't be shared", { description: "Copy the address of this page's video and send that instead." })
     }
   }
 
@@ -446,23 +504,34 @@ export function StudyNotesTool() {
         <div className="rounded-2xl border border-border bg-card shadow-professional p-6 sm:p-7" aria-live="polite">
           <div className="flex items-center gap-3">
             <Loader2 className="w-5 h-5 animate-spin text-primary" />
-            <p className="font-serif text-lg text-foreground">{STAGES[stage]}</p>
+            <p className="font-serif text-lg text-foreground">
+              {!progress ? STAGES[stage] : progress.done < progress.total ? `${progress.done} of ${progress.total} parts finished` : "Joining the parts into one set of notes…"}
+            </p>
           </div>
-          <div className="mt-6 space-y-3 animate-pulse">
-            <div className="h-3 w-2/3 rounded-full bg-muted" />
-            <div className="h-3 w-full rounded-full bg-muted" />
-            <div className="h-3 w-5/6 rounded-full bg-muted" />
-            <div className="h-3 w-1/2 rounded-full bg-muted" />
-          </div>
-          <p className="mt-6 text-xs text-muted-foreground">Long lectures take a minute or two.</p>
+          {progress ? (
+            <div aria-hidden className="mt-6 flex gap-1.5">
+              {Array.from({ length: progress.total }, (_, i) => (
+                <span key={i} className={`h-3 flex-1 rounded-full transition-colors duration-500 ${i < progress.done ? "bg-moss" : "animate-pulse bg-muted"}`} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 space-y-3 animate-pulse">
+              <div className="h-3 w-2/3 rounded-full bg-muted" />
+              <div className="h-3 w-full rounded-full bg-muted" />
+              <div className="h-3 w-5/6 rounded-full bg-muted" />
+              <div className="h-3 w-1/2 rounded-full bg-muted" />
+            </div>
+          )}
+          <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+            {progress
+              ? `This video runs for ${spokenDuration(progress.duration)}, so we watch it in ${progress.total} parts. Expect about ${Math.max(2, Math.ceil(progress.total / 1.75))} minutes. Keep this page open.`
+              : "Most lectures take a minute or two."}
+          </p>
         </div>
       )}
 
-      {status === "error" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
-          <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
-          <p className="text-sm text-foreground">{error}</p>
-        </div>
+      {status === "error" && problem && (
+        <ErrorPanel problem={problem} onRetry={() => handleSubmit()} retryLabel={problem === notFinished ? "Carry on" : undefined} />
       )}
 
       {!loading && (

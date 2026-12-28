@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { Ratelimit } from "@upstash/ratelimit"
 import { redis } from "@/lib/services/redisRateLimiter"
+import { newsletterProblem, problemResponse } from "@/lib/errors"
 import { EMAIL_RE, newsletterReady, normalizeEmail, requestSubscription } from "@/lib/newsletter"
 
 export const runtime = "nodejs"
@@ -9,11 +10,22 @@ const limiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(5, "1 h"
 
 export async function POST(req: Request) {
   try {
-    if (!newsletterReady()) return NextResponse.json({ error: "Jarida halipatikani kwa sasa. Tafadhali jaribu tena baadaye." }, { status: 503 })
+    if (!newsletterReady()) return problemResponse(newsletterProblem, 503)
 
     const ip = (req.headers.get("x-forwarded-for") ?? "127.0.0.1").split(",")[0].trim()
     const { success } = await limiter.limit(ip)
-    if (!success) return NextResponse.json({ error: "Umejaribu mara nyingi. Tafadhali jaribu tena baada ya saa moja." }, { status: 429 })
+    if (!success) {
+      return problemResponse(
+        {
+          kind: "busy",
+          title: "Umejaribu mara nyingi",
+          detail: "Tunapumzisha fomu kwa muda ili kuzuia barua taka.",
+          tips: ["Angalia barua pepe yako. Huenda kiungo cha kuthibitisha tayari kimefika, hata kwenye spam.", "Kama hakipo, jaribu tena baada ya saa moja."],
+          code: "JARIDA-MARA-NYINGI",
+        },
+        429,
+      )
+    }
 
     const body = await req.json().catch(() => null)
     // Bots fill the hidden field or submit instantly; pretend it worked.
@@ -28,6 +40,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true })
   } catch (err) {
     console.error("NEWSLETTER_SUBSCRIBE_FAILED:", err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: "Kuna tatizo. Tafadhali jaribu tena." }, { status: 500 })
+    return problemResponse(newsletterProblem, 500)
   }
 }

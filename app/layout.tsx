@@ -138,7 +138,7 @@ export default function RootLayout({
         {children}
         <GoogleAnalytics gaId="G-PZE529NJB8" />
 
-        <Toaster position="top-right" theme="dark" richColors />
+        <Toaster position="top-right" theme="dark" toastOptions={{ classNames: { toast: "site-toast" } }} />
       </body>
     </html>
   );

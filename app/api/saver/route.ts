@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { tikTokSaverApi } from "@/lib/constants";
 import {ratelimit} from  "@/lib/services/redisRateLimiter"
+import { notTikTokProblem, problemResponse, rateProblem, saverDownProblem } from "@/lib/errors";
 import { isValidTikTokUrl } from "@/lib/saverUtils/utils";
 
 
@@ -13,31 +14,18 @@ export async function POST(req: Request) {
     const { success, limit, reset } = await ratelimit.limit(ip);
 
     if (!success) {
-      return NextResponse.json(
-        { error: "Too many requests. Try again in a few seconds." },
-        {
-          status: 429,
-          headers: {
-            "X-RateLimit-Limit": limit.toString(),
-            "X-RateLimit-Reset": reset.toString(),
-          },
-        },
-      );
+      return problemResponse(rateProblem("how quickly you can save videos", "a few seconds"), 429, {
+        "X-RateLimit-Limit": limit.toString(),
+        "X-RateLimit-Reset": reset.toString(),
+      });
     }
 
     // B. Input Extraction & Validation
-    const { url } = await req.json();
-
-    if (!url || typeof url !== "string") {
-      return NextResponse.json({ error: "URL is required" }, { status: 400 });
-    }
+    const { url } = await req.json().catch(() => ({}));
 
     // C. Server-Side Regex Gate
-    if (!isValidTikTokUrl(url)) {
-      return NextResponse.json(
-        { error: "Invalid TikTok URL format" },
-        { status: 400 },
-      );
+    if (typeof url !== "string" || !isValidTikTokUrl(url)) {
+      return problemResponse(notTikTokProblem, 400);
     }
 
     // D. Fetch with Timeout (Veteran move: don't let 3rd party APIs hang your server)
@@ -50,18 +38,21 @@ export async function POST(req: Request) {
     clearTimeout(timeoutId);
 
     if (!response.ok) {
-      return NextResponse.json(
-        { error: "Downloader service is temporarily unavailable" },
-        { status: 503 },
-      );
+      return problemResponse(saverDownProblem, 503);
     }
 
     const data = await response.json();
 
     if (!data?.data) {
-      return NextResponse.json(
-        { error: "Video not found or private" },
-        { status: 404 },
+      return problemResponse(
+        {
+          kind: "locked",
+          title: "We can't see that video",
+          detail: "TikTok has nothing public at this link. The video may be private, deleted, or limited to friends.",
+          tips: ["Open the link in a private browser window to check it.", "In TikTok, tap Share, then Copy link, and paste it again."],
+          code: "TIKTOK-PRIVATE",
+        },
+        404,
       );
     }
 
@@ -72,14 +63,8 @@ export async function POST(req: Request) {
       videoNoWM: data.data.play,
       audio: data.data.music,
     });
-  } catch (error: any) {
-    if (error.name === "AbortError") {
-      return NextResponse.json({ error: "Request timed out" }, { status: 504 });
-    }
+  } catch (error) {
     console.error("SAVER_ERROR:", error);
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500 },
-    );
+    return problemResponse(saverDownProblem, 503);
   }
 }

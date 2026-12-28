@@ -1,5 +1,7 @@
 "use client"
 
+import { ErrorPanel } from "@/components/site/error-panel"
+import { connectionProblem, notSentProblem, readProblem, type Problem } from "@/lib/errors"
 import { useEffect, useRef, useState } from "react"
 import { ArrowUpRight, CheckCircle2, Loader2 } from "lucide-react"
 import { CONTACT_SERVICES, LIMITS, validateContact, type ContactErrors, type ContactService } from "@/lib/contact"
@@ -26,7 +28,7 @@ function Field({ id, label, hint, error, optional, children }: { id: string; lab
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle")
   const [errors, setErrors] = useState<ContactErrors>({})
-  const [formError, setFormError] = useState("")
+  const [problem, setProblem] = useState<Problem | null>(null)
   const [service, setService] = useState<ContactService | "">("")
   const [sentTo, setSentTo] = useState({ name: "", email: "" })
   const openedAt = useRef(0)
@@ -62,13 +64,13 @@ export function ContactForm() {
     const { data, errors: found } = validateContact(values)
     if (!data) {
       setErrors(found ?? {})
-      setFormError("")
+      setProblem(null)
       focusFirst(found ?? {})
       return
     }
 
     setErrors({})
-    setFormError("")
+    setProblem(null)
     setStatus("sending")
     try {
       const res = await fetch("/api/contact", {
@@ -82,14 +84,15 @@ export function ContactForm() {
           setErrors(body.errors)
           focusFirst(body.errors)
         }
-        setFormError(body.error || "Something went wrong. Please try again.")
+        // Marked fields already say what to change.
+        if (!body.errors) setProblem(readProblem(body, notSentProblem))
         setStatus("idle")
         return
       }
       setSentTo({ name: data.name.split(" ")[0], email: data.email })
       setStatus("sent")
     } catch {
-      setFormError("We couldn't reach the server. Check your connection and try again, or message us on WhatsApp.")
+      setProblem(connectionProblem())
       setStatus("idle")
     }
   }
@@ -159,10 +162,12 @@ export function ContactForm() {
         <textarea id="message" name="message" rows={6} maxLength={LIMITS.message} aria-invalid={!!errors.message} aria-describedby={describe("message")} className={`${field} resize-y`} placeholder="What are you building, who is it for, and when would you like it live?" />
       </Field>
 
-      {formError && (
-        <p role="alert" className="rounded-2xl border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-foreground">
-          {formError}
-        </p>
+      {problem && (
+        <ErrorPanel problem={problem} help={false} onRetry={() => formRef.current?.requestSubmit()}>
+          <a href="https://wa.me/255655206601" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-full border-2 border-[#0A0B10] px-6 font-semibold">
+            WhatsApp us
+          </a>
+        </ErrorPanel>
       )}
 
       <button

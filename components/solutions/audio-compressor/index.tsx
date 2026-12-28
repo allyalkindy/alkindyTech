@@ -11,6 +11,8 @@ import {
   ArrowRight,
   Sparkles,
 } from "lucide-react"
+import { ErrorPanel } from "@/components/site/error-panel"
+import { bigFileProblem, damagedFileProblem, wrongFileProblem, type Problem } from "@/lib/errors"
 import { WaveformPlayer } from "./waveform-player"
 import {
   computeWaveformPeaks,
@@ -29,6 +31,7 @@ import {
 
 export function AudioCompressor() {
   const [isDragging, setIsDragging] = useState(false)
+  const [problem, setProblem] = useState<Problem | null>(null)
   const [isDecoding, setIsDecoding] = useState(false)
   const [audio, setAudio] = useState<DecodedAudio | null>(null)
   const [bitrate, setBitrate] = useState(DEFAULT_BITRATE)
@@ -72,12 +75,13 @@ export function AudioCompressor() {
 
   const handleFile = useCallback(async (file: File | undefined | null) => {
     if (!file) return
+    setProblem(null)
     if (!file.type.startsWith("audio/") && !/\.(mp3|wav|m4a|aac|ogg|flac|webm)$/i.test(file.name)) {
-      toast.error("That's not an audio file", { description: "Upload an MP3, WAV, M4A, OGG, or FLAC file." })
+      setProblem(wrongFileProblem(file, "audio file", "MP3, WAV, M4A, OGG and FLAC"))
       return
     }
     if (file.size > MAX_FILE_BYTES) {
-      toast.error("File's too large", { description: `Keep your audio under ${formatBytes(MAX_FILE_BYTES)}.` })
+      setProblem(bigFileProblem(file, formatBytes(file.size), formatBytes(MAX_FILE_BYTES), "Cut the recording into shorter pieces and compress them one at a time."))
       return
     }
 
@@ -105,9 +109,8 @@ export function AudioCompressor() {
         peaks,
       })
     } catch (err) {
-      toast.error("Couldn't read that audio file", {
-        description: err instanceof Error ? err.message : "Try a different file or format.",
-      })
+      console.error("AUDIO_DECODE:", err)
+      setProblem(damagedFileProblem(file, "recording", "Save it again as MP3 or WAV and choose that copy."))
     } finally {
       setIsDecoding(false)
     }
@@ -116,6 +119,7 @@ export function AudioCompressor() {
 
   const handleCompress = () => {
     if (!audio) return
+    setProblem(null)
     setIsEncoding(true)
     setEncodeProgress(0)
 
@@ -131,7 +135,15 @@ export function AudioCompressor() {
         return
       }
       if (type === "error") {
-        toast.error("Compression failed", { description: event.data.message })
+        console.error("AUDIO_ENCODE:", event.data.message)
+        setProblem({
+          kind: "broken",
+          title: "The compression stopped halfway",
+          detail: "Your original file is untouched. The browser gave up while making the smaller copy, usually because it ran short of memory.",
+          tips: ["Close other tabs and apps, then try again.", "On a phone, a computer copes better with long recordings."],
+          retry: true,
+          code: "AUDIO-ENCODE",
+        })
         setIsEncoding(false)
         return
       }
@@ -194,6 +206,7 @@ export function AudioCompressor() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-10">
+      {problem && <ErrorPanel problem={problem} onRetry={handleCompress} />}
       {/* Step 1 — Upload */}
       <div>
         <div className="flex items-center gap-3 mb-4">

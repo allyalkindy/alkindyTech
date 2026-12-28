@@ -2,9 +2,10 @@
 
 import { useState } from "react"
 import { CheckCircle2, Loader2 } from "lucide-react"
+import { ErrorPanel } from "@/components/site/error-panel"
+import { newsletterOfflineProblem, newsletterProblem, ProblemError, readProblem, type Problem } from "@/lib/errors"
 
 const copy = {
-
   unsubscribe: { title: "Jiondoe kwenye jarida", body: "Bonyeza kitufe ili kuacha kupokea makala za kindyTech.", button: "Jiondoe", done: "Umeondolewa. Hutapokea barua pepe zaidi kutoka kwetu." },
 } as const
 
@@ -12,19 +13,19 @@ const copy = {
 // can't confirm or unsubscribe anyone by accident.
 export function NewsletterAction({ action, token }: { action: "unsubscribe"; token: string }) {
   const [state, setState] = useState<"idle" | "busy" | "done">("idle")
-  const [error, setError] = useState("")
+  const [problem, setProblem] = useState<Problem | null>(null)
   const c = copy[action]
 
   async function run() {
     setState("busy")
-    setError("")
+    setProblem(null)
     try {
       const res = await fetch(`/api/newsletter/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })
       const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(body.error || "Kuna tatizo. Tafadhali jaribu tena.")
+      if (!res.ok) throw new ProblemError(readProblem(body, newsletterProblem))
       setState("done")
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Kuna tatizo.")
+      setProblem(e instanceof ProblemError ? e.problem : newsletterOfflineProblem)
       setState("idle")
     }
   }
@@ -45,7 +46,7 @@ export function NewsletterAction({ action, token }: { action: "unsubscribe"; tok
         {state === "busy" && <Loader2 className="h-4 w-4 animate-spin" />}
         {c.button}
       </button>
-      {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
+      {problem && <div className="mt-6"><ErrorPanel problem={problem} onRetry={run} retryLabel="Jaribu tena" lang="sw" /></div>}
     </div>
   )
 }

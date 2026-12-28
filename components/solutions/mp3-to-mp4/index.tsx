@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+import { ErrorPanel } from "@/components/site/error-panel"
+import { bigFileProblem, damagedFileProblem, spokenDuration, wrongFileProblem, type Problem } from "@/lib/errors"
 import {
   UploadCloud,
   ImagePlus,
@@ -63,6 +65,7 @@ export function Mp3ToMp4() {
   const [image, setImage] = useState<ImageInfo | null>(null)
   const [aspectRatio, setAspectRatio] = useState<AspectRatioId>(DEFAULT_ASPECT_RATIO)
   const [isDecoding, setIsDecoding] = useState(false)
+  const [problem, setProblem] = useState<Problem | null>(null)
   const [isDraggingAudio, setIsDraggingAudio] = useState(false)
   const [isDraggingImage, setIsDraggingImage] = useState(false)
   const [engineState, setEngineState] = useState<EngineState>("idle")
@@ -109,12 +112,13 @@ export function Mp3ToMp4() {
 
   const handleAudioFile = useCallback(async (file: File | undefined | null) => {
     if (!file) return
+    setProblem(null)
     if (!file.type.startsWith("audio/") && !/\.(mp3|wav|m4a|aac|ogg|flac|webm)$/i.test(file.name)) {
-      toast.error("That's not an audio file", { description: "Upload an MP3, WAV, M4A, OGG, or FLAC file." })
+      setProblem(wrongFileProblem(file, "audio file", "MP3, WAV, M4A, OGG and FLAC"))
       return
     }
     if (file.size > MAX_AUDIO_BYTES) {
-      toast.error("Audio file's too large", { description: `Keep it under ${formatBytes(MAX_AUDIO_BYTES)}.` })
+      setProblem(bigFileProblem(file, formatBytes(file.size), formatBytes(MAX_AUDIO_BYTES), "Make it smaller first with our free Audio Compressor, on the Solutions page."))
       return
     }
 
@@ -126,10 +130,12 @@ export function Mp3ToMp4() {
       const buffer = await ctx.decodeAudioData(arrayBuffer.slice(0))
 
       if (buffer.duration > MAX_DURATION_SECONDS) {
-        const maxMinutes = Math.round(MAX_DURATION_SECONDS / 60)
-        const limitLabel = maxMinutes % 60 === 0 ? `${maxMinutes / 60} hours` : `${maxMinutes} minutes`
-        toast.error("That audio is too long", {
-          description: `Keep it under ${limitLabel}.`,
+        setProblem({
+          kind: "long",
+          title: "That recording is too long",
+          detail: `It runs for ${spokenDuration(buffer.duration)}. Your browser can make videos up to ${spokenDuration(MAX_DURATION_SECONDS)} long.`,
+          tips: ["Split the recording into parts and make one video from each."],
+          code: "AUDIO-LONG",
         })
         return
       }
@@ -141,9 +147,8 @@ export function Mp3ToMp4() {
         return { file, url, duration: buffer.duration, peaks }
       })
     } catch (err) {
-      toast.error("Couldn't read that audio file", {
-        description: err instanceof Error ? err.message : "Try a different file or format.",
-      })
+      console.error("AUDIO_DECODE:", err)
+      setProblem(damagedFileProblem(file, "recording", "Save it again as MP3 or WAV and choose that copy."))
     } finally {
       setIsDecoding(false)
     }
@@ -151,12 +156,13 @@ export function Mp3ToMp4() {
 
   const handleImageFile = useCallback((file: File | undefined | null) => {
     if (!file) return
+    setProblem(null)
     if (!file.type.startsWith("image/")) {
-      toast.error("That's not an image", { description: "Upload a PNG, JPG, or WEBP file." })
+      setProblem(wrongFileProblem(file, "image", "PNG, JPG and WEBP"))
       return
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error("Image's too large", { description: `Keep it under ${formatBytes(MAX_IMAGE_BYTES)}.` })
+      setProblem(bigFileProblem(file, formatBytes(file.size), formatBytes(MAX_IMAGE_BYTES), "A screenshot of the picture is usually small enough."))
       return
     }
     setResult(null)
@@ -228,6 +234,7 @@ export function Mp3ToMp4() {
 
   const handleGenerate = async () => {
     if (!audio || !image) return
+    setProblem(null)
     setIsGenerating(true)
     setGenerateProgress(0)
     setGenerateEtaMs(null)
@@ -312,8 +319,19 @@ export function Mp3ToMp4() {
       await ffmpeg.deleteFile(audioPath).catch(() => {})
       await ffmpeg.deleteFile(outputPath).catch(() => {})
     } catch (err) {
-      toast.error("Couldn't generate the video", {
-        description: err instanceof Error ? err.message : "Try a different file or a shorter clip.",
+      console.error("VIDEO_ENCODE:", err)
+      const engineMissing = !ffmpegRef.current?.loaded
+      setProblem({
+        kind: engineMissing ? "offline" : "broken",
+        title: engineMissing ? "The video maker didn't finish downloading" : "The video didn't get finished",
+        detail: engineMissing
+          ? "Your browser needs a one-time download of about 30 MB before it can make videos, and it was interrupted."
+          : "Your files are safe on your device. The browser gave up partway, usually because it ran short of memory.",
+        tips: engineMissing
+          ? ["Check your connection, then try again.", "Wi-Fi is best for the first video."]
+          : ["Close other tabs and apps, then try again.", "Try a smaller picture or a shorter recording."],
+        retry: true,
+        code: engineMissing ? "VIDEO-ENGINE" : "VIDEO-ENCODE",
       })
     } finally {
       setIsGenerating(false)
@@ -351,6 +369,7 @@ export function Mp3ToMp4() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-10">
+      {problem && <ErrorPanel problem={problem} onRetry={handleGenerate} />}
       {/* Step 1 — Audio */}
       <div>
         <div className="flex items-center gap-3 mb-4">

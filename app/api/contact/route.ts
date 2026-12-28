@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { Ratelimit } from "@upstash/ratelimit"
 import { redis } from "@/lib/services/redisRateLimiter"
+import { notSentProblem, problemResponse } from "@/lib/errors"
 import { buildConfirmationEmail, buildContactEmail } from "@/lib/contact-email"
 import { CONTACT_SERVICES, validateContact, type ContactInput } from "@/lib/contact"
 
@@ -62,9 +63,15 @@ export async function POST(req: Request) {
     const ip = (req.headers.get("x-forwarded-for") ?? "127.0.0.1").split(",")[0].trim()
     const { success } = await limiter.limit(ip)
     if (!success) {
-      return NextResponse.json(
-        { error: "You've sent several messages already. Please try again in an hour, or message us on WhatsApp." },
-        { status: 429 },
+      return problemResponse(
+        {
+          kind: "busy",
+          title: "We already have your messages",
+          detail: "Several messages came from you in the last hour, so the form is taking a short break. That keeps spam out.",
+          tips: ["Send anything you want to add on WhatsApp.", "Or use the form again in an hour."],
+          code: "CONTACT-LIMIT",
+        },
+        429,
       )
     }
 
@@ -84,14 +91,11 @@ export async function POST(req: Request) {
     if (confirmed.status === "rejected") console.error("CONTACT_CONFIRMATION_FAILED:", confirmed.reason?.message)
 
     if (saved.status === "rejected" && emailed.status === "rejected") {
-      return NextResponse.json(
-        { error: "We couldn't send your message just now. Please message us on WhatsApp or email instead." },
-        { status: 503 },
-      )
+      return problemResponse(notSentProblem, 503)
     }
     return NextResponse.json({ ok: true })
   } catch (err) {
     console.error("CONTACT_ROUTE_ERROR:", err instanceof Error ? err.message : err)
-    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 })
+    return problemResponse(notSentProblem, 500)
   }
 }

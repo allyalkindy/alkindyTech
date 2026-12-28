@@ -5,6 +5,7 @@ const YOUTUBE_ID_PATTERNS = [
   /youtube\.com\/watch\?(?:.*&)?v=([a-zA-Z0-9_-]{11})/,
   /youtu\.be\/([a-zA-Z0-9_-]{11})/,
   /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+  /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,
   /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
 ]
 
@@ -17,7 +18,7 @@ export function extractYouTubeId(link: string): string | null {
 }
 
 export function isValidYouTubeUrl(link: string): boolean {
-  if (!/^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(link)) {
+  if (!/^(https?:\/\/)?(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i.test(link)) {
     return false
   }
   return extractYouTubeId(link) !== null

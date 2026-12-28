@@ -16,7 +16,9 @@
 //      controls that control this exact <audio> element.
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Loader2, Play, Pause, AlertCircle } from "lucide-react"
+import { Loader2, Play, Pause } from "lucide-react"
+import { ErrorPanel } from "@/components/site/error-panel"
+import { ProblemError, readProblem, toProblem, type Problem } from "@/lib/errors"
 
 interface VideoInfo {
   id: string
@@ -29,15 +31,34 @@ type Status = "idle" | "resolving" | "ready" | "error"
 
 function formatTime(seconds: number): string {
   if (!isFinite(seconds) || seconds < 0) return "0:00"
-  const mins = Math.floor(seconds / 60)
-  const secs = Math.floor(seconds % 60)
-  return `${mins}:${secs.toString().padStart(2, "0")}`
+  const hours = Math.floor(seconds / 3600)
+  const mins = Math.floor((seconds % 3600) / 60)
+  const secs = Math.floor(seconds % 60).toString().padStart(2, "0")
+  return hours ? `${hours}:${mins.toString().padStart(2, "0")}:${secs}` : `${mins}:${secs}`
+}
+
+const unreadable: Problem = {
+  kind: "broken",
+  title: "We couldn't get the sound",
+  detail: "YouTube didn't hand over the audio for this video. That can happen with private or age-restricted videos, and now and then for no clear reason.",
+  tips: ["Try again in a minute.", "Try another upload of the same thing."],
+  retry: true,
+  code: "LISTEN-READ",
+}
+
+const stopped: Problem = {
+  kind: "offline",
+  title: "The sound stopped",
+  detail: "YouTube's audio links only last a few hours, and this one may have run out. A weak connection does the same.",
+  tips: ["Press Load it again, then slide to where you were."],
+  retry: true,
+  code: "LISTEN-STOPPED",
 }
 
 export function YoutubeListener() {
   const [url, setUrl] = useState("")
   const [status, setStatus] = useState<Status>("idle")
-  const [errorMessage, setErrorMessage] = useState("")
+  const [problem, setProblem] = useState<Problem | null>(null)
   const [videoInfo, setVideoInfo] = useState<VideoInfo | null>(null)
 
   const [isPlaying, setIsPlaying] = useState(false)
@@ -49,12 +70,12 @@ export function YoutubeListener() {
 
   // --- Resolve the pasted link and start playback ---------------------
 
-  const handleResolve = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleResolve = useCallback(async (e?: React.FormEvent) => {
+    e?.preventDefault()
     if (!url.trim() || status === "resolving") return
 
     setStatus("resolving")
-    setErrorMessage("")
+    setProblem(null)
 
     try {
       const res = await fetch("/api/resolve", {
@@ -62,10 +83,10 @@ export function YoutubeListener() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: url.trim() }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => null)
 
       if (!res.ok) {
-        throw new Error(data?.error ?? "Couldn't resolve that link")
+        throw new ProblemError(readProblem(data, unreadable))
       }
 
       setVideoInfo(data)
@@ -73,7 +94,7 @@ export function YoutubeListener() {
       setDuration(data.duration ?? 0)
       setStatus("ready")
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Something went wrong")
+      setProblem(toProblem(err))
       setStatus("error")
     }
   }, [url, status])
@@ -218,11 +239,8 @@ export function YoutubeListener() {
         </button>
       </form>
 
-      {status === "error" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
-          <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
-          <p className="text-sm text-foreground">{errorMessage}</p>
-        </div>
+      {status === "error" && problem && (
+        <ErrorPanel problem={problem} onRetry={() => handleResolve()} retryLabel={problem === stopped ? "Load it again" : undefined} />
       )}
 
       {videoInfo && (
@@ -257,7 +275,7 @@ export function YoutubeListener() {
             onCanPlay={() => setIsBuffering(false)}
             onEnded={() => setIsPlaying(false)}
             onError={() => {
-              setErrorMessage("Playback failed. The link may have expired. Try pasting it again.")
+              setProblem(stopped)
               setStatus("error")
             }}
           />

@@ -3,12 +3,17 @@
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { CheckCircle2, Loader2 } from "lucide-react"
+import { ErrorPanel } from "@/components/site/error-panel"
+import { newsletterOfflineProblem, newsletterProblem, readProblem, type Problem } from "@/lib/errors"
 
 type Status = "idle" | "sending" | "sent"
 
 export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya kila wiki", preview }: { id?: string; heading?: string; preview?: { title: string; cover: { url: string } | null } }) {
   const [status, setStatus] = useState<Status>("idle")
+  // `error` is about the address itself; `problem` is about sending it.
   const [error, setError] = useState("")
+  const [problem, setProblem] = useState<Problem | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
   const openedAt = useRef(0)
   const doneRef = useRef<HTMLDivElement>(null)
 
@@ -25,10 +30,11 @@ export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya 
     const form = new FormData(e.currentTarget)
     const email = String(form.get("email") ?? "").trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      setError("Weka barua pepe sahihi.")
+      setError(email ? "Barua pepe hii haijakamilika. Mfano: jina@gmail.com" : "Andika barua pepe yako kwanza.")
       return
     }
     setError("")
+    setProblem(null)
     setStatus("sending")
     try {
       const res = await fetch("/api/newsletter", {
@@ -38,13 +44,13 @@ export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya 
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setError(body.error || "Kuna tatizo. Tafadhali jaribu tena.")
+        setProblem(readProblem(body, newsletterProblem))
         setStatus("idle")
         return
       }
       setStatus("sent")
     } catch {
-      setError("Hatukuweza kuwasiliana na seva. Angalia mtandao wako na ujaribu tena.")
+      setProblem(newsletterOfflineProblem)
       setStatus("idle")
     }
   }
@@ -67,7 +73,7 @@ export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya 
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
             Makala moja mpya kila wiki kwa barua pepe, kuhusu tovuti, teknolojia na biashara Tanzania. Hakuna spam, na unaweza kujiondoa wakati wowote.
           </p>
-          <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-3 sm:flex-row">
             <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
               <label>
                 Company <input name="company" tabIndex={-1} autoComplete="off" />
@@ -102,6 +108,11 @@ export function NewsletterForm({ id = "newsletter", heading = "Pata makala mpya 
             <p id={`${id}-error`} role="alert" className="mt-3 text-sm font-semibold text-foreground">
               {error}
             </p>
+          )}
+          {problem && (
+            <div className="mt-6">
+              <ErrorPanel problem={problem} onRetry={() => formRef.current?.requestSubmit()} retryLabel="Jaribu tena" lang="sw" />
+            </div>
           )}
         </>
       )}
