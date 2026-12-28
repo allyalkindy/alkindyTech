@@ -200,15 +200,28 @@ export function StudyNotesTool() {
       setProblem(null)
       setProgress(null)
       let best = -1
+      let drops = 0
       try {
         // A long video can need more than one request. Each carries on from the
         // parts that are saved, so keep going for as long as it is moving.
         for (;;) {
           let done = 0
-          const last = await requestNotes({ url: url.trim(), style, language }, (p) => {
-            done = p.done
-            setProgress(p)
-          })
+          let started = false
+          let last: StudyNotesEvent | null
+          try {
+            last = await requestNotes({ url: url.trim(), style, language }, (p) => {
+              started = true
+              done = p.done
+              setProgress(p)
+            })
+          } catch (err) {
+            // The connection dropped partway. The server carries on and saves its
+            // work, so ask again after a moment instead of giving up.
+            if (err instanceof ProblemError || !(started || best >= 0) || ++drops > 4) throw err
+            await new Promise((resolve) => setTimeout(resolve, 5000))
+            best = Math.min(best, done - 1)
+            continue
+          }
           if (last?.type === "result") return show(last.result, language)
           if (last?.type === "problem") throw new ProblemError(last.problem)
           if (done <= best) throw new ProblemError(notFinished)
