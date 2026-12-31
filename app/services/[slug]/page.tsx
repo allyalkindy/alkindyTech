@@ -9,8 +9,9 @@ import { Contact } from "@/components/site/contact"
 import { JsonLd } from "@/components/site/json-ld"
 import { PageHero } from "@/components/site/page-hero"
 import { scenes } from "@/components/site/scenes"
+import { SiteMaker } from "@/components/site/site-maker"
 import { Showcase } from "@/components/site/service-showcase"
-import { projects } from "@/lib/projects"
+import { projects, studyPath } from "@/lib/projects"
 import { breadcrumbs, ORG_ID, SITE_URL, withSocial } from "@/lib/seo"
 import { getServicePage, servicePages, servicePath } from "@/lib/service-pages"
 import { services } from "@/lib/services-data"
@@ -97,20 +98,26 @@ export default async function ServicePage({ params }: Params) {
             ))}
           </div>
 
+          {service.id === "websites" && (
+            <section aria-label="Try it with your own business" className="maker-on-paper mt-20 sm:mt-28">
+              <SiteMaker />
+            </section>
+          )}
+
           <section aria-labelledby="proof" className="mt-20 sm:mt-28">
-            <h2 id="proof" className={h2}>{built.length ? "Built by us, and live" : showcase.type === "tool" ? "Try one we made" : "What it could look like"}</h2>
+            <h2 id="proof" className={h2}>{built.length ? "Built by us" : showcase.type === "tool" ? "Try one we made" : "What it could look like"}</h2>
             {built.length ? (
               <ul className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
                 {built.map((p) => (
                   <li key={p.title}>
-                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block">
+                    <Link href={studyPath(p) ?? p.url} className="group block">
                       <span className="relative block aspect-[4/3] overflow-hidden rounded-[1.5rem]" style={{ background: p.colour }}>
                         <Image src={p.image.src} alt={`The ${p.title} website`} fill sizes="(min-width: 768px) 620px, 100vw" className="object-cover object-top" />
                       </span>
                       <span className="mt-5 flex items-center justify-between gap-4 font-serif text-3xl text-foreground">
-                        {p.title} <ArrowUpRight aria-hidden className="h-6 w-6 shrink-0" />
+                        {p.title} <ArrowRight aria-hidden className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" />
                       </span>
-                    </a>
+                    </Link>
                     <p className="mt-2 max-w-xl text-lg leading-relaxed text-muted-foreground">{p.description}</p>
                   </li>
                 ))}

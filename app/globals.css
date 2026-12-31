@@ -858,3 +858,62 @@ ol.reader-list { list-style: decimal; }
     scale: 0.96;
   }
 }
+
+/* ---- The website maker (site-maker.tsx) ---------------------------------- */
+/* Each little page is sized in cqw, so laptop and phone scale as pictures do. */
+.mk-stage { transition: background-color 0.5s; }
+.mk-stage-warm { background: #F0B79A; }
+.mk-stage-bold { background: #FFD23F; }
+.mk-stage-calm { background: #9CC7AD; }
+.mk-stage-night { background: #4A3B2C; }
+.mk-laptop {
+  position: absolute; left: 6%; top: 9%; width: 104%; aspect-ratio: 16 / 10.4; overflow: hidden;
+  container-type: inline-size; border: 0.7rem solid #0A0B10; border-radius: 1.6rem;
+  box-shadow: 0 40px 70px -40px rgba(10, 11, 16, 0.7);
+}
+.mk-handset {
+  position: absolute; right: 5%; bottom: -7%; width: 27%; aspect-ratio: 9 / 18.4; overflow: hidden;
+  container-type: inline-size; border: 0.45rem solid #0A0B10; border-radius: 1.75rem;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 30px 50px -20px rgba(10, 11, 16, 0.6);
+}
+@media (max-width: 1023px) {
+  .mk-laptop { width: 100%; border-width: 0.5rem; border-radius: 1.2rem; }
+  .mk-handset { width: 33%; border-width: 0.35rem; border-radius: 1.4rem; bottom: -4%; }
+}
+.mk { display: flex; flex-direction: column; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font-inter), sans-serif; transition: background-color 0.5s, color 0.5s; }
+.mk-warm { --bg: #FBF1E2; --ink: #3A1D12; --pop: #D9512C; --soft: #F3D3B5; --on: #fff; }
+.mk-bold { --bg: #2D3FE0; --ink: #fff; --pop: #FFD23F; --soft: #1B289C; --on: #0A0B10; }
+.mk-calm { --bg: #E6EFE8; --ink: #12352A; --pop: #4E9A72; --soft: #C5DBCB; --on: #fff; }
+.mk-night { --bg: #121318; --ink: #F4EDE2; --pop: #FFB35C; --soft: #2B2C36; --on: #121318; }
+.mk-bar { display: flex; align-items: center; gap: 3cqw; padding: 2.4cqw 4.5cqw; font-size: 1.55cqw; white-space: nowrap; }
+.mk-bar b { margin-right: auto; overflow: hidden; text-overflow: ellipsis; font-size: 1.15em; }
+.mk:not(.mk-phone) .mk-bar { padding-right: 13cqw; }
+.mk-body { position: relative; display: flex; flex: 1; min-height: 0; align-items: center; gap: 2cqw; padding: 0 4.5cqw 6cqw; }
+.mk-words { position: relative; z-index: 1; width: 47%; }
+.mk-name { font-family: var(--font-fraunces), serif; font-size: var(--fs); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+.mk-line { margin-top: 2.2cqw; max-width: 22em; font-size: 1.9cqw; line-height: 1.45; }
+.mk-button { display: inline-block; margin-top: 2.8cqw; padding: 1.25cqw 2.6cqw; border-radius: 99px; background: var(--pop); color: var(--on); font-size: 1.65cqw; font-weight: 600; }
+.mk-art { width: 46%; margin-left: auto; margin-right: 6cqw; }
+.mk-burger { width: 7cqw; height: 3.4cqw; border-block: 0.7cqw solid currentColor; }
+
+.mk-warm .mk-name { font-style: italic; }
+.mk-bold .mk-name { font-family: var(--font-inter), sans-serif; font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; }
+.mk-bold .mk-button, .mk-bold .mk-art { border-radius: 0; }
+.mk-calm:not(.mk-phone) .mk-body { flex-direction: column; justify-content: space-between; gap: 0; padding: 1cqw 26cqw 0 10cqw; text-align: center; }
+.mk-calm:not(.mk-phone) .mk-words { width: 100%; }
+.mk-calm .mk-line { margin-inline: auto; margin-top: 1.4cqw; }
+.mk-calm:not(.mk-phone) .mk-button { margin-top: 1.6cqw; }
+.mk-calm:not(.mk-phone) .mk-art { flex: 1; min-height: 0; width: auto; margin: 1.5cqw auto -4cqw; }
+.mk-night:not(.mk-phone) .mk-words { align-self: flex-end; width: 46%; padding-bottom: 5cqw; }
+.mk-night:not(.mk-phone) .mk-art { position: absolute; right: 9cqw; top: 1cqw; width: 41%; margin: 0; }
+
+.mk-phone .mk-bar { padding: 7cqw 7cqw 3cqw; font-size: 5.4cqw; }
+.mk-phone .mk-body { flex-direction: column; align-items: stretch; gap: 6cqw; padding: 5cqw 7cqw 0; }
+.mk-phone .mk-words { width: 100%; }
+.mk-phone .mk-line { margin-top: 4cqw; font-size: 5.6cqw; }
+.mk-phone .mk-button { margin-top: 6cqw; padding: 3.6cqw 7cqw; font-size: 5.4cqw; }
+.mk-phone .mk-art { width: 100%; margin: 0; }
+.mk-phone.mk-calm { text-align: center; }
+.mk-phone.mk-calm .mk-bar { text-align: left; }
+.mk-phone.mk-night .mk-art { order: -1; }
+.maker-on-paper > div { --background: 0 0% 100%; }

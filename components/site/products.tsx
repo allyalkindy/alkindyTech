@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react"
 import { solutions } from "@/lib/solutions"
 import { Heading } from "./heading"
 import { Morph } from "./morph"
+import { SiteMaker } from "./site-maker"
 import { MoreLink } from "./more-link"
 import { lightTools, toolColour } from "./scenes"
 import { LiveSticker } from "./live-sticker"
@@ -15,9 +16,12 @@ export function Products() {
     <section id="solutions" className="section-y">
       <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
         <Heading title="Try our work" accent="yourself.">
-          Free tools we built and run. No sign-up.
+          Start with your own website, then use the free tools we built. No sign-up.
         </Heading>
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:mt-16 lg:grid-cols-12">
+        <div className="mt-10 lg:mt-16">
+          <SiteMaker />
+        </div>
+        <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-5 sm:mt-5 lg:grid-cols-12">
           {solutions
             .filter((s) => s.status === "live")
             .map((s, i) => (

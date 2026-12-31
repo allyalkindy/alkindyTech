@@ -1,16 +1,23 @@
-import { ArrowUpRight } from "lucide-react"
-import { projects } from "@/lib/projects"
+import Link from "next/link"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
+import { projects, studyPath, type Project } from "@/lib/projects"
 import { Heading } from "./heading"
 import { MoreLink } from "./more-link"
 import { SiteShot } from "./site-shot"
 import { SwipeGuide } from "./swipe-guide"
+
+// Opens the project's own page, or the live site when it has no page.
+function Panel({ p, ...rest }: { p: Project; className: string; style: React.CSSProperties; children: React.ReactNode }) {
+  const page = studyPath(p)
+  return page ? <Link href={page} {...rest} /> : <a href={p.url} data-visit target="_blank" rel="noopener noreferrer" {...rest} />
+}
 
 export function Work() {
   return (
     <section id="work" className="section-y">
       <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
         <Heading title="Real products for real" accent="organisations.">
-          Every one of these is live. Open them and look around.
+          Websites and systems we designed and built. Open one to see how it works.
         </Heading>
 
         {/* Phones swipe through the panels. On desktop each one holds still while its
@@ -22,11 +29,8 @@ export function Work() {
               className="w-[86vw] max-w-[30rem] shrink-0 snap-center lg:sticky lg:w-auto lg:max-w-none"
               style={{ top: `${6 + i * 0.75}rem` }}
             >
-              <a
-                href={p.url}
-                data-visit
-                target="_blank"
-                rel="noopener noreferrer"
+              <Panel
+                p={p}
                 style={{ background: p.colour, color: p.ink === "light" ? "#fff" : "#0A0B10" }}
                 className="group flex h-full flex-col overflow-hidden rounded-[2rem] shadow-[0_-18px_50px_-20px_rgba(0,0,0,0.7)] focus-visible:outline-offset-4 lg:grid lg:h-[clamp(27rem,calc(100svh-10rem),33rem)] lg:grid-cols-[1fr_1.75fr] lg:rounded-[2.5rem]"
               >
@@ -40,8 +44,12 @@ export function Work() {
                   </span>
                   <span className="mt-4 block leading-relaxed lg:text-lg">{p.description}</span>
                   <span className="mt-6 inline-flex items-center gap-2 font-semibold lg:mt-auto">
-                    <span className="underline decoration-2 underline-offset-[6px]">{new URL(p.url).hostname.replace("www.", "")}</span>
-                    <ArrowUpRight aria-hidden className="h-5 w-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                    <span className="underline decoration-2 underline-offset-[6px]">{p.study ? "See the project" : new URL(p.url).hostname.replace("www.", "")}</span>
+                    {p.study ? (
+                      <ArrowRight aria-hidden className="h-5 w-5 transition-transform group-hover:translate-x-1.5" />
+                    ) : (
+                      <ArrowUpRight aria-hidden className="h-5 w-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                    )}
                   </span>
                 </span>
                 {/* The screenshot runs off the edge of the panel. */}
@@ -50,7 +58,7 @@ export function Work() {
                     <SiteShot src={p.image} alt={`${p.title} website`} sizes="(min-width: 1024px) 860px, 86vw" />
                   </span>
                 </span>
-              </a>
+              </Panel>
             </li>
           ))}
         </ol>
