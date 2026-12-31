@@ -2,15 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import {
-  UploadCloud,
-  Loader2,
-  Download,
-  Gauge,
-  FileAudio,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react"
+import { Loader2, Download, Gauge, FileAudio, ArrowRight } from "lucide-react"
+import { DropZone, StepTitle } from "../tool-parts"
 import { ErrorPanel } from "@/components/site/error-panel"
 import { bigFileProblem, damagedFileProblem, wrongFileProblem, type Problem } from "@/lib/errors"
 import { WaveformPlayer } from "./waveform-player"
@@ -30,7 +23,6 @@ import {
 } from "./constants"
 
 export function AudioCompressor() {
-  const [isDragging, setIsDragging] = useState(false)
   const [problem, setProblem] = useState<Problem | null>(null)
   const [isDecoding, setIsDecoding] = useState(false)
   const [audio, setAudio] = useState<DecodedAudio | null>(null)
@@ -209,12 +201,7 @@ export function AudioCompressor() {
       {problem && <ErrorPanel problem={problem} onRetry={handleCompress} />}
       {/* Step 1 — Upload */}
       <div>
-        <div className="flex items-center gap-3 mb-4">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold shrink-0">
-            1
-          </span>
-          <h2 className="font-serif text-xl text-foreground">Upload your audio</h2>
-        </div>
+        <StepTitle n={1}>Upload your audio</StepTitle>
 
         <input
           ref={fileInputRef}
@@ -232,7 +219,7 @@ export function AudioCompressor() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-foreground truncate">{audio.fileName}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {formatBytes(audio.originalBytes)} · {formatDuration(audio.duration)} ·{" "}
                   {audio.channels === 2 ? "Stereo" : "Mono"} · {audio.sampleRate.toLocaleString()} Hz
                 </p>
@@ -240,7 +227,7 @@ export function AudioCompressor() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="text-xs font-semibold text-primary hover:underline shrink-0"
+                className="min-h-11 text-base font-semibold text-primary hover:underline shrink-0"
               >
                 Replace
               </button>
@@ -248,59 +235,26 @@ export function AudioCompressor() {
             <WaveformPlayer src={audio.originalUrl} peaks={audio.peaks} accent="muted" />
           </div>
         ) : (
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => fileInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click()
-            }}
-            onDragOver={(e) => {
-              e.preventDefault()
-              setIsDragging(true)
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault()
-              setIsDragging(false)
-              handleFile(e.dataTransfer.files?.[0])
-            }}
-            className={`flex flex-col items-center justify-center text-center gap-3 rounded-2xl border-2 border-dashed p-12 cursor-pointer transition-colors ${
-              isDragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-muted/40"
-            }`}
-          >
-            {isDecoding ? (
-              <Loader2 className="w-6 h-6 text-primary animate-spin" />
-            ) : (
-              <UploadCloud className="w-6 h-6 text-primary" />
-            )}
-            <div>
-              <p className="text-sm font-semibold text-foreground">
-                {isDecoding ? "Reading your audio…" : "Drag & drop your audio file"}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                or click to browse · MP3, WAV, M4A, OGG, FLAC up to {formatBytes(MAX_FILE_BYTES)}
-              </p>
-            </div>
-          </div>
+          <DropZone
+            title="Drop your audio here"
+            hint={`or tap to choose it. MP3, WAV, M4A, OGG or FLAC, up to ${formatBytes(MAX_FILE_BYTES).replace(".0", "")}.`}
+            busy={isDecoding && "Reading your audio…"}
+            onPick={() => fileInputRef.current?.click()}
+            onFile={handleFile}
+          />
         )}
       </div>
 
       {/* Step 2 — Quality */}
       <div className={audio ? "" : "opacity-40 pointer-events-none"}>
-        <div className="flex items-center gap-3 mb-4">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold shrink-0">
-            2
-          </span>
-          <h2 className="font-serif text-xl text-foreground">Choose your quality</h2>
-        </div>
+        <StepTitle n={2}>Choose your quality</StepTitle>
 
         <div className="flex flex-wrap gap-2 mb-5">
           {BITRATE_PRESETS.map((preset) => (
             <button
               key={preset.kbps}
               onClick={() => setBitrate(preset.kbps)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+              className={`min-h-11 px-3.5 rounded-full text-sm font-semibold border transition-colors ${
                 bitrate === preset.kbps
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
@@ -314,8 +268,8 @@ export function AudioCompressor() {
 
         <div className="flex items-center gap-1.5 mb-2">
           <Gauge className="w-3.5 h-3.5 text-primary" />
-          <span className="text-xs font-semibold text-foreground">Bitrate</span>
-          <span className="text-xs text-muted-foreground ml-auto">{bitrate} kbps</span>
+          <span className="text-sm font-semibold text-foreground">Bitrate</span>
+          <span className="text-sm text-muted-foreground ml-auto">{bitrate} kbps</span>
         </div>
         <input
           type="range"
@@ -343,17 +297,12 @@ export function AudioCompressor() {
 
       {/* Step 3 — Compress & download */}
       <div className={audio ? "" : "opacity-40 pointer-events-none"}>
-        <div className="flex items-center gap-3 mb-4">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold shrink-0">
-            3
-          </span>
-          <h2 className="font-serif text-xl text-foreground">Compress &amp; compare</h2>
-        </div>
+        <StepTitle n={3}>Compress &amp; compare</StepTitle>
 
         <button
           onClick={handleCompress}
           disabled={!audio || isEncoding}
-          className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isEncoding ? (
             <>
@@ -362,8 +311,7 @@ export function AudioCompressor() {
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4" />
-              Compress Audio
+              Compress audio
             </>
           )}
         </button>
@@ -379,32 +327,24 @@ export function AudioCompressor() {
 
         {compressed && audio && (
           <div className="mt-8 space-y-6">
-            <div className="grid sm:grid-cols-3 gap-4">
-              <div className="rounded-xl border border-border p-4 text-center">
-                <p className="text-xs text-muted-foreground mb-1">Original</p>
-                <p className="font-serif text-2xl text-foreground">{formatBytes(audio.originalBytes)}</p>
-              </div>
-              <div className="rounded-xl border border-border p-4 text-center flex flex-col items-center justify-center">
-                <ArrowRight className="w-4 h-4 text-muted-foreground" />
-              </div>
-              <div className="rounded-xl border border-primary/40 bg-primary/5 p-4 text-center">
-                <p className="text-xs text-primary mb-1">Compressed</p>
-                <p className="font-serif text-2xl text-primary">{formatBytes(compressed.bytes)}</p>
-              </div>
+            <div role="status">
+              <p className="flex flex-wrap items-center gap-x-4 font-serif text-4xl leading-tight sm:text-5xl">
+                <span className="text-muted-foreground">{formatBytes(audio.originalBytes)}</span>
+                <ArrowRight aria-label="is now" className="h-7 w-7" />
+                <span>{formatBytes(compressed.bytes)}</span>
+              </p>
+              <p className="mt-2 text-lg text-muted-foreground">
+                {Math.round(actualReduction * 100)}% smaller at {compressed.kbps} kbps. Listen to both before you download.
+              </p>
             </div>
-
-            <p className="text-center text-sm text-muted-foreground">
-              <span className="font-semibold text-moss">{Math.round(actualReduction * 100)}% smaller</span> at{" "}
-              {compressed.kbps} kbps. Have a listen below before you download.
-            </p>
 
             <div className="space-y-4">
               <div>
-                <p className="text-xs font-semibold tracking-wide uppercase text-muted-foreground mb-2">Original</p>
+                <p className="text-sm font-semibold text-muted-foreground mb-2">Original</p>
                 <WaveformPlayer src={audio.originalUrl} peaks={audio.peaks} accent="muted" />
               </div>
               <div>
-                <p className="text-xs font-semibold tracking-wide uppercase text-primary mb-2">Compressed</p>
+                <p className="text-sm font-semibold text-primary mb-2">Compressed</p>
                 <WaveformPlayer src={compressed.url} peaks={compressed.peaks} accent="primary" />
               </div>
             </div>
@@ -415,14 +355,14 @@ export function AudioCompressor() {
                 className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity"
               >
                 <Download className="w-4 h-4" />
-                Download Compressed MP3
+                Download the smaller MP3
               </button>
             </div>
           </div>
         )}
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground">
         Everything happens in your browser. Nothing is uploaded anywhere.
       </p>
     </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { withSocial } from "@/lib/seo";
 import Link from "next/link";
-import { ArrowLeft, Upload, Gauge, Download } from "lucide-react";
+import { ArrowLeft, Upload } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { AudioCompressor } from "@/components/solutions/audio-compressor";
@@ -22,9 +22,9 @@ export const metadata: Metadata = withSocial({
 });
 
 const steps = [
-  { icon: Upload, title: "Upload", description: "Drop in your audio: MP3, WAV, M4A, OGG, or FLAC" },
-  { icon: Gauge, title: "Choose Quality", description: "Pick a bitrate and see the estimated size instantly" },
-  { icon: Download, title: "Compare & Download", description: "Listen to both, then download the compressed MP3" },
+  { title: "Upload", description: "Drop in your audio: MP3, WAV, M4A, OGG, or FLAC" },
+  { title: "Choose the quality", description: "Pick a bitrate and see the estimated size instantly" },
+  { title: "Compare and download", description: "Listen to both, then download the compressed MP3" },
 ];
 
 export default function AudioCompressorPage() {
@@ -42,7 +42,7 @@ export default function AudioCompressorPage() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-6 min-h-11"
           >
             <ArrowLeft className="w-4 h-4" />
-            All Solutions
+            All solutions
           </Link>
 
           <div className="grid items-center gap-12 lg:grid-cols-[1.5fr_1fr]">

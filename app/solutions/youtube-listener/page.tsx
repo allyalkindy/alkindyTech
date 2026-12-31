@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { withSocial } from "@/lib/seo";
 import Link from "next/link";
-import { ArrowLeft, Link2, Radio, Lock } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { YoutubeListener } from "@/components/solutions/youtube-listener";
@@ -24,9 +24,9 @@ export const metadata: Metadata = withSocial({
 });
 
 const steps = [
-  { icon: Link2, title: "Paste a Link", description: "Any standard YouTube video URL" },
-  { icon: Radio, title: "Stream the Audio", description: "Fetched in small chunks, not one big download" },
-  { icon: Lock, title: "Lock & Listen", description: "Play, pause, and seek from your lock screen" },
+  { title: "Paste a link", description: "Any standard YouTube video URL" },
+  { title: "Stream the audio", description: "Fetched in small chunks, not one big download" },
+  { title: "Lock and listen", description: "Play, pause, and seek from your lock screen" },
 ];
 
 export default function YoutubeListenerPage() {
@@ -44,7 +44,7 @@ export default function YoutubeListenerPage() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-6 min-h-11"
           >
             <ArrowLeft className="w-4 h-4" />
-            All Solutions
+            All solutions
           </Link>
 
           <div className="grid items-center gap-12 lg:grid-cols-[1.5fr_1fr]">
@@ -76,7 +76,7 @@ export default function YoutubeListenerPage() {
         <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
           <ToolSteps steps={steps} />
 
-          <p className="text-center text-xs text-muted-foreground mt-10 max-w-lg mx-auto">
+          <p className="text-center text-sm text-muted-foreground mt-10 max-w-lg mx-auto">
             For personal and educational use only. Not intended for public or commercial
             redistribution of copyrighted content.
           </p>

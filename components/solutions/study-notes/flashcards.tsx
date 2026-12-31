@@ -86,8 +86,8 @@ export function Flashcards({ data, storageKey }: Props) {
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-professional p-5 sm:p-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
-        <span className="uppercase tracking-widest">Mastery {score}%</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-muted-foreground">
+        <span>Mastery {score}%</span>
         {streak > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-primary">
             <Flame className="w-3.5 h-3.5" /> {streak} day streak
@@ -100,7 +100,7 @@ export function Flashcards({ data, storageKey }: Props) {
 
       {card ? (
         <>
-          <p className="text-center text-xs text-muted-foreground tabular-nums">
+          <p className="text-center text-sm text-muted-foreground tabular-nums">
             {done} of {total} done
           </p>
           <button
@@ -120,15 +120,15 @@ export function Flashcards({ data, storageKey }: Props) {
                 aria-hidden={flipped}
                 className="[grid-area:1/1] flex flex-col items-center justify-center gap-4 rounded-2xl border border-border bg-background p-6 [backface-visibility:hidden]"
               >
-                <span className="text-xs font-bold uppercase tracking-widest text-primary">{card.kind}</span>
+                <span className="text-sm font-bold text-primary">{card.kind}</span>
                 <span className="font-serif text-xl sm:text-2xl leading-snug text-foreground">{card.front}</span>
-                <span className="text-xs text-muted-foreground">Tap to reveal</span>
+                <span className="text-sm text-muted-foreground">Tap to reveal</span>
               </span>
               <span
                 aria-hidden={!flipped}
                 className="[grid-area:1/1] flex flex-col items-center justify-center gap-4 rounded-2xl border border-moss/30 bg-moss/10 p-6 [backface-visibility:hidden] [transform:rotateY(180deg)]"
               >
-                <span className="text-xs font-bold uppercase tracking-widest text-moss">Answer</span>
+                <span className="text-sm font-bold text-moss">Answer</span>
                 <span className="text-base sm:text-lg leading-relaxed text-foreground">{card.back}</span>
               </span>
             </span>
@@ -148,7 +148,7 @@ export function Flashcards({ data, storageKey }: Props) {
               Show answer
             </button>
           )}
-          <p className="hidden lg:block text-center text-xs text-muted-foreground">
+          <p className="hidden lg:block text-center text-sm text-muted-foreground">
             Space to flip · 1 for Again · 2 for Got it
           </p>
         </>

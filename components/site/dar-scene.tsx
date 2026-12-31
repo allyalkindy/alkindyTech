@@ -183,6 +183,19 @@ export function DarScene({ className = "", label = "Right now in Dar es Salaam",
   )
 }
 
+/** A whole screen of waterfront, with something to do up in the sky. */
+export function DarStage({ children }: { children: React.ReactNode }) {
+  const { hour, phase } = useDar()
+  return (
+    <div data-phase={phase} className="dar dar-sky dar-stage relative isolate flex min-h-svh flex-col overflow-hidden">
+      {children}
+      <div className="relative -z-10 mt-auto h-[17rem] shrink-0 sm:h-[24rem] lg:absolute lg:inset-x-0 lg:bottom-0 lg:h-[62svh]">
+        <Drawing phase={phase} hour={hour} />
+      </div>
+    </div>
+  )
+}
+
 /** The end of every page: links in the sky, the city under them, the quay below. */
 export function DarFooter({ links, quay, at }: { links: React.ReactNode; quay: React.ReactNode; at?: Phase }) {
   const { now, hour, phase } = useDar(at)

@@ -128,8 +128,8 @@ export function Quiz({ data, storageKey }: { data: StudyNotesResponse; storageKe
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-professional p-5 sm:p-8 space-y-5">
-      <div className="flex items-center justify-between gap-3 text-xs font-semibold text-muted-foreground">
-        <span className="uppercase tracking-widest tabular-nums">
+      <div className="flex items-center justify-between gap-3 text-sm font-semibold text-muted-foreground">
+        <span className="tabular-nums">
           Question {index + 1} of {questions.length}
         </span>
         {combo >= 2 && (
@@ -164,7 +164,7 @@ export function Quiz({ data, storageKey }: { data: StudyNotesResponse; storageKe
                       : "border-border hover:border-primary/50 hover:bg-primary/[0.05]"
               }`}
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-xs text-muted-foreground">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-sm text-muted-foreground">
                 {i + 1}
               </span>
               <span className="flex-1">{option}</span>

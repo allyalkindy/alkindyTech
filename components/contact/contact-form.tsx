@@ -16,10 +16,10 @@ function Field({ id, label, hint, error, optional, children }: { id: string; lab
     <div>
       <label htmlFor={id} className="mb-2 flex items-baseline justify-between text-sm font-semibold text-foreground">
         {label}
-        <span className="text-xs font-normal text-muted-foreground">{optional ? "Optional" : "Required"}</span>
+        <span className="text-sm font-normal text-muted-foreground">{optional ? "Optional" : "Required"}</span>
       </label>
       {children}
-      {hint && !error && <p id={`${id}-note`} className="mt-1.5 text-xs text-muted-foreground">{hint}</p>}
+      {hint && !error && <p id={`${id}-note`} className="mt-1.5 text-sm text-muted-foreground">{hint}</p>}
       {error && <p id={`${id}-note`} className="mt-1.5 text-sm text-destructive">{error}</p>}
     </div>
   )
@@ -136,7 +136,7 @@ export function ContactForm() {
       <fieldset aria-describedby={describe("service")}>
         <legend className="mb-2 flex w-full items-baseline justify-between text-sm font-semibold text-foreground">
           What do you need?
-          <span className="text-xs font-normal text-muted-foreground">Required</span>
+          <span className="text-sm font-normal text-muted-foreground">Required</span>
         </legend>
         <div className="flex flex-wrap gap-2.5">
           {(Object.entries(CONTACT_SERVICES) as [ContactService, string][]).map(([value, label]) => (
@@ -185,7 +185,7 @@ export function ContactForm() {
           </>
         )}
       </button>
-      <p className="text-xs text-muted-foreground">We use your details only to reply to you.</p>
+      <p className="text-sm text-muted-foreground">We use your details only to reply to you.</p>
     </form>
   )
 }

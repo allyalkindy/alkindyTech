@@ -1,12 +1,14 @@
 "use client"
 
-import { useState } from "react"
-import { CheckCircle2, Loader2 } from "lucide-react"
+import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
+import { Loader2 } from "lucide-react"
 import { ErrorPanel } from "@/components/site/error-panel"
+import { LetterSheet, letterButton, letterText, letterTitle } from "./letter"
 import { newsletterOfflineProblem, newsletterProblem, ProblemError, readProblem, type Problem } from "@/lib/errors"
 
 const copy = {
-  unsubscribe: { title: "Jiondoe kwenye jarida", body: "Bonyeza kitufe ili kuacha kupokea makala za kindyTech.", button: "Jiondoe", done: "Umeondolewa. Hutapokea barua pepe zaidi kutoka kwetu." },
+  unsubscribe: { title: "Unataka kujiondoa?", body: "Ukijiondoa, hatutakutumia makala tena kwa barua pepe.", button: "Ndiyo, niondoe", done: "Umeondolewa", doneBody: "Hatutakutumia barua pepe tena. Ukibadili mawazo, unaweza kujiunga tena kwenye blogu." },
 } as const
 
 // A button, not an automatic action, so email scanners that open every link
@@ -15,6 +17,11 @@ export function NewsletterAction({ action, token }: { action: "unsubscribe"; tok
   const [state, setState] = useState<"idle" | "busy" | "done">("idle")
   const [problem, setProblem] = useState<Problem | null>(null)
   const c = copy[action]
+  const doneRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (state === "done") doneRef.current?.focus()
+  }, [state])
 
   async function run() {
     setState("busy")
@@ -32,21 +39,22 @@ export function NewsletterAction({ action, token }: { action: "unsubscribe"; tok
 
   if (state === "done") {
     return (
-      <div role="status" className="flex items-start gap-3">
-        <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-moss" />
-        <p className="text-foreground">{c.done}</p>
-      </div>
+      <LetterSheet art="returned">
+        <h1 ref={doneRef} tabIndex={-1} className={`${letterTitle} !outline-none`}>{c.done}</h1>
+        <p className={letterText}>{c.doneBody}</p>
+        <Link href="/blog" className={letterButton}>Rudi kwenye blogu</Link>
+      </LetterSheet>
     )
   }
   return (
-    <div>
-      <h1 className="font-serif text-4xl text-foreground sm:text-5xl">{c.title}</h1>
-      <p className="mt-4 text-muted-foreground">{c.body}</p>
-      <button onClick={run} disabled={state === "busy"} className="magnet mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-moss px-8 py-3 font-semibold text-moss-foreground hover:opacity-90 disabled:opacity-60">
-        {state === "busy" && <Loader2 className="h-4 w-4 animate-spin" />}
+    <LetterSheet art="arrived">
+      <h1 className={letterTitle}>{c.title}</h1>
+      <p className={letterText}>{c.body}</p>
+      <button onClick={run} disabled={state === "busy"} className={letterButton}>
+        {state === "busy" && <Loader2 aria-hidden className="h-5 w-5 animate-spin" />}
         {c.button}
       </button>
       {problem && <div className="mt-6"><ErrorPanel problem={problem} onRetry={run} retryLabel="Jaribu tena" lang="sw" /></div>}
-    </div>
+    </LetterSheet>
   )
 }

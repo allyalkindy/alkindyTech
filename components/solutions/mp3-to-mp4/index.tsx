@@ -2,18 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+import { DropZone, StepTitle } from "../tool-parts"
 import { ErrorPanel } from "@/components/site/error-panel"
 import { bigFileProblem, damagedFileProblem, spokenDuration, wrongFileProblem, type Problem } from "@/lib/errors"
-import {
-  UploadCloud,
-  ImagePlus,
-  Loader2,
-  Download,
-  FileAudio,
-  Sparkles,
-  X,
-  Clapperboard,
-} from "lucide-react"
+import { Loader2, Download, FileAudio, X, Clapperboard } from "lucide-react"
 import { WaveformPlayer } from "@/components/solutions/audio-compressor/waveform-player"
 import { computeWaveformPeaks, formatBytes, formatDuration } from "@/components/solutions/audio-compressor/audio-utils"
 import {
@@ -66,8 +58,6 @@ export function Mp3ToMp4() {
   const [aspectRatio, setAspectRatio] = useState<AspectRatioId>(DEFAULT_ASPECT_RATIO)
   const [isDecoding, setIsDecoding] = useState(false)
   const [problem, setProblem] = useState<Problem | null>(null)
-  const [isDraggingAudio, setIsDraggingAudio] = useState(false)
-  const [isDraggingImage, setIsDraggingImage] = useState(false)
   const [engineState, setEngineState] = useState<EngineState>("idle")
   const [engineLoadProgress, setEngineLoadProgress] = useState(0)
   const [isGenerating, setIsGenerating] = useState(false)
@@ -372,12 +362,7 @@ export function Mp3ToMp4() {
       {problem && <ErrorPanel problem={problem} onRetry={handleGenerate} />}
       {/* Step 1 — Audio */}
       <div>
-        <div className="flex items-center gap-3 mb-4">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold shrink-0">
-            1
-          </span>
-          <h2 className="font-serif text-xl text-foreground">Upload your audio</h2>
-        </div>
+        <StepTitle n={1}>Upload your audio</StepTitle>
 
         <input
           ref={audioInputRef}
@@ -395,14 +380,14 @@ export function Mp3ToMp4() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-foreground truncate">{audio.file.name}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {formatBytes(audio.file.size)} · {formatDuration(audio.duration)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => audioInputRef.current?.click()}
-                className="text-xs font-semibold text-primary hover:underline shrink-0"
+                className="min-h-11 text-base font-semibold text-primary hover:underline shrink-0"
               >
                 Replace
               </button>
@@ -410,53 +395,19 @@ export function Mp3ToMp4() {
             <WaveformPlayer src={audio.url} peaks={audio.peaks} accent="muted" />
           </div>
         ) : (
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => audioInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") audioInputRef.current?.click()
-            }}
-            onDragOver={(e) => {
-              e.preventDefault()
-              setIsDraggingAudio(true)
-            }}
-            onDragLeave={() => setIsDraggingAudio(false)}
-            onDrop={(e) => {
-              e.preventDefault()
-              setIsDraggingAudio(false)
-              handleAudioFile(e.dataTransfer.files?.[0])
-            }}
-            className={`flex flex-col items-center justify-center text-center gap-3 rounded-2xl border-2 border-dashed p-10 cursor-pointer transition-colors ${
-              isDraggingAudio ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-muted/40"
-            }`}
-          >
-            {isDecoding ? (
-              <Loader2 className="w-6 h-6 text-primary animate-spin" />
-            ) : (
-              <UploadCloud className="w-6 h-6 text-primary" />
-            )}
-            <div>
-              <p className="text-sm font-semibold text-foreground">
-                {isDecoding ? "Reading your audio…" : "Drag & drop your audio file"}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                or click to browse · MP3, WAV, M4A, OGG, FLAC · up to {formatBytes(MAX_AUDIO_BYTES)},{" "}
-                {Math.round(MAX_DURATION_SECONDS / 3600)} hours
-              </p>
-            </div>
-          </div>
+          <DropZone
+            title="Drop your audio here"
+            hint={`or tap to choose it. MP3, WAV, M4A, OGG or FLAC, up to ${formatBytes(MAX_AUDIO_BYTES).replace(".0", "")} and ${Math.round(MAX_DURATION_SECONDS / 3600)} hours.`}
+            busy={isDecoding && "Reading your audio…"}
+            onPick={() => audioInputRef.current?.click()}
+            onFile={handleAudioFile}
+          />
         )}
       </div>
 
       {/* Step 2 — Image */}
       <div>
-        <div className="flex items-center gap-3 mb-4">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold shrink-0">
-            2
-          </span>
-          <h2 className="font-serif text-xl text-foreground">Upload a background image</h2>
-        </div>
+        <StepTitle n={2}>Upload a background image</StepTitle>
 
         <input
           ref={imageInputRef}
@@ -472,12 +423,12 @@ export function Mp3ToMp4() {
             <img src={image.url} alt="Background preview" className="w-20 h-20 rounded-xl object-cover shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-foreground truncate">{image.file.name}</p>
-              <p className="text-xs text-muted-foreground">{formatBytes(image.file.size)}</p>
+              <p className="text-sm text-muted-foreground">{formatBytes(image.file.size)}</p>
             </div>
             <button
               type="button"
               onClick={() => imageInputRef.current?.click()}
-              className="text-xs font-semibold text-primary hover:underline shrink-0"
+              className="min-h-11 text-base font-semibold text-primary hover:underline shrink-0"
             >
               Replace
             </button>
@@ -495,46 +446,18 @@ export function Mp3ToMp4() {
             </button>
           </div>
         ) : (
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => imageInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") imageInputRef.current?.click()
-            }}
-            onDragOver={(e) => {
-              e.preventDefault()
-              setIsDraggingImage(true)
-            }}
-            onDragLeave={() => setIsDraggingImage(false)}
-            onDrop={(e) => {
-              e.preventDefault()
-              setIsDraggingImage(false)
-              handleImageFile(e.dataTransfer.files?.[0])
-            }}
-            className={`flex flex-col items-center justify-center text-center gap-3 rounded-2xl border-2 border-dashed p-10 cursor-pointer transition-colors ${
-              isDraggingImage ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-muted/40"
-            }`}
-          >
-            <ImagePlus className="w-6 h-6 text-primary" />
-            <div>
-              <p className="text-sm font-semibold text-foreground">Drag &amp; drop your background image</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                or click to browse · PNG, JPG, WEBP up to {formatBytes(MAX_IMAGE_BYTES)}
-              </p>
-            </div>
-          </div>
+          <DropZone
+            title="Drop your picture here"
+            hint={`or tap to choose it. PNG, JPG or WEBP, up to ${formatBytes(MAX_IMAGE_BYTES).replace(".0", "")}.`}
+            onPick={() => imageInputRef.current?.click()}
+            onFile={handleImageFile}
+          />
         )}
       </div>
 
       {/* Step 3 — Format */}
       <div className={audio && image ? "" : "opacity-40 pointer-events-none"}>
-        <div className="flex items-center gap-3 mb-4">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold shrink-0">
-            3
-          </span>
-          <h2 className="font-serif text-xl text-foreground">Choose a format</h2>
-        </div>
+        <StepTitle n={3}>Choose a format</StepTitle>
         <div className="flex flex-wrap gap-3">
           {ASPECT_RATIOS.map((preset) => (
             <button
@@ -549,7 +472,7 @@ export function Mp3ToMp4() {
               <span className={`block text-sm font-semibold ${aspectRatio === preset.id ? "text-primary" : "text-foreground"}`}>
                 {preset.label}
               </span>
-              <span className="block text-xs text-muted-foreground">{preset.sub}</span>
+              <span className="block text-sm text-muted-foreground">{preset.sub}</span>
             </button>
           ))}
         </div>
@@ -557,17 +480,12 @@ export function Mp3ToMp4() {
 
       {/* Step 4 — Generate & download */}
       <div className={audio && image ? "" : "opacity-40 pointer-events-none"}>
-        <div className="flex items-center gap-3 mb-4">
-          <span className="flex items-center justify-center w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold shrink-0">
-            4
-          </span>
-          <h2 className="font-serif text-xl text-foreground">Generate your video</h2>
-        </div>
+        <StepTitle n={4}>Make your video</StepTitle>
 
         <button
           onClick={handleGenerate}
           disabled={!canGenerate}
-          className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isGenerating ? (
             <>
@@ -578,8 +496,7 @@ export function Mp3ToMp4() {
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4" />
-              Generate Video
+              Make the video
             </>
           )}
         </button>
@@ -595,19 +512,19 @@ export function Mp3ToMp4() {
               />
             </div>
             {engineState === "ready" && generateEtaMs !== null && (
-              <p className="text-xs text-muted-foreground mt-2">{formatEta(generateEtaMs)}</p>
+              <p className="text-sm text-muted-foreground mt-2">{formatEta(generateEtaMs)}</p>
             )}
           </>
         )}
 
         {!isGenerating && engineState === "loading" && (
-          <p className="text-xs text-muted-foreground mt-3">
+          <p className="text-sm text-muted-foreground mt-3">
             Warming up the video engine in the background ({Math.round(engineLoadProgress * 100)}%).
-            It should be ready before you press Generate.
+            It should be ready before you press the button.
           </p>
         )}
         {!isGenerating && engineState === "idle" && (
-          <p className="text-xs text-muted-foreground mt-3">
+          <p className="text-sm text-muted-foreground mt-3">
             The first video may take a few extra seconds to load the video engine.
           </p>
         )}
@@ -619,7 +536,7 @@ export function Mp3ToMp4() {
                 <Clapperboard className="w-5 h-5 text-primary" />
                 <div>
                   <p className="text-sm font-semibold text-foreground">Video ready</p>
-                  <p className="text-xs text-muted-foreground">{formatBytes(result.bytes)}</p>
+                  <p className="text-sm text-muted-foreground">{formatBytes(result.bytes)}</p>
                 </div>
               </div>
             </div>
@@ -643,7 +560,7 @@ export function Mp3ToMp4() {
         )}
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground">
         Everything happens in your browser. Nothing is uploaded anywhere.
       </p>
     </div>

@@ -1,55 +1,42 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { Navigation } from "@/components/sections/navigation";
-import { Footer } from "@/components/sections/footer";
-import { Sparkles, ArrowUpRight } from "lucide-react";
+import type { Metadata } from "next"
+import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
+import { Navigation } from "@/components/sections/navigation"
+import { Footer } from "@/components/sections/footer"
+import { PageHero } from "@/components/site/page-hero"
+import { ToolScene, toolColour } from "@/components/site/scenes"
 
 export const metadata: Metadata = {
   title: "AskDit",
-  description: "AskDit is an in-progress AI assistant project. Details coming soon.",
+  description: "AskDit is an AI assistant we are still building.",
   robots: { index: false, follow: false },
-};
+}
 
 export default function AskDitPage() {
   return (
     <main id="main" className="min-h-screen">
       <Navigation />
-
-      <section className="relative min-h-[75vh] flex items-center justify-center pt-24 overflow-hidden">
-        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full glow-primary" />
-
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-2xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 mb-8 px-4 py-2 rounded-full border border-border bg-card">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-xs font-semibold tracking-[0.2em] uppercase text-muted-foreground">
-                AskDit
-              </span>
-            </div>
-
-            <h1 className="font-serif text-4xl sm:text-5xl text-foreground leading-[1.1] mb-6">
-              This one&apos;s still
-              <br />
-              <span className="italic text-primary underline-swipe">in the workshop.</span>
-            </h1>
-
-            <p className="text-lg text-muted-foreground max-w-lg mx-auto mb-10 leading-relaxed">
-              AskDit is a project in active development. Check back soon, or reach out if
-              you'd like to hear more about it in the meantime.
-            </p>
-
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity"
-            >
-              Get in Touch
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
+      <PageHero
+        title="AskDit is"
+        accent="still being built."
+        back={{ href: "/solutions", label: "All solutions" }}
+        art={
+          <div className="rounded-[2rem] p-8 sm:p-12" style={{ background: toolColour.askdit }}>
+            <ToolScene slug="askdit" />
           </div>
-        </div>
-      </section>
-
+        }
+      >
+        It&apos;s an AI assistant, and it isn&apos;t ready to try yet. Our other tools are finished and free to use.
+      </PageHero>
+      <div className="container mx-auto flex max-w-[84rem] flex-wrap items-center gap-x-7 gap-y-3 px-4 pb-20 sm:px-6 sm:pb-28">
+        <Link href="/solutions" className="magnet inline-flex min-h-14 items-center gap-2 rounded-full bg-moss px-8 text-lg font-semibold text-moss-foreground">
+          See the free tools <ArrowUpRight aria-hidden className="h-5 w-5" />
+        </Link>
+        <Link href="/contact" className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-[6px] hover:decoration-moss">
+          Ask us about AskDit
+        </Link>
+      </div>
       <Footer />
     </main>
-  );
+  )
 }

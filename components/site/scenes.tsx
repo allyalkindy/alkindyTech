@@ -302,6 +302,30 @@ export function ToolScene({ slug, qr, qrSize = 25, own }: { slug: string; qr?: s
           </g>
         </Small>
       )
+    case "saver":
+      return (
+        <Small>
+          <path d="M104 0h112v104a18 18 0 0 1-18 18h-76a18 18 0 0 1-18-18z" fill={INK} />
+          <path d="M114 0h92v100a12 12 0 0 1-12 12h-68a12 12 0 0 1-12-12z" fill="#FFC9B8" />
+          <path d="M150 34l28 17-28 17z" fill={INK} />
+          <path d="M160 92v52M140 126l20 20 20-20" stroke={INK} strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d="M160 92v52M140 126l20 20 20-20" stroke={LIME} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d="M74 140v22a10 10 0 0 0 10 10h152a10 10 0 0 0 10-10v-22" stroke={INK} strokeWidth="9" strokeLinecap="round" fill="none" />
+        </Small>
+      )
+    // A chat window with its scaffolding still up.
+    case "askdit":
+      return (
+        <Small>
+          <path d="M62 14v152M258 14v152M46 50h228M46 134h228" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+          <path d="M62 134l34-84M258 134l-34-84" stroke={INK} strokeWidth="4" strokeLinecap="round" opacity=".45" />
+          <path d="M92 34h136a14 14 0 0 1 14 14v72a14 14 0 0 1-14 14h-86l-24 22v-22H92a14 14 0 0 1-14-14V48a14 14 0 0 1 14-14z" fill="#fff" />
+          <rect x="98" y="56" width="96" height="10" rx="5" fill={INK} opacity=".8" />
+          <rect x="98" y="76" width="66" height="10" rx="5" fill={INK} opacity=".25" />
+          <rect x="98" y="102" width="124" height="14" rx="7" fill="none" stroke={INK} strokeWidth="3" strokeDasharray="6 6" />
+          <path d="M206 150l36-36 14 14-36 36-18 4z" fill="#FF8A73" />
+        </Small>
+      )
     default:
       return null
   }
@@ -314,6 +338,8 @@ export const toolColour: Record<string, string> = {
   "youtube-listener": "#FFC9B8",
   "pdf-reader": "#23264A",
   "study-notes": LIME,
+  saver: "#8792FF",
+  askdit: LIME,
 }
 
 /** Tiles whose colour needs dark text. */

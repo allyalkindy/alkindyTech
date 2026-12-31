@@ -11,7 +11,8 @@
 // nothing to clean up server-side because nothing ever left the browser.
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { UploadCloud, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
+import { DropZone } from "../tool-parts"
 import { ErrorPanel } from "@/components/site/error-panel"
 import { bigFileProblem, damagedFileProblem, wrongFileProblem, type Problem } from "@/lib/errors"
 import type { PDFDocumentProxy } from "pdfjs-dist"
@@ -45,7 +46,6 @@ export function PdfReader({ onReadingChange }: PdfReaderProps = {}) {
   const [status, setStatus] = useState<Status>("checking")
   const [book, setBook] = useState<BookState | null>(null)
   const [problem, setProblem] = useState<Problem | null>(null)
-  const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const openAndDescribe = useCallback(async (bytes: ArrayBuffer, fileName: string, initialPage: number) => {
@@ -161,43 +161,15 @@ export function PdfReader({ onReadingChange }: PdfReaderProps = {}) {
         </div>
       )}
 
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => fileInputRef.current?.click()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click()
-        }}
-        onDragOver={(e) => {
-          e.preventDefault()
-          setIsDragging(true)
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault()
-          setIsDragging(false)
-          handleFile(e.dataTransfer.files?.[0])
-        }}
-        className={`flex flex-col items-center justify-center text-center gap-4 rounded-2xl border-2 border-dashed p-16 cursor-pointer transition-colors ${
-          isDragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-muted/40"
-        }`}
-      >
-        {status === "processing" ? (
-          <Loader2 className="w-8 h-8 text-primary animate-spin" />
-        ) : (
-          <UploadCloud className="w-8 h-8 text-primary" />
-        )}
-        <div>
-          <p className="text-base font-semibold text-foreground">
-            {status === "processing" ? "Opening your book…" : "Drag & drop a PDF"}
-          </p>
-          <p className="text-sm text-muted-foreground mt-1.5">
-            or click to browse · up to {formatBytes(MAX_PDF_BYTES)}
-          </p>
-        </div>
-      </div>
+      <DropZone
+            title="Drop your PDF here"
+            hint={`or tap to choose it, up to ${formatBytes(MAX_PDF_BYTES).replace(".0", "")}.`}
+            busy={status === "processing" && "Opening your book…"}
+            onPick={() => fileInputRef.current?.click()}
+            onFile={handleFile}
+          />
 
-      <p className="text-center text-xs text-muted-foreground mt-6">
+      <p className="text-center text-sm text-muted-foreground mt-6">
         Stays on your device. Nothing is uploaded anywhere. It'll be here if you refresh,
         until you open a different book.
       </p>

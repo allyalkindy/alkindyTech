@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Download, Loader2, Music } from "lucide-react";
 import { ErrorPanel } from "@/components/site/error-panel";
 import { connectionProblem, notTikTokProblem, ProblemError, readProblem, saverDownProblem, toProblem, type Problem } from "@/lib/errors";
 import { isValidTikTokUrl } from "@/lib/saverUtils/utils";
 import { SAVER_API_URL } from "@/lib/constants";
-import TikTokSvg from "../ui/TikTokSvg";
 import { tikTokSaverResponse } from "@/lib/types/saverTypes";
 
 export default function TikTokSaverCard() {
@@ -28,7 +28,6 @@ export default function TikTokSaverCard() {
 
     setLoading(true);
     setResult(null);
-    setProgress(30);
 
     try {
       const res = await fetch(SAVER_API_URL, {
@@ -39,8 +38,6 @@ export default function TikTokSaverCard() {
         body: JSON.stringify({ url }),
       });
 
-      setProgress(70);
-
       const data = await res.json().catch(() => null);
 
       if (!res.ok || !data?.videoNoWM) {
@@ -48,7 +45,6 @@ export default function TikTokSaverCard() {
       }
 
       setResult(data);
-      setProgress(100);
     } catch (err) {
       setProblem(toProblem(err));
     }
@@ -140,142 +136,99 @@ export default function TikTokSaverCard() {
     }
   };
 
+  const field = "min-h-14 rounded-full px-6 font-semibold";
+
   return (
-    <>
-      {/* DOWNLOAD PROGRESS MODAL */}
-      {downloading && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-white/[0.06] border border-white/10 backdrop-blur-xl rounded-2xl p-8 w-[320px] shadow-2xl text-center">
-            <h3 className="text-white text-lg font-semibold mb-4">
-              Downloading...
-            </h3>
-
-            <p className="text-white/60 text-sm mb-5">
-              Your {choice} is being downloaded
-            </p>
-
-            {/* Progress Bar */}
-            <div className="w-full bg-white/10 rounded-full h-2 mb-3 overflow-hidden">
-              <div
-                className="bg-moss h-2 transition-all"
-                style={{ width: `${progress}%` }}
-              ></div>
-            </div>
-
-            <div className="text-white/70 text-sm">{progress}%</div>
-          </div>
-        </div>
-      )}
-
-      <div className="relative max-w-3xl w-full px-4 sm:px-6">
-        <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-6 sm:p-10 shadow-[0_0_60px_rgba(0,0,0,0.6)]">
-          {/* Header */}
-          <div className="flex justify-center items-center gap-3 mb-6">
-            <TikTokSvg className="h-8 w-8" viewBox="0 0 48 48" />
-
-            <div className="text-white text-lg font-semibold">
-              TikTok Downloader
-            </div>
-          </div>
-
-          <h1 className="mb-3 text-center font-serif text-4xl text-foreground sm:text-5xl">
-            Download TikTok Videos
-          </h1>
-
-          <p className="text-center text-muted-foreground mb-8">
-            Save a public video or its audio, without the watermark.
-          </p>
-
-          {/* Input */}
-          <div className="flex flex-col md:flex-row gap-3 mb-4">
+    <div className="mx-auto max-w-4xl">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!loading) postUrlToBackend();
+        }}
+        noValidate
+      >
+        <label htmlFor="tiktok-link" className="font-serif text-3xl">
+          Paste your TikTok link
+        </label>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
             <input
+              id="tiktok-link"
               type="url"
-              aria-label="TikTok link"
-              placeholder="Paste TikTok link..."
+              inputMode="url"
+              placeholder="https://vm.tiktok.com/…"
               value={url}
               onChange={(e) => {
                 setUrl(e.target.value);
                 setResult(null);
                 setProblem(null);
               }}
-              className="flex-1 px-5 py-4 rounded-xl bg-black/40 border border-white/10 text-white placeholder:text-muted-foreground focus:outline-none focus:border-moss"
+              className="h-14 w-full rounded-full border-2 border-foreground bg-white pl-6 pr-24 text-lg placeholder:text-muted-foreground"
             />
-
             <button
-              onClick={pasteClipboard}
-              className="px-4 py-4 rounded-xl bg-white/10 hover:bg-white/20 transition"
+              type="button"
+              onClick={url ? clearInput : pasteClipboard}
+              className="absolute right-1.5 top-1.5 min-h-11 rounded-full px-4 font-semibold hover:bg-foreground/10"
             >
-              Paste
-            </button>
-
-            <button
-              onClick={clearInput}
-              className="px-4 py-4 rounded-xl bg-white/10 hover:bg-white/20 transition"
-            >
-              Clear
-            </button>
-
-            <button
-              onClick={postUrlToBackend}
-              disabled={loading}
-              className="px-8 py-4 rounded-xl font-semibold text-moss-foreground bg-moss hover:opacity-90 transition disabled:opacity-60"
-            >
-              {loading ? "Processing..." : "Download"}
+              {url ? "Clear" : "Paste"}
             </button>
           </div>
-
-          {problem && (
-            <div className="mb-4">
-              <ErrorPanel problem={problem} onRetry={postUrlToBackend} />
-            </div>
-          )}
-
-          {loading && (
-            <div className="w-full bg-white/10 rounded-full h-2 mb-6">
-              <div
-                className="bg-moss h-2 rounded-full transition-all"
-                style={{ width: `${progress}%` }}
-              ></div>
-            </div>
-          )}
-
-          {result && (
-            <div className="mt-10 text-center">
-              <img
-                src={result.thumbnail}
-                alt="thumbnail"
-                className="rounded-xl mx-auto mb-6 w-72 shadow-xl border border-white/10"
-              />
-
-              <h3 className="text-lg text-white font-semibold mb-4">
-                {result.title}
-              </h3>
-
-              <div className="flex flex-wrap justify-center gap-4">
-                <button
-                  onClick={() => {
-                    handleDownload(result.videoNoWM, "tiktok-video.mp4");
-                    setChoice("video");
-                  }}
-                  className="px-6 py-3 rounded-xl bg-green-500 hover:bg-green-600 transition"
-                >
-                  Download Video
-                </button>
-
-                <button
-                  onClick={() => {
-                    handleDownload(result.audio, "tiktok-audio.mp3");
-                    setChoice("audio");
-                  }}
-                  className="px-6 py-3 rounded-xl bg-blue-500 hover:bg-blue-600 transition"
-                >
-                  Download Audio
-                </button>
-              </div>
-            </div>
-          )}
+          <button type="submit" disabled={loading} className={`${field} magnet inline-flex items-center justify-center gap-2 bg-foreground text-background disabled:opacity-70`}>
+            {loading && <Loader2 aria-hidden className="h-5 w-5 animate-spin" />}
+            {loading ? "Finding it…" : "Find video"}
+          </button>
         </div>
-      </div>
-    </>
+      </form>
+
+      {problem && (
+        <div className="mt-6">
+          <ErrorPanel problem={problem} onRetry={postUrlToBackend} />
+        </div>
+      )}
+
+      {result && (
+        <div className="mt-8 grid gap-6 border-t-2 border-foreground pt-8 sm:grid-cols-[13rem_1fr] sm:gap-10">
+          <img src={result.thumbnail} alt="" className="aspect-[3/4] w-40 rounded-2xl bg-muted object-cover sm:w-full" />
+          <div>
+            <h2 className="line-clamp-4 font-serif text-3xl leading-tight [overflow-wrap:anywhere]">{result.title || "Your video is ready"}</h2>
+            {downloading ? (
+              <div role="status" className="mt-6 max-w-md">
+                <p className="text-lg font-semibold">
+                  Saving the {choice === "audio" ? "sound" : "video"}… {progress > 0 && <span className="tabular-nums">{progress}%</span>}
+                </p>
+                <div aria-hidden className="mt-3 h-3 overflow-hidden rounded-full bg-foreground/15">
+                  <div className="h-full origin-left bg-primary transition-transform" style={{ transform: `scaleX(${Math.max(4, progress) / 100})` }} />
+                </div>
+              </div>
+            ) : (
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChoice("video");
+                    handleDownload(result.videoNoWM, "tiktok-video.mp4");
+                  }}
+                  className={`${field} magnet inline-flex items-center gap-2.5 bg-moss text-moss-foreground`}
+                >
+                  <Download aria-hidden className="h-5 w-5" /> Save the video
+                </button>
+                {result.audio && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChoice("audio");
+                      handleDownload(result.audio, "tiktok-audio.mp3");
+                    }}
+                    className={`${field} inline-flex items-center gap-2.5 border-2 border-foreground hover:bg-foreground hover:text-background`}
+                  >
+                    <Music aria-hidden className="h-5 w-5" /> Only the sound
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

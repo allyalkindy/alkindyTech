@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { withSocial } from "@/lib/seo";
 import Link from "next/link";
-import { ArrowLeft, Upload, QrCode, Download } from "lucide-react";
+import { ArrowLeft, Upload, Download } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { StickerGenerator } from "@/components/solutions/sticker-generator";
@@ -22,9 +22,9 @@ export const metadata: Metadata = withSocial({
 });
 
 const steps = [
-  { icon: Upload, title: "Upload", description: "Drop in your logo. Any common image format works" },
-  { icon: QrCode, title: "Generate", description: "Paste your link and the QR code builds itself" },
-  { icon: Download, title: "Download", description: "Get a print-ready PDF, sized and ready to go" },
+  { title: "Upload", description: "Drop in your logo. Any common image format works" },
+  { title: "Generate", description: "Paste your link and the QR code builds itself" },
+  { title: "Download", description: "Get a print-ready PDF, sized and ready to go" },
 ];
 
 export default function StickerGeneratorPage() {
@@ -42,7 +42,7 @@ export default function StickerGeneratorPage() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-6 min-h-11"
           >
             <ArrowLeft className="w-4 h-4" />
-            All Solutions
+            All solutions
           </Link>
 
           <div className="grid items-center gap-12 lg:grid-cols-[1.5fr_1fr]">

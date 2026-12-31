@@ -9,16 +9,16 @@
 import Link from "next/link"
 import { useState } from "react"
 import { motion, AnimatePresence, MotionConfig } from "framer-motion"
-import { ArrowLeft, UploadCloud, BookOpen, RefreshCw } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { PdfReader } from "./index"
 import { ToolScene, toolColour } from "@/components/site/scenes"
 import { Morph } from "@/components/site/morph"
 import { ToolSteps } from "@/components/solutions/tool-steps"
 
 const steps = [
-  { icon: UploadCloud, title: "Upload a PDF", description: "Stays on your device, never uploaded" },
-  { icon: BookOpen, title: "Open & Read", description: "Real page-turns, two-up on a wide screen" },
-  { icon: RefreshCw, title: "Pick Up Later", description: "Refresh and your page is still there" },
+  { title: "Upload a PDF", description: "Stays on your device, never uploaded" },
+  { title: "Open and read", description: "Real page-turns, two-up on a wide screen" },
+  { title: "Pick up later", description: "Refresh and your page is still there" },
 ]
 
 const collapse = {
@@ -44,7 +44,7 @@ export function PdfReaderExperience() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-6 min-h-11"
           >
             <ArrowLeft className="w-4 h-4" />
-            All Solutions
+            All solutions
           </Link>
 
           <AnimatePresence initial={false}>

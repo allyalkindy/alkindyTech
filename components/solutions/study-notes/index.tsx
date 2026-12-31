@@ -5,19 +5,7 @@
 // video metadata; timestamps in the notes seek the embedded player.
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import {
-  Check,
-  Copy,
-  Download,
-  FileText,
-  Layers,
-  Loader2,
-  Printer,
-  RotateCcw,
-  Share2,
-  Sparkles,
-  Zap,
-} from "lucide-react"
+import { Check, Copy, Download, FileText, Layers, Loader2, Printer, RotateCcw, Share2, Zap } from "lucide-react"
 import { toast } from "sonner"
 import { ErrorPanel } from "@/components/site/error-panel"
 import { connectionProblem, notYouTubeProblem, ProblemError, readProblem, spokenDuration, toProblem, type Problem } from "@/lib/errors"
@@ -334,7 +322,7 @@ export function StudyNotesTool() {
   // --- Result ---------------------------------------------------------
   if (status === "ready" && data) {
     const pill =
-      "inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-secondary transition-colors"
+      "inline-flex items-center gap-1.5 rounded-full border border-border bg-card min-h-11 px-4 text-sm font-semibold text-foreground hover:bg-secondary transition-colors"
     return (
       <div ref={resultRef} className="scroll-mt-24 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] items-start">
         <aside className="lg:sticky lg:top-24 space-y-5 print:hidden">
@@ -365,7 +353,7 @@ export function StudyNotesTool() {
               <Download className="w-3.5 h-3.5" /> Markdown
             </button>
             <button type="button" onClick={() => window.print()} className={pill}>
-              <Printer className="w-3.5 h-3.5" /> Print / PDF
+              <Printer className="w-3.5 h-3.5" /> Print or PDF
             </button>
             <button type="button" onClick={reset} className={pill}>
               <RotateCcw className="w-3.5 h-3.5" /> New video
@@ -374,7 +362,7 @@ export function StudyNotesTool() {
 
           {tab === "notes" && data.notes.sections.length > 0 && (
             <nav aria-label="Contents" className="hidden lg:block rounded-2xl border border-border bg-card p-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Contents</p>
+              <p className="text-sm font-semibold text-muted-foreground mb-3">Contents</p>
               <ol className="space-y-2 max-h-72 overflow-y-auto no-scrollbar">
                 {data.notes.sections.map((sec, i) => (
                   <li key={i}>
@@ -460,15 +448,15 @@ export function StudyNotesTool() {
           <button
             type="submit"
             disabled={loading || !url.trim()}
-            className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full px-7 py-3.5 text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full px-7 py-3.5 text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {loading ? "Working…" : "Create notes"}
           </button>
         </div>
 
         <fieldset disabled={loading} className="space-y-3">
-          <legend className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Note style</legend>
+          <legend className="text-sm font-semibold text-muted-foreground mb-3">Note style</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             {(Object.keys(NOTE_STYLES) as NoteStyle[]).map((key) => {
               const selected = style === key
@@ -486,7 +474,7 @@ export function StudyNotesTool() {
                     <span className="font-serif text-base text-foreground">{NOTE_STYLES[key].label}</span>
                     {selected && <Check className="w-4 h-4 text-primary" />}
                   </span>
-                  <span className="mt-1 block text-xs leading-snug text-muted-foreground">{NOTE_STYLES[key].hint}</span>
+                  <span className="mt-1 block text-sm leading-snug text-muted-foreground">{NOTE_STYLES[key].hint}</span>
                 </button>
               )
             })}
@@ -494,15 +482,15 @@ export function StudyNotesTool() {
         </fieldset>
 
         <fieldset disabled={loading}>
-          <legend className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Language</legend>
-          <div className="inline-flex flex-wrap rounded-full border border-border bg-background p-1">
+          <legend className="text-sm font-semibold text-muted-foreground mb-3">Language</legend>
+          <div className="flex flex-wrap gap-1 sm:inline-flex">
             {(Object.keys(NOTE_LANGUAGES) as NoteLanguage[]).map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setLanguage(key)}
                 aria-pressed={language === key}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                className={`min-h-11 rounded-full px-4 text-sm font-semibold transition-colors ${
                   language === key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                 }`}
               >

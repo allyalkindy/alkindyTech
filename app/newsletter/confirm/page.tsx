@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CheckCircle2 } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation"
 import { Footer } from "@/components/sections/footer"
+import { LetterSheet, letterButton, letterText, letterTitle } from "@/components/blog/letter"
+import { ErrorPanel } from "@/components/site/error-panel"
+import { newsletterProblem } from "@/lib/errors"
 import { confirmSubscription, readToken } from "@/lib/newsletter"
 
 export const metadata: Metadata = { title: "Jarida", robots: { index: false, follow: false } }
@@ -24,27 +26,29 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   return (
     <main id="main" lang="sw" className="min-h-screen">
       <Navigation />
-      <section className="container mx-auto max-w-2xl px-4 pb-24 pt-40 sm:px-6 sm:pt-52">
-        <div className="glass glass-deep rounded-[2.5rem] p-8 sm:p-12">
-          {done ? (
-            <div role="status">
-              <CheckCircle2 className="h-10 w-10 text-moss" />
-              <h1 className="mt-5 font-serif text-4xl text-foreground sm:text-5xl">Umethibitishwa.</h1>
-              <p className="mt-4 text-muted-foreground">Karibu kwenye jarida la kindyTech. Makala yetu ijayo itakufikia kwa barua pepe.</p>
-              <Link href="/blog" className="mt-8 inline-flex min-h-12 items-center rounded-full bg-moss px-8 py-3 font-semibold text-moss-foreground">
-                Soma makala
-              </Link>
-            </div>
-          ) : (
-            <>
-              <h1 className="font-serif text-4xl text-foreground">{email ? "Kuna tatizo" : "Kiungo si sahihi"}</h1>
-              <p className="mt-4 text-muted-foreground">
-                {email ? "Hatukuweza kukamilisha usajili. Tafadhali bonyeza kiungo tena baada ya muda mfupi." : "Kiungo hiki kimeharibika au kimekwisha muda. Tafadhali tumia kiungo kutoka kwenye barua pepe yako, au jiunge tena kwenye ukurasa wa blogu."}
-              </p>
-            </>
-          )}
-        </div>
-      </section>
+      {done ? (
+        <LetterSheet art="arrived">
+          <div role="status">
+            <h1 className={letterTitle}>Karibu!</h1>
+            <p className={letterText}>Umejiunga na jarida la kindyTech. Tutakutumia makala mpya kwa barua pepe.</p>
+          </div>
+          <Link href="/blog" className={letterButton}>Soma makala</Link>
+        </LetterSheet>
+      ) : (
+        <section className="mx-auto max-w-[80rem] px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
+          <ErrorPanel
+            page
+            lang="sw"
+            problem={
+              email
+                ? { ...newsletterProblem, title: "Bado hujajiunga", detail: "Hatukuweza kumaliza usajili wako. Barua pepe yako iko sawa.", tips: ["Subiri dakika moja, kisha bonyeza tena kiungo kwenye barua pepe yetu."] }
+                : { kind: "link", title: "Kiungo hiki hakifanyi kazi", detail: "Huenda hakijanakiliwa chote, au kimebadilika.", tips: ["Fungua barua pepe yetu, kisha bonyeza kitufe cha kuthibitisha.", "Huioni? Jiunge tena kwenye blogu, tutakutumia nyingine."], code: "JARIDA-KIUNGO" }
+            }
+          >
+            {!email && <Link href="/blog#newsletter" className="inline-flex min-h-12 items-center rounded-full bg-[#0A0B10] px-6 font-semibold text-white">Jiunge tena</Link>}
+          </ErrorPanel>
+        </section>
+      )}
       <Footer />
     </main>
   )

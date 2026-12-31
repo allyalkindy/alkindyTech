@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { withSocial } from "@/lib/seo";
 import Link from "next/link";
-import { ArrowLeft, Upload, ImagePlus, Clapperboard } from "lucide-react";
+import { ArrowLeft, Upload } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { Mp3ToMp4 } from "@/components/solutions/mp3-to-mp4";
@@ -22,9 +22,9 @@ export const metadata: Metadata = withSocial({
 });
 
 const steps = [
-  { icon: Upload, title: "Upload Audio", description: "MP3, WAV, M4A, OGG, or FLAC, up to 2 hours" },
-  { icon: ImagePlus, title: "Add a Background", description: "One image, fitted to your chosen format" },
-  { icon: Clapperboard, title: "Generate & Download", description: "A real MP4, ready for YouTube or Reels" },
+  { title: "Upload audio", description: "MP3, WAV, M4A, OGG, or FLAC, up to 2 hours" },
+  { title: "Add a background", description: "One image, fitted to your chosen format" },
+  { title: "Make and download", description: "A real MP4, ready for YouTube or Reels" },
 ];
 
 export default function Mp3ToMp4Page() {
@@ -42,7 +42,7 @@ export default function Mp3ToMp4Page() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-6 min-h-11"
           >
             <ArrowLeft className="w-4 h-4" />
-            All Solutions
+            All solutions
           </Link>
 
           <div className="grid items-center gap-12 lg:grid-cols-[1.5fr_1fr]">

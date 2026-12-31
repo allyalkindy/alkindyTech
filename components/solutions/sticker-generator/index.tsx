@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import QRCode from "qrcode"
 import { toast } from "sonner"
+import { DropZone, StepTitle } from "../tool-parts"
 import { ErrorPanel } from "@/components/site/error-panel"
 import { bigFileProblem, damagedFileProblem, wrongFileProblem, type Problem } from "@/lib/errors"
-import { UploadCloud, Link as LinkIcon, X, Download, Loader2 } from "lucide-react"
+import { Link as LinkIcon, X, Download, Loader2 } from "lucide-react"
 import { StickerPreview } from "./sticker-preview"
 import { exportStickerPdf } from "./pdf-export"
 import {
@@ -74,7 +75,6 @@ export function StickerGenerator() {
   const [logo, setLogo] = useState<NormalizedLogo | null>(null)
   const [logoCrop, setLogoCrop] = useState<Crop>(DEFAULT_CROP)
   const [isProcessingLogo, setIsProcessingLogo] = useState(false)
-  const [isDragging, setIsDragging] = useState(false)
   const [problem, setProblem] = useState<Problem | null>(null)
   const [link, setLink] = useState("")
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
@@ -193,12 +193,7 @@ export function StickerGenerator() {
         {problem && <ErrorPanel problem={problem} onRetry={handleDownload} />}
         {/* Step 1 — Logo */}
         <div>
-          <div className="flex items-center gap-3 mb-4">
-            <span className="flex items-center justify-center w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold shrink-0">
-              1
-            </span>
-            <h2 className="font-serif text-xl text-foreground">Upload your logo</h2>
-          </div>
+          <StepTitle n={1}>Upload your logo</StepTitle>
 
           <input
             ref={fileInputRef}
@@ -219,7 +214,7 @@ export function StickerGenerator() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex min-h-11 items-center text-xs font-semibold text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
                 >
                   Replace
                 </button>
@@ -237,50 +232,19 @@ export function StickerGenerator() {
               </button>
             </div>
           ) : (
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => fileInputRef.current?.click()}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click()
-              }}
-              onDragOver={(e) => {
-                e.preventDefault()
-                setIsDragging(true)
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault()
-                setIsDragging(false)
-                handleFile(e.dataTransfer.files?.[0])
-              }}
-              className={`flex flex-col items-center justify-center text-center gap-3 rounded-2xl border-2 border-dashed p-10 cursor-pointer transition-colors ${
-                isDragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-muted/40"
-              }`}
-            >
-              {isProcessingLogo ? (
-                <Loader2 className="w-6 h-6 text-primary animate-spin" />
-              ) : (
-                <UploadCloud className="w-6 h-6 text-primary" />
-              )}
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  {isProcessingLogo ? "Processing…" : "Drag & drop your logo"}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">or click to browse · PNG, JPG, SVG up to 10MB</p>
-              </div>
-            </div>
+            <DropZone
+            title="Drop your logo here"
+            hint="or tap to choose it. PNG, JPG or SVG, up to 10 MB."
+            busy={isProcessingLogo && "Preparing your logo…"}
+            onPick={() => fileInputRef.current?.click()}
+            onFile={handleFile}
+          />
           )}
         </div>
 
         {/* Step 2 — Link */}
         <div>
-          <div className="flex items-center gap-3 mb-4">
-            <span className="flex items-center justify-center w-7 h-7 rounded-full bg-foreground text-background text-xs font-bold shrink-0">
-              2
-            </span>
-            <h2 className="font-serif text-xl text-foreground">Paste your link</h2>
-          </div>
+          <StepTitle n={2}>Paste your link</StepTitle>
           <div className="relative">
             <LinkIcon className="w-4 h-4 text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2" />
             <input
@@ -293,7 +257,7 @@ export function StickerGenerator() {
               className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-shadow"
             />
           </div>
-          <p className="text-xs text-muted-foreground mt-2">
+          <p className="text-sm text-muted-foreground mt-2">
             The QR code updates automatically as you type.
           </p>
         </div>
@@ -303,12 +267,12 @@ export function StickerGenerator() {
           <button
             onClick={handleDownload}
             disabled={!canDownload}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full pl-7 pr-6 py-4 text-base font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-            {isGenerating ? "Preparing PDF…" : "Download Sticker PDF"}
+            {isGenerating ? "Preparing PDF…" : "Download sticker PDF"}
           </button>
-          <p className="text-xs text-muted-foreground mt-3">
+          <p className="text-sm text-muted-foreground mt-3">
             Everything happens in your browser. Nothing is uploaded anywhere.
           </p>
         </div>

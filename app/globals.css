@@ -730,6 +730,8 @@ ol.reader-list { list-style: decimal; }
 .dar-sun { fill: var(--sun); }
 .dar-stars { opacity: var(--star); }
 .dar-cloud { fill: #fff; opacity: var(--cloud); animation: dar-drift 60s ease-in-out infinite alternate; }
+/* On the login screen the words go where the high cloud would be. */
+.dar-stage .dar-cloud path + path { display: none; }
 .dar-far { fill: var(--far); }
 .dar-b1 { fill: var(--b1); }
 .dar-b2 { fill: var(--b2); }

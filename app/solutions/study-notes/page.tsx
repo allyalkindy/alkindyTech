@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { withSocial } from "@/lib/seo";
 import Link from "next/link";
-import { ArrowLeft, Link2, BookText, Highlighter } from "lucide-react";
+import { ArrowLeft } from "lucide-react"
 import { Navigation } from "@/components/sections/navigation";
 import { Footer } from "@/components/sections/footer";
 import { StudyNotesTool } from "@/components/solutions/study-notes";
@@ -22,9 +22,9 @@ export const metadata: Metadata = withSocial({
 })
 
 const steps = [
-  { icon: Link2, title: "Paste a Link", description: "Any public lecture, tutorial or talk" },
-  { icon: BookText, title: "Get Real Notes", description: "Key ideas by topic, not a transcript" },
-  { icon: Highlighter, title: "Remember It", description: "Flashcards that return just before you forget" },
+  { title: "Paste a link", description: "Any public lecture, tutorial or talk" },
+  { title: "Get real notes", description: "Key ideas by topic, not a transcript" },
+  { title: "Remember it", description: "Flashcards that return just before you forget" },
 ]
 
 export default function StudyNotesPage() {
@@ -44,7 +44,7 @@ export default function StudyNotesPage() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-6 min-h-11"
           >
             <ArrowLeft className="w-4 h-4" />
-            All Solutions
+            All solutions
           </Link>
 
           <div className="grid items-center gap-12 lg:grid-cols-[1.5fr_1fr]">
@@ -77,7 +77,7 @@ export default function StudyNotesPage() {
         <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
           <ToolSteps steps={steps} />
 
-          <p className="text-center text-xs text-muted-foreground mt-10 max-w-lg mx-auto">
+          <p className="text-center text-sm text-muted-foreground mt-10 max-w-lg mx-auto">
             Notes are written by AI and can contain mistakes. Check key facts against the video
             before an exam. Keep it to personal and educational use.
           </p>

@@ -359,10 +359,10 @@ export function StickerPreview({
         </div>
       </div>
 
-      <p className="text-xs font-semibold tracking-[0.15em] uppercase text-muted-foreground mt-6">
+      <p className="text-sm font-semibold text-muted-foreground mt-6">
         {size.width.toFixed(2).replace(/\.?0+$/, "")}&Prime; &times; {size.height.toFixed(2).replace(/\.?0+$/, "")}&Prime; · Print-ready PDF
       </p>
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
+      <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1">
         <Maximize2 className="w-3 h-3" />
         Drag any edge or corner to crop
       </div>
@@ -376,7 +376,7 @@ export function StickerPreview({
               <button
                 key={`${preset.width}x${preset.height}`}
                 onClick={() => onSizeChange(preset)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                className={`min-h-11 px-3 rounded-full text-sm font-semibold border transition-colors ${
                   active
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
@@ -391,8 +391,8 @@ export function StickerPreview({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-foreground">Padding X</label>
-              <span className="text-xs text-muted-foreground">{paddingX.toFixed(2)}&Prime;</span>
+              <label className="text-sm font-semibold text-foreground">Padding X</label>
+              <span className="text-sm text-muted-foreground">{paddingX.toFixed(2)}&Prime;</span>
             </div>
             <input
               type="range"
@@ -407,8 +407,8 @@ export function StickerPreview({
           </div>
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-foreground">Padding Y</label>
-              <span className="text-xs text-muted-foreground">{paddingY.toFixed(2)}&Prime;</span>
+              <label className="text-sm font-semibold text-foreground">Padding Y</label>
+              <span className="text-sm text-muted-foreground">{paddingY.toFixed(2)}&Prime;</span>
             </div>
             <input
               type="range"
@@ -425,11 +425,11 @@ export function StickerPreview({
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <label className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
               <Move className="w-3.5 h-3.5 text-primary" />
               Logo zoom
             </label>
-            <span className="text-xs text-muted-foreground">{Math.round(logoCrop.zoom * 100)}%</span>
+            <span className="text-sm text-muted-foreground">{Math.round(logoCrop.zoom * 100)}%</span>
           </div>
           <input
             type="range"
@@ -440,17 +440,17 @@ export function StickerPreview({
             disabled={!logo}
             value={logoCrop.zoom}
             onChange={(e) => onLogoCropChange({ ...logoCrop, zoom: parseFloat(e.target.value) })}
-            className="w-full accent-primary disabled:opacity-40"
+            className="w-full accent-primary disabled:opacity-60"
           />
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Drag the logo in the preview to reposition it.
           </p>
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-xs font-semibold text-foreground">QR size</label>
-            <span className="text-xs text-muted-foreground">{Math.round(qrScale * 100)}%</span>
+            <label className="text-sm font-semibold text-foreground">QR size</label>
+            <span className="text-sm text-muted-foreground">{Math.round(qrScale * 100)}%</span>
           </div>
           <input
             type="range"
@@ -461,14 +461,14 @@ export function StickerPreview({
             disabled={!qrDataUrl}
             value={qrScale}
             onChange={(e) => onQrScaleChange(parseFloat(e.target.value))}
-            className="w-full accent-primary disabled:opacity-40"
+            className="w-full accent-primary disabled:opacity-60"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-xs font-semibold text-foreground">Gap between logo &amp; QR</label>
-            <span className="text-xs text-muted-foreground">{contentGap.toFixed(2)}&Prime;</span>
+            <label className="text-sm font-semibold text-foreground">Gap between logo &amp; QR</label>
+            <span className="text-sm text-muted-foreground">{contentGap.toFixed(2)}&Prime;</span>
           </div>
           <input
             type="range"
@@ -483,13 +483,13 @@ export function StickerPreview({
         </div>
 
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground mb-2">
+          <label className="flex items-center gap-1.5 text-sm font-semibold text-foreground mb-2">
             <Pipette className="w-3.5 h-3.5 text-primary" />
             QR color
           </label>
           <ColorSwatchRow value={qrColor} onChange={onQrColorChange} />
           {lowContrast && (
-            <p className="text-xs text-primary mt-2">
+            <p className="text-sm text-primary mt-2">
               This color may be too light to scan reliably against white.
             </p>
           )}
@@ -497,7 +497,7 @@ export function StickerPreview({
 
         <div className="pt-2 border-t border-border">
           <div className="flex items-center justify-between py-4">
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <label className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
               <Square className="w-3.5 h-3.5 text-primary" />
               Border
             </label>
@@ -507,13 +507,13 @@ export function StickerPreview({
           {border.enabled && (
             <div className="space-y-4 pb-1">
               <div>
-                <span className="text-xs font-semibold text-foreground mb-2 block">Border color</span>
+                <span className="text-sm font-semibold text-foreground mb-2 block">Border color</span>
                 <ColorSwatchRow value={border.color} onChange={(color) => onBorderChange({ ...border, color })} />
               </div>
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-foreground">Border width</span>
-                  <span className="text-xs text-muted-foreground">{border.width.toFixed(2)}&Prime;</span>
+                  <span className="text-sm font-semibold text-foreground">Border width</span>
+                  <span className="text-sm text-muted-foreground">{border.width.toFixed(2)}&Prime;</span>
                 </div>
                 <input
                   type="range"
@@ -532,7 +532,7 @@ export function StickerPreview({
 
         <div className="pt-2 border-t border-border">
           <div className="flex items-center justify-between py-4">
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <label className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
               <Stamp className="w-3.5 h-3.5 text-primary" />
               Watermark
             </label>
@@ -546,7 +546,7 @@ export function StickerPreview({
           {watermark.enabled && (
             <div className="space-y-4 pb-1">
               <div>
-                <span className="text-xs font-semibold text-foreground mb-2 block">Watermark text</span>
+                <span className="text-sm font-semibold text-foreground mb-2 block">Watermark text</span>
                 <input
                   type="text"
                   value={watermark.text}
@@ -557,14 +557,14 @@ export function StickerPreview({
                 />
               </div>
               <div>
-                <span className="text-xs font-semibold text-foreground mb-2 block">Font</span>
+                <span className="text-sm font-semibold text-foreground mb-2 block">Font</span>
                 <div className="flex flex-wrap gap-2">
                   {WATERMARK_FONTS.map((f) => (
                     <button
                       key={f.id}
                       onClick={() => onWatermarkChange({ ...watermark, font: f.id })}
                       style={{ fontFamily: f.family }}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                      className={`min-h-11 px-3 rounded-full text-sm font-semibold border transition-colors ${
                         watermark.font === f.id
                           ? "border-primary bg-primary/10 text-primary"
                           : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
@@ -577,8 +577,8 @@ export function StickerPreview({
               </div>
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-foreground">Word size</span>
-                  <span className="text-xs text-muted-foreground">{Math.round(watermark.scale * 100)}%</span>
+                  <span className="text-sm font-semibold text-foreground">Word size</span>
+                  <span className="text-sm text-muted-foreground">{Math.round(watermark.scale * 100)}%</span>
                 </div>
                 <input
                   type="range"
@@ -593,8 +593,8 @@ export function StickerPreview({
               </div>
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-foreground">Opacity</span>
-                  <span className="text-xs text-muted-foreground">{Math.round(watermark.opacity * 100)}%</span>
+                  <span className="text-sm font-semibold text-foreground">Opacity</span>
+                  <span className="text-sm text-muted-foreground">{Math.round(watermark.opacity * 100)}%</span>
                 </div>
                 <input
                   type="range"
@@ -607,7 +607,7 @@ export function StickerPreview({
                   className="w-full accent-primary"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 The watermark sits behind the logo and QR code, so neither is ever obscured.
               </p>
             </div>
@@ -647,7 +647,7 @@ function ToggleSwitch({
 
 function ColorSwatchRow({ value, onChange }: { value: string; onChange: (color: string) => void }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {COLOR_PRESETS.map((color) => (
         <button
           key={color}
@@ -659,7 +659,7 @@ function ColorSwatchRow({ value, onChange }: { value: string; onChange: (color: 
           aria-label={`Use ${color}`}
         />
       ))}
-      <label className="relative w-7 h-7 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 rounded-full border-2 border-dashed border-border overflow-hidden cursor-pointer flex items-center justify-center">
+      <label className="relative shrink-0 w-7 h-7 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 rounded-full border-2 border-dashed border-border overflow-hidden cursor-pointer flex items-center justify-center">
         <input
           type="color"
           value={value}

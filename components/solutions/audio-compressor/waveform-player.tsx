@@ -109,7 +109,7 @@ export function WaveformPlayer({ src, peaks, accent }: WaveformPlayerProps) {
         })}
       </div>
 
-      <span className="text-xs tabular-nums text-muted-foreground w-9 text-right shrink-0">
+      <span className="text-sm tabular-nums text-muted-foreground w-9 text-right shrink-0">
         {formatDuration(isPlaying || currentTime > 0 ? currentTime : duration)}
       </span>
     </div>

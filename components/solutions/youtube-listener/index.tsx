@@ -228,7 +228,7 @@ export function YoutubeListener() {
         <button
           type="submit"
           disabled={status === "resolving" || !url.trim()}
-          className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full px-7 py-3.5 text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+          className="inline-flex items-center justify-center gap-2 bg-moss text-moss-foreground rounded-full px-7 py-3.5 text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
         >
           {status === "resolving" ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -255,7 +255,7 @@ export function YoutubeListener() {
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-foreground line-clamp-2">{videoInfo.title}</p>
               {isBuffering && (
-                <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
                   <Loader2 className="w-3 h-3 animate-spin" />
                   Buffering…
                 </p>
@@ -291,7 +291,7 @@ export function YoutubeListener() {
               onChange={handleSeek}
               className="w-full accent-primary"
             />
-            <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+            <div className="flex justify-between text-sm text-muted-foreground tabular-nums">
               <span>{formatTime(currentTime)}</span>
               <span>{formatTime(duration)}</span>
             </div>
@@ -310,7 +310,7 @@ export function YoutubeListener() {
         </div>
       )}
 
-      <p className="text-center text-xs text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground">
         Audio streams from our server in small chunks, a few seconds at a time. Nothing is
         downloaded to your device as a full file.
       </p>
