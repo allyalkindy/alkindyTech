@@ -20,8 +20,8 @@ const DAR = geo(-6.8, 39.28)
 const ORCHARD = geo(47.54, -122.64)
 
 // Labelled cities are real: home, and a client. The rest show worldwide reach.
-const CITIES: { at: Vec; label?: string }[] = [
-  { at: DAR, label: "Dar es Salaam" },
+const CITIES: { at: Vec; label?: string; country?: string }[] = [
+  { at: DAR, label: "Dar es Salaam", country: "Tanzania" },
   { at: ORCHARD },
   { at: geo(51.5, -0.12) },
   { at: geo(40.71, -74) },
@@ -131,9 +131,10 @@ export function Globe() {
     const stage = wrap.parentElement!
     const track = stage.parentElement!
 
-    const font = getComputedStyle(document.body).fontFamily
+    // Place names are set in the headline serif, like lettering on a printed map.
+    const serif = getComputedStyle(stage.querySelector("h1") ?? document.body).fontFamily
     let width = 0, height = 0, dpr = 1, cx = 0, cy = 0, R = 0
-    let baseX = 0, baseY = 0, baseR = 0, dive = 0, dived = 0, sharp = false, arrived = 0, quality = 1, pace = 0.016
+    let baseX = 0, baseY = 0, baseR = 0, dive = 0, dived = 0, sharp = false, arrived = 0, named = 0, onLeft = false, quality = 1, pace = 0.016
     let lon = 42, lat = 12, spin = -3.2, tiltLon = 0, tiltLat = 0, aimLon = 0, aimLat = 0
     let dragging = false, lastX = 0, lastY = 0, lastMove = 0
     let frame = 0, previous = performance.now(), visible = true, loaded = false, disposed = false
@@ -278,36 +279,70 @@ export function Globe() {
       }
       ctx.globalCompositeOperation = "source-over"
 
-      ctx.font = `600 12px ${font}`
       CITIES.forEach((city, i) => {
         const p = project(city.at)
         if (p.z <= 0.05) return
-        const ping = (t * 0.6 + i * 0.17) % 1
+        const ping = (t * (city.label ? 0.35 : 0.6) + i * 0.17) % 1
         ctx.strokeStyle = `rgba(198,244,50,${(1 - ping) * 0.8 * Math.min(p.z * 3, 1)})`
         ctx.lineWidth = 1.2
         ctx.beginPath()
-        ctx.arc(p.x, p.y, 3 + ping * 16, 0, Math.PI * 2)
+        ctx.arc(p.x, p.y, 3 + ping * (city.label ? 26 : 16), 0, Math.PI * 2)
         ctx.stroke()
-        dot(p.x, p.y, city.label ? 3.6 : 2.2, "#C6F432")
+        if (!city.label || !city.country) {
+          dot(p.x, p.y, 2.2, "#C6F432")
+          return
+        }
+        dot(p.x, p.y, 6.5, "rgba(10,11,16,0.75)")
+        dot(p.x, p.y, 4.2, "#C6F432")
 
-        // Keep labels off the headline and buttons, and inside the screen.
-        if (!city.label || p.z < 0.25) return
-        const w = ctx.measureText(city.label).width + 22
-        const x = p.x + 12 + w > width - 8 ? p.x - 12 - w : p.x + 12
-        const y = p.y - 30
+        // The name stands on a fine line above the city and grows as we land.
         const wide = width >= 1024
-        if (dived < 0.4 && (wide ? x < width * 0.5 || y < 90 : y < height - R * 0.75 || x < 8)) return
-        if (p.x > width - 4 || y > height - 70 || y < 80) return
-        ctx.globalAlpha = Math.min((p.z - 0.25) * 4, 1)
-        ctx.fillStyle = "rgba(14,17,30,0.82)"
-        ctx.strokeStyle = "rgba(255,255,255,0.22)"
-        ctx.lineWidth = 1
+        const size = wide ? 25 * (1 + ease(dived) * 0.6) : 20
+        const stem = size * 2.5
+        const nameFont = `500 ${size}px ${serif}`
+        const countryFont = `italic 400 ${size * 0.72}px ${serif}`
+        ctx.font = nameFont
+        const w = ctx.measureText(city.label).width
+        // It keeps its side while it fits there, and changes only while hidden,
+        // so it never jumps across the line. Wide screens keep it on the right,
+        // away from the headline.
+        const fitsRight = p.x + 12 + w <= width - 8
+        const fitsLeft = p.x - 12 - w >= 8
+        if (named < 0.03 || still) onLeft = !wide && !fitsRight
+        const left = onLeft
+        const x = left ? p.x - 12 : p.x + 12
+        const start = left ? x - w : x
+        const fits = left ? fitsLeft : fitsRight
+        const y = p.y - stem
+
+        // It fades away near the headline, the buttons and the screen edges.
+        const clear =
+          fits && p.z > 0.25 && p.x < width - 4 && y > 80 && p.y < height - 60 &&
+          (dived > 0.4 || (wide ? start > width * 0.5 : y > height - R * 0.95))
+        named = still ? Number(clear) : named + (Number(clear) - named) * 0.12
+        if (named < 0.03) return
+
+        ctx.globalAlpha = named
+        ctx.strokeStyle = "#C6F432"
+        ctx.lineWidth = 1.25
         ctx.beginPath()
-        ctx.roundRect(x, y, w, 24, 12)
-        ctx.fill()
+        ctx.moveTo(p.x, p.y - 9)
+        ctx.lineTo(p.x, y)
         ctx.stroke()
-        ctx.fillStyle = "#F4F5F7"
-        ctx.fillText(city.label, x + 11, y + 16)
+        // A soft dark edge keeps the letters readable over city lights.
+        ctx.textAlign = left ? "right" : "left"
+        ctx.lineJoin = "round"
+        ctx.lineWidth = 4
+        ctx.strokeStyle = "rgba(10,11,16,0.6)"
+        for (const [text, face, colour, down] of [
+          [city.label, nameFont, "#F4F5F7", 0.74],
+          [city.country, countryFont, "#C6F432", 1.62],
+        ] as const) {
+          ctx.font = face
+          ctx.strokeText(text, x, y + size * down)
+          ctx.fillStyle = colour
+          ctx.fillText(text, x, y + size * down)
+        }
         ctx.globalAlpha = 1
       })
     }
@@ -433,6 +468,9 @@ export function Globe() {
       sharp = true
       load("/assets/earth/earth-8k.webp").then(request).catch(() => {})
     }
+
+    // The lettering may arrive after the first drawing.
+    document.fonts.ready.then(request)
 
     load("/assets/earth/earth-4k.webp")
       .then(() => {
