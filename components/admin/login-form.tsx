@@ -19,7 +19,7 @@ export function LoginForm() {
       const res = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: new FormData(e.currentTarget).get("password") }) })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error || "The server couldn't check your password. Try again in a minute.")
-      router.push("/admin/subscribers")
+      router.push("/admin")
       router.refresh()
     } catch (err) {
       setError(err instanceof TypeError || !(err instanceof Error) ? "No answer from the server. Check your connection and try again." : err.message)

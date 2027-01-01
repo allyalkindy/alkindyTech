@@ -1,4 +1,4 @@
-import { QrCode, AudioLines, Clapperboard, Youtube, BookOpen, GraduationCap, type LucideIcon } from "lucide-react";
+import { QrCode, AudioLines, Clapperboard, Youtube, BookOpen, GraduationCap, Grid3X3, type LucideIcon } from "lucide-react";
 
 export interface Solution {
   slug: string;
@@ -11,6 +11,16 @@ export interface Solution {
 }
 
 export const solutions: Solution[] = [
+  {
+    slug: "codeme",
+    title: "codeMe",
+    tagline: "Keep a goal, one square a day",
+    description:
+      "Name something you want to do every day, mark it when it's done, and watch your year fill in with green. Keep several streaks, on any device, and put it on your home screen like an app.",
+    icon: Grid3X3,
+    status: "live",
+    href: "/solutions/codeme",
+  },
   {
     slug: "sticker-generator",
     title: "Sticker Generator",

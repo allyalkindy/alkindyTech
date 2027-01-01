@@ -4,7 +4,7 @@ import type { Post } from "@/lib/blog"
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
 
 // Same look as the contact emails: dark brand header, light body.
-const shell = (label: string, inner: string, footer: string) => `<!doctype html><html lang="sw"><body style="margin:0;padding:24px 12px;background:#eceef5">
+export const shell = (label: string, inner: string, footer: string, lang = "sw") => `<!doctype html><html lang="${lang}"><body style="margin:0;padding:24px 12px;background:#eceef5">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;border-radius:20px;overflow:hidden;background:#ffffff">
 <tr><td style="background:#0a0b10;padding:28px 32px">

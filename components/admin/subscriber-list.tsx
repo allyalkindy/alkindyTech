@@ -31,8 +31,8 @@ export function SubscriberList({ rows }: { rows: Row[] }) {
 
   return (
     <>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-        <div role="group" aria-label="Show" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+        <div role="group" aria-label="Show" className="grid grid-cols-2 gap-2 sm:flex sm:w-full sm:flex-wrap">
           {filters.map((f) => (
             <button
               key={f.id}
@@ -46,7 +46,7 @@ export function SubscriberList({ rows }: { rows: Row[] }) {
             </button>
           ))}
         </div>
-        <div className="relative lg:ml-auto lg:w-72">
+        <div className="relative sm:w-72">
           <Search aria-hidden className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2" />
           <input
             type="search"
@@ -57,7 +57,7 @@ export function SubscriberList({ rows }: { rows: Row[] }) {
             className="h-12 w-full rounded-full border-2 border-foreground/20 bg-white pl-[3.25rem] pr-5 placeholder:text-muted-foreground hover:border-foreground"
           />
         </div>
-        <a href="/api/admin/subscribers" download className="magnet inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#C6F432] px-6 font-semibold text-[#0A0B10]">
+        <a href="/api/admin/subscribers" download className="magnet inline-flex min-h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-[#C6F432] px-6 font-semibold text-[#0A0B10]">
           <Download aria-hidden className="h-5 w-5" /> Download all (CSV)
         </a>
       </div>

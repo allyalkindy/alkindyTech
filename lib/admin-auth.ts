@@ -1,3 +1,5 @@
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 import { createHash, createHmac, timingSafeEqual } from "node:crypto"
 
 // One owner, one password. Nothing is stored in a database: the password
@@ -30,4 +32,9 @@ export function validSession(cookie: string | undefined) {
   const good = Buffer.from(sign(exp))
   const got = Buffer.from(sig)
   return good.length === got.length && timingSafeEqual(good, got)
+}
+
+/** For every admin page: a layout alone doesn't run again on each visit. */
+export async function requireAdmin() {
+  if (!validSession((await cookies()).get(ADMIN_COOKIE)?.value)) redirect("/admin/login")
 }

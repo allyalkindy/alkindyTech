@@ -9,14 +9,14 @@ import { lightTools, toolColour } from "./scenes"
 import { LiveSticker } from "./live-sticker"
 import { siteQr, ToolVisual } from "./tool-visual"
 
-const spans = ["col-span-2 lg:col-span-5", "lg:col-span-4", "lg:col-span-3", "lg:col-span-3", "lg:col-span-4", "col-span-2 lg:col-span-5"]
+const spans = ["col-span-2 lg:col-span-7", "col-span-2 lg:col-span-5", "lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-6", "col-span-2 lg:col-span-6"]
 
 export function Products() {
   return (
     <section id="solutions" className="section-y">
       <div className="container mx-auto max-w-[84rem] px-4 sm:px-6">
         <Heading title="Try our work" accent="yourself.">
-          Start with your own website, then use the free tools we built. No sign-up.
+          Start with your own website, then use the free tools we built.
         </Heading>
         <div className="mt-10 lg:mt-16">
           <SiteMaker />

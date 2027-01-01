@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/site/json-ld"
 
 export const metadata: Metadata = withSocial({
   title: "Privacy Policy",
-  description: "What personal data kindyTech collects through the contact form, newsletter and analytics, why, and how to ask us to delete it.",
+  description: "What personal data kindyTech collects through the contact form, newsletter, codeMe accounts and analytics, why, and how to ask us to delete it.",
   alternates: { canonical: "/privacy" },
 })
 
@@ -17,6 +17,7 @@ const sections = [
     body: [
       "Contact form: your name, email, optional phone number and your message. We keep it so we can reply and run your project, and we email a copy to you.",
       "Newsletter: your email address, and whether you confirmed or unsubscribed. We only email you after you click the confirmation link.",
+      "codeMe: your name, username and email address, your password in a scrambled form we cannot read, the goals you name and the days you mark. Our team's admin page shows your name, username, email, when you joined and how many days you marked, but not the names of your goals.",
       "Analytics: we use Google Analytics to see which pages are visited and how people reach the site. It uses cookies and collects usage data such as pages viewed, device type and approximate location.",
       "Tools: if you use one of our free tools, what you submit (for example a video link) is processed to give you the result, and may be passed to the service providers that make it work.",
     ],
@@ -27,13 +28,14 @@ const sections = [
   },
   {
     title: "How long we keep it",
-    body: ["We keep contact messages and newsletter addresses until you ask us to delete them, or until you unsubscribe from the newsletter (we then keep only a record that you opted out, so we do not email you again)."],
+    body: ["We keep contact messages and newsletter addresses until you ask us to delete them, or until you unsubscribe from the newsletter (we then keep only a record that you opted out, so we do not email you again).", "We keep a codeMe account until you delete it. Deleting it in the app removes your goals and marked days at once."],
   },
   {
     title: "Your choices",
     body: [
       "Every newsletter email has an unsubscribe link.",
       "To see, correct or delete the data we hold about you, email us and we will do it.",
+      "You can delete your codeMe account yourself: open codeMe, go to Account, then Delete account.",
       "You can block or delete cookies in your browser settings.",
     ],
   },

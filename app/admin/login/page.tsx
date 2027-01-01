@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 export const dynamic = "force-dynamic"
 
 export default async function LoginPage() {
-  if (validSession((await cookies()).get(ADMIN_COOKIE)?.value)) redirect("/admin/subscribers")
+  if (validSession((await cookies()).get(ADMIN_COOKIE)?.value)) redirect("/admin")
   return (
     <main id="main">
       <DarStage>
@@ -19,7 +19,7 @@ export default async function LoginPage() {
           <div className="mt-10 grid gap-8 sm:mt-14 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
             <div>
               <h1 className="font-serif text-[3.2rem] leading-[1] tracking-[-0.02em] sm:text-7xl lg:text-[6.5rem]">Back office</h1>
-              <p className="mt-4 max-w-md text-lg leading-relaxed sm:text-xl">See who signed up for the newsletter and download the list.</p>
+              <p className="mt-4 max-w-md text-lg leading-relaxed sm:text-xl">Everyone who signs up on your site, in one place.</p>
             </div>
             {adminConfigured() ? (
               <LoginForm />

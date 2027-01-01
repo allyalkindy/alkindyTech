@@ -1,0 +1,267 @@
+/* codeMe: one green, for days that are done. Everything else stays quiet.
+   Sizes follow phone apps: 12 to 15px text, 18 to 20px icons, 44px to touch. */
+.cm {
+  --done: #39d65f;
+  --surface: #161a27;
+  font-family: var(--cm-text), ui-sans-serif, system-ui, sans-serif;
+  --ink: #fff;
+  --soft: #a6adc4;
+  --on: var(--done);
+  --off: #2d3246;
+  --ahead: #1b1f2e;
+  --line: rgb(255 255 255 / 0.12);
+  --moss: 135 66% 53%; /* the accent token, so focus rings and links match */
+  --ring: 135 66% 53%;
+}
+.cm-done { fill: var(--on); }
+.cm-missed { fill: var(--off); }
+.cm-ahead { fill: var(--ahead); }
+.cm-now { stroke: #fff; stroke-width: 1.4; }
+.cm-map text { fill: var(--soft); font-size: 9.5px; font-weight: 500; }
+/* This map is drawn larger, so its letters are made smaller to match. */
+.cm-recent { max-width: 17.5rem; margin-inline: auto; }
+.cm-recent text { font-size: 7px; }
+.cm-map text.cm-this { fill: var(--ink); font-weight: 700; }
+.cm-map rect { transition: fill 0.3s; }
+
+/* The app: one fixed screen with tabs on a phone, one page on a computer. */
+.cm-app {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  background: #0a0b10;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.cm-app input, .cm-app .cm-copy { -webkit-user-select: text; user-select: text; }
+.cm-app button, .cm-sheet button { touch-action: manipulation; }
+.cm-tab {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.cm-tab[hidden] { display: none; }
+.cm-tabs {
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid var(--line);
+  padding: 0 0.5rem env(safe-area-inset-bottom);
+}
+.cm-tabs button {
+  display: flex;
+  flex: 0 1 9rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 52px;
+  color: #a6adc4;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+.cm-tabs button[aria-current] { color: #fff; font-weight: 600; }
+.cm-tabs button:active, .cm-row:active { opacity: 0.6; }
+.cm-tabs button[aria-current] svg { color: var(--done); }
+
+.cm-title { font-family: var(--cm-display), ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.022em; }
+
+/* Today. */
+.cm-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%; /* grows, and the screen scrolls, rather than cut anything off */
+  padding: 10px 16px 14px;
+}
+/* Once today is done the words turn green too, as the wave leaves them. */
+.cm-panel[data-done="true"] { --ink: #63e585; --soft: #8cc49c; color: var(--ink); }
+.cm-panel, .cm-panel dt, .cm-panel p, .cm-panel span, .cm-panel svg { transition: color 0.35s, fill 0.35s; }
+.cm-panel[data-done="true"],
+.cm-panel[data-done="true"] :is(dt, p, span, svg):not(.cm-today *) { transition-delay: 0.4s; }
+.cm-ring {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: clamp(10.5rem, 28dvh, 15.5rem);
+  aspect-ratio: 1;
+  padding-bottom: 3%;
+}
+.cm-arc { transition: stroke-dashoffset 0.9s 0.25s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.cm-run { display: block; overflow: hidden; padding-inline: 0.08em; line-height: 1.02; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.cm-run span { display: block; animation: cm-roll 0.4s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes cm-roll { from { transform: translateY(30%); opacity: 0.4; } }
+
+/* Marking a day sends a wave of green across the whole screen. It passes behind
+   the numbers, so nothing ever disappears, and leaves the screen as dark as it was. */
+@property --front { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --back { syntax: "<number>"; inherits: false; initial-value: 0; }
+.cm-burst {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #1d8a3e;
+  clip-path: circle(calc(var(--front) * var(--far, 0px)) at var(--x, 50%) var(--y, 90%));
+  -webkit-mask: radial-gradient(circle at var(--x, 50%) var(--y, 90%), transparent calc(var(--back) * var(--far, 0px)), #000 calc(var(--back) * var(--far, 0px) + 1px));
+  mask: radial-gradient(circle at var(--x, 50%) var(--y, 90%), transparent calc(var(--back) * var(--far, 0px)), #000 calc(var(--back) * var(--far, 0px) + 1px));
+  animation: cm-burst 0.95s linear forwards;
+}
+@keyframes cm-burst {
+  0% { --front: 0; --back: 0; animation-timing-function: cubic-bezier(0.3, 0.5, 0.3, 1); }
+  45% { --front: 1; --back: 0.3; animation-timing-function: cubic-bezier(0.4, 0.3, 0.5, 1); }
+  100% { --front: 1; --back: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .cm-burst { display: none; } }
+
+.cm-today {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 17px;
+  background: var(--done);
+  color: #0a0b10;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.3s, color 0.3s, transform 0.15s;
+}
+.cm-date { padding-left: 9px; border-left: 1px solid rgb(10 11 16 / 0.3); font-size: 13.5px; font-weight: 500; }
+.cm-today[aria-pressed="true"] .cm-date { border-color: rgb(123 232 151 / 0.35); }
+.cm-today:active { transform: scale(0.97); }
+.cm-today[aria-pressed="true"] { background: #15331f; color: #7be897; }
+.cm-today svg { width: 19px; height: 19px; color: var(--done); }
+.cm-tick { stroke-dasharray: 26; animation: cm-tick 0.35s 0.2s backwards; }
+@keyframes cm-tick { from { stroke-dashoffset: 26; } }
+
+/* Sideways swipes turn the month; without this the browser goes back a page. */
+.cm-swipe { touch-action: pan-y pinch-zoom; }
+html:has(.cm-app) { overscroll-behavior: none; }
+
+/* A month. Days in a row join into one bar, so a streak looks like a streak. */
+.cm-month { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 5px; text-align: center; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cm-month span { display: flex; align-items: center; justify-content: center; height: 38px; }
+.cm-month .is-head { height: 26px; color: var(--soft); font-size: 12px; }
+.cm-month .is-ahead { color: #868da8; }
+.cm-month .is-done { background: #1e7138; color: #fff; font-weight: 600; }
+.cm-month .is-first { border-start-start-radius: 13px; border-end-start-radius: 13px; }
+.cm-month .is-last { border-start-end-radius: 13px; border-end-end-radius: 13px; }
+.cm-month .is-today { border-radius: 13px; box-shadow: inset 0 0 0 1.5px #fff; font-weight: 700; }
+.cm-month .is-today.is-done { background: var(--done); box-shadow: none; color: #0a0b10; }
+.cm-month-page { animation: cm-next 0.24s ease-out; }
+.cm-month-page[data-back="true"] { animation-name: cm-back; }
+@keyframes cm-next { from { transform: translateX(1.25rem); opacity: 0.4; } }
+@keyframes cm-back { from { transform: translateX(-1.25rem); opacity: 0.4; } }
+
+/* Sheets slide up from the bottom and can be pulled down to close. */
+.cm-sheet {
+  width: 100%;
+  max-width: 30rem;
+  max-height: calc(100dvh - var(--keyboard, 0px) - 3rem);
+  margin: auto auto var(--keyboard, 0px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 24px 24px 0 0;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background: #1a1e2c;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.45;
+  animation: cm-up 0.3s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+.cm-sheet::backdrop { background: rgb(5 6 10 / 0.65); animation: cm-fade 0.25s; }
+.cm-grab { position: sticky; top: 0; z-index: 1; background: #1a1e2c; padding-top: 8px; touch-action: none; }
+.cm-grab::before { content: ""; display: block; width: 36px; height: 4px; margin: 0 auto; border-radius: 9px; background: #59607c; }
+@keyframes cm-up { from { transform: translateY(100%); } }
+@keyframes cm-fade { from { opacity: 0; } }
+@keyframes cm-drop { from { transform: translateY(-0.4rem) scale(0.98); opacity: 0; } }
+
+.cm-field {
+  width: 100%;
+  height: 48px;
+  padding-inline: 44px 14px;
+  border: 1px solid #5d6585;
+  border-radius: 14px;
+  background: #10131d;
+  color: #fff;
+  font-size: 16px; /* smaller makes iPhones zoom in */
+}
+.cm-field::placeholder { color: #9aa0b8; }
+.cm-field:hover { border-color: #8b92ad; }
+.cm-field[aria-invalid] { border-color: #ffc9b8; }
+
+/* Before the app has started: its own shape for people who use it, the first
+   screen for everyone else. The page sets data-codeme before anything is drawn. */
+.cm-known, html[data-codeme] .cm-new { display: none; }
+html[data-codeme] .cm-known { display: contents; }
+.cm-bone { border-radius: 10px; background: var(--surface); }
+
+.cm-pick { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 13px; background: rgb(255 255 255 / 0.05); color: #a6adc4; cursor: pointer; }
+.cm-pick:hover { color: #fff; }
+.cm-pick:has(:checked) { background: #1b4a2a; color: #5fe381; box-shadow: inset 0 0 0 1.5px #39d65f; }
+.cm-pick:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+
+.cm-art rect { animation: cm-light 0.5s backwards; }
+@keyframes cm-light { from { opacity: 0.45; } }
+
+@media (max-width: 1023px) and (max-height: 600px) {
+  .cm-app .cm-recent { display: none; } /* the Calendar tab has it */
+}
+@media (min-width: 1024px) {
+  .cm-app {
+    position: static;
+    display: grid;
+    grid-template-columns: 24rem minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    max-width: 84rem;
+    min-height: 100dvh;
+    margin-inline: auto;
+    padding: 1.25rem 2rem;
+  }
+  .cm-tab, .cm-tab[hidden] { display: block; max-width: none; overflow: visible; }
+  .cm-tab.is-phone, .cm-tabs { display: none; }
+  .cm-tab.is-today { position: sticky; top: 1.25rem; height: min(calc(100dvh - 2.5rem), 54rem); padding: 0; }
+  .cm-app .cm-panel { padding: 22px; border-radius: 32px; box-shadow: inset 0 0 0 1px #232838; }
+  .cm-app .cm-ring { width: clamp(11rem, 31dvh, 17rem); }
+  .cm-app .cm-month { font-size: 15px; row-gap: 6px; }
+  .cm-app .cm-month span:not(.is-head) { height: 42px; }
+  .cm-sheet { width: 26rem; margin: auto; border-radius: 24px; animation: cm-drop 0.18s ease-out; }
+  .cm-sheet.is-menu { width: 21rem; max-height: max(16rem, calc(100dvh - var(--top) - 1rem)); margin: var(--top) auto auto var(--left); box-shadow: 0 20px 50px rgb(0 0 0 / 0.55); }
+  .cm-grab { touch-action: auto; }
+  .cm-grab::before { display: none; }
+}
+
+/* The app shown on its public page, in the shape of a phone. */
+.cm-phone {
+  display: flex;
+  flex-direction: column;
+  height: 47rem;
+  overflow: hidden;
+  border: 7px solid #262b3b;
+  border-radius: 46px;
+  background: #0a0b10;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.cm-phone { position: relative; isolation: isolate; }
+.cm-phone .cm-burst { position: absolute; }
+.cm-phone .cm-ring { width: 12.25rem; }
+.cm-phone .cm-panel { padding: 16px 16px 12px; }
+.cm-phone .cm-tabs { display: flex; padding-bottom: 4px; }

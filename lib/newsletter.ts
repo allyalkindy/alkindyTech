@@ -57,6 +57,10 @@ async function record(email: string) {
 }
 const save = (email: string, status: Status) => redis.hset(SUBSCRIBERS, { [email]: { status, at: new Date().toISOString() } })
 
+/** One plain email to one person. */
+export const sendEmail = (to: string, subject: string, { html, text }: { html: string; text: string }) =>
+  resend("/emails", { from: from(), to: [to], subject, html, text })
+
 // Anyone can type any address, so nobody is added to the list until they
 // click the link we email them (double opt-in).
 export async function requestSubscription(email: string) {

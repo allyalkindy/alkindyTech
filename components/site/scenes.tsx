@@ -313,6 +313,18 @@ export function ToolScene({ slug, qr, qrSize = 25, own }: { slug: string; qr?: s
           <path d="M74 140v22a10 10 0 0 0 10 10h152a10 10 0 0 0 10-10v-22" stroke={INK} strokeWidth="9" strokeLinecap="round" fill="none" />
         </Small>
       )
+    // A map of days where the finished ones draw a tick.
+    case "codeme": {
+      const tick = new Set(["2,2", "3,3", "4,2", "5,1", "6,0", "3,4", "4,3", "5,2", "6,1", "2,3"])
+      return (
+        <Small>
+          {Array.from({ length: 45 }, (_, i) => {
+            const [c, r] = [Math.floor(i / 5), i % 5]
+            return <rect key={i} x={18 + c * 32} y={11 + r * 32} width="27" height="27" rx="7" fill={tick.has(`${c},${r}`) ? "#39D65F" : "#2D3246"} />
+          })}
+        </Small>
+      )
+    }
     // A chat window with its scaffolding still up.
     case "askdit":
       return (
@@ -332,6 +344,7 @@ export function ToolScene({ slug, qr, qrSize = 25, own }: { slug: string; qr?: s
 }
 
 export const toolColour: Record<string, string> = {
+  codeme: "#11141F",
   "sticker-generator": "#8792FF",
   "audio-compressor": "#23264A",
   "mp3-to-mp4": "#5061F0",

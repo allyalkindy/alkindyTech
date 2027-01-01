@@ -1,0 +1,16 @@
+{
+  "id": "/solutions/codeme/app",
+  "name": "codeMe",
+  "short_name": "codeMe",
+  "description": "Mark each day you keep your goal and watch the squares fill in.",
+  "start_url": "/solutions/codeme/app",
+  "scope": "/solutions/codeme/app",
+  "display": "standalone",
+  "background_color": "#0A0B10",
+  "theme_color": "#0A0B10",
+  "icons": [
+    { "src": "/codeme-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/codeme-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/codeme-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

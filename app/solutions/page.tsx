@@ -14,7 +14,7 @@ import { SolutionsGrid } from "@/components/solutions/solutions-grid";
 export const metadata: Metadata = withSocial({
   title: "Free Online Tools: QR Stickers, Audio & More",
   description:
-    "Free online tools from kindyTech: a QR code sticker generator, audio compressor, MP3 to MP4 converter, PDF reader and YouTube study notes. No sign-up.",
+    "Free online tools from kindyTech: a daily streak tracker, QR code sticker generator, audio compressor, MP3 to MP4 converter, PDF reader and YouTube study notes.",
   alternates: {
     canonical: "/solutions",
   },
@@ -29,7 +29,7 @@ export default function SolutionsPage() {
       <PageHero title="Small tools, built" accent="well."
         art={
           <HeroFan>
-            {["audio-compressor", "youtube-listener", "sticker-generator"].map((slug) => (
+            {["codeme", "youtube-listener", "sticker-generator"].map((slug) => (
               <span key={slug} className="flex h-full items-center p-4" style={{ background: toolColour[slug] }}>
                 <ToolVisual slug={slug} />
               </span>
@@ -37,7 +37,7 @@ export default function SolutionsPage() {
           </HeroFan>
         }
       >
-        Free tools we build for one job each, done properly. No accounts, no clutter.
+        Free tools we build for one job each, done properly.
       </PageHero>
 
 
